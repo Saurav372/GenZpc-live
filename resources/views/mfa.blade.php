@@ -3,8 +3,9 @@
 <article>
 @if($secret)
 <h2>Set up your authenticator</h2>
-<p>In your authenticator app, add a time-based account named GENZPC. Enter this private setup key.</p>
-<code style="overflow-wrap:anywhere">{{ $secret }}</code>
+<p>Scan this QR code in your authenticator app (Google Authenticator, Authy, 1Password).</p>
+<div style="margin:16px 0">{!! $qr !!}</div>
+<details style="margin:10px 0 16px"><summary style="cursor:pointer;color:#bbb">Can't scan? Enter setup key manually</summary><code style="display:block;margin-top:8px;overflow-wrap:anywhere">{{ $secret }}</code></details>
 <p>Keep the key private. Setup finishes when you confirm the first code.</p>
 @else
 <p>Enter the current six-digit code from your authenticator.</p>

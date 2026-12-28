@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Commerce;
 use App\Models\User;
+use App\QrCode;
 use App\Shop;
 use App\Staff;
 use Dompdf\Dompdf;
@@ -25,7 +26,15 @@ class OperationsController extends Controller
         }
         $secret = $u->mfa_secret ? null : session($key);
         if ($r->isMethod('get')) {
-            return response()->view('mfa', compact('secret'))->header('Cache-Control', 'no-store');
+            $qr = null;
+            if ($secret) {
+                $totp = TOTP::createFromSecret($secret);
+                $totp->setLabel($u->email);
+                $totp->setIssuer('GENZPC');
+                $qr = QrCode::svg($totp->getProvisioningUri());
+            }
+
+            return response()->view('mfa', compact('secret', 'qr'))->header('Cache-Control', 'no-store');
         }
         $r->validate(['code' => 'required|digits:6']);
         if ($secret) {
@@ -250,9 +259,9 @@ class OperationsController extends Controller
         $r->validate(['rules' => 'required|json|max:100000']);
         $rules = json_decode($r->rules, true);
         validator(['rules' => $rules], ['rules' => 'present|array|list|max:300', 'rules.*.class' => 'required|in:STANDARD,BULKY_PART,FULL_PC', 'rules.*.prefix' => 'required|digits_between:1,6', 'rules.*.divisor' => 'required|numeric|min:1', 'rules.*.max_kg' => 'required|numeric|min:0.01', 'rules.*.rate' => 'required|numeric|min:0', 'rules.*.insurance' => 'required|numeric|min:0', 'rules.*.handling' => 'required|numeric|min:0', 'rules.*.gst' => 'required|numeric|min:0|max:100', 'rules.*.free_above' => 'nullable|numeric|min:0'])->validate();
-        $old = DB::table('preferences')->where('name','freight_rules')->value('value');
-        DB::table('preferences')->updateOrInsert(['name' => 'freight_rules'],['value' => json_encode($rules)]);
-        Commerce::log('Freight rules','Delivery',compact('old','rules'));
+        $old = DB::table('preferences')->where('name', 'freight_rules')->value('value');
+        DB::table('preferences')->updateOrInsert(['name' => 'freight_rules'], ['value' => json_encode($rules)]);
+        Commerce::log('Freight rules', 'Delivery', compact('old', 'rules'));
 
         return back();
     }

@@ -26,7 +26,7 @@ class OperationsTest extends TestCase
     {
         $u = User::factory()->create(['admin' => true, 'role' => 'owner', 'password' => 'test-long-password']);
         $this->actingAs($u)->get('/admin')->assertRedirect('/staff/verify');
-        $this->get('/staff/verify')->assertOk()->assertSee('Set up your authenticator');
+        $this->get('/staff/verify')->assertOk()->assertSee('Set up your authenticator')->assertSee('aria-label="Authenticator QR code"', false);
         $key = session("enroll-$u->id");
         $code = TOTP::createFromSecret($key)->now();
         $this->post('/staff/verify', ['password' => 'test-long-password', 'code' => $code])->assertRedirect('/admin');
@@ -86,6 +86,6 @@ class OperationsTest extends TestCase
         $this->operator('accounts');
         $range = ['from' => now()->subDay()->toDateString(), 'to' => now()->addDay()->toDateString()];
         $this->postJson('/admin/reports', $range)->assertOk()->assertJsonCount(4)->assertJsonCount(4, 'Order Items')->assertJsonPath('Order Items.1.3', null);
-        $this->postJson('/admin/reports',['from' => '2025-01-01', 'to' => '2025-04-01'])->assertUnprocessable();
+        $this->postJson('/admin/reports', ['from' => '2025-01-01', 'to' => '2025-04-01'])->assertUnprocessable();
     }
 }
