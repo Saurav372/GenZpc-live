@@ -1,0 +1,158 @@
+[
+  {
+    "name": "CPU socket",
+    "left": "Processors",
+    "attr": "Socket",
+    "op": "=",
+    "right": "Motherboards",
+    "other": "Socket",
+    "severity": "Critical"
+  },
+  {
+    "name": "Memory generation",
+    "left": "Memory",
+    "attr": "Type",
+    "op": "=",
+    "right": "Motherboards",
+    "other": "Memory type",
+    "severity": "Critical"
+  },
+  {
+    "name": "Memory speed",
+    "left": "Memory",
+    "attr": "Speed (MT/s)",
+    "op": "<=",
+    "right": "Motherboards",
+    "other": "Max speed (MT/s)",
+    "severity": "Warning"
+  },
+  {
+    "name": "Board fit",
+    "left": "Cases",
+    "attr": "Board formats",
+    "op": "contains",
+    "right": "Motherboards",
+    "other": "Form factor",
+    "severity": "Critical"
+  },
+  {
+    "name": "GPU length",
+    "left": "Graphics cards",
+    "attr": "Length (mm)",
+    "op": "<=",
+    "right": "Cases",
+    "other": "GPU clearance (mm)",
+    "severity": "Critical"
+  },
+  {
+    "name": "GPU width",
+    "left": "Graphics cards",
+    "attr": "Slot width",
+    "op": "<=",
+    "right": "Cases",
+    "other": "GPU slots",
+    "severity": "Critical"
+  },
+  {
+    "name": "Cooler mounting",
+    "left": "Cooling",
+    "attr": "Supported sockets",
+    "op": "contains",
+    "right": "Processors",
+    "other": "Socket",
+    "severity": "Critical"
+  },
+  {
+    "name": "Cooling capacity",
+    "left": "Cooling",
+    "attr": "Cooling capacity (W)",
+    "op": ">=",
+    "right": "Processors",
+    "other": "Cooling target (W)",
+    "severity": "Warning"
+  },
+  {
+    "name": "Air cooler fit",
+    "left": "Cooling",
+    "attr": "Height (mm)",
+    "op": "<=",
+    "right": "Cases",
+    "other": "Cooler clearance (mm)",
+    "severity": "Critical",
+    "type": "Air"
+  },
+  {
+    "name": "RAM clearance",
+    "left": "Memory",
+    "attr": "Height (mm)",
+    "op": "<=",
+    "right": "Cooling",
+    "other": "RAM clearance (mm)",
+    "severity": "Warning",
+    "type": "Air"
+  },
+  {
+    "name": "Radiator fit",
+    "left": "Cases",
+    "attr": "Radiators (mm)",
+    "op": "contains",
+    "right": "Cooling",
+    "other": "Radiator (mm)",
+    "severity": "Critical",
+    "type": "Liquid"
+  },
+  {
+    "name": "Drive fit",
+    "left": "Motherboards",
+    "attr": "Drive formats",
+    "op": "contains",
+    "right": "Storage",
+    "other": "Form factor",
+    "severity": "Critical"
+  },
+  {
+    "name": "PSU format",
+    "left": "Cases",
+    "attr": "PSU formats",
+    "op": "contains",
+    "right": "Power supplies",
+    "other": "Form factor",
+    "severity": "Critical"
+  },
+  {
+    "name": "PSU length",
+    "left": "Power supplies",
+    "attr": "Length (mm)",
+    "op": "<=",
+    "right": "Cases",
+    "other": "PSU clearance (mm)",
+    "severity": "Critical"
+  },
+  {
+    "name": "GPU power recommendation",
+    "left": "Power supplies",
+    "attr": "Output (W)",
+    "op": ">=",
+    "right": "Graphics cards",
+    "other": "Recommended PSU (W)",
+    "severity": "Warning"
+  },
+  {
+    "name": "GPU connector",
+    "left": "Power supplies",
+    "attr": "GPU connectors",
+    "op": "contains",
+    "right": "Graphics cards",
+    "other": "Power connector",
+    "severity": "Critical"
+  },
+  {
+    "name": "CPU power plugs",
+    "left": "Power supplies",
+    "attr": "CPU power plugs",
+    "op": ">=",
+    "right": "Motherboards",
+    "other": "CPU power plugs",
+    "severity": "Critical"
+  }
+]

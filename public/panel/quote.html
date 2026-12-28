@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GENZPC · Local quotation</title>
+    <link rel="stylesheet" href="admin.css" />
+    <style>
+      main {
+        max-width: 780px;
+      }
+      main img {
+        display: block;
+        background: #111;
+        padding: 15px;
+        width: 225px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+      }
+      li {
+        margin: 10px 0;
+      }
+      @media print {
+        body > main#previewQuote {
+          display: block !important;
+        }
+        button {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="previewQuote">
+      <img src="assets/logo.svg" alt="GENZPC" />
+      <article class="card padded"></article>
+    </main>
+    <script>
+      const output = document.querySelector('article');
+      function add(tag, value) {
+        const e = document.createElement(tag);
+        e.textContent = value;
+        output.append(e);
+        return e;
+      }
+      function show() {
+        output.replaceChildren();
+        const db = JSON.parse(localStorage.getItem('genzpc-admin-v1') || '{}'),
+          row = db.records?.Quotes.find((r) => r[7]?.id + '-' + r[6] === location.hash.slice(1));
+        if (!row || Date.now() >= row[6] + 86400000) {
+          add('h2', 'Local link expired or unavailable');
+          return;
+        }
+        const priceExpiry = (Math.floor((row[6] + 19800000) / 86400000) + 1) * 86400000 - 19800000;
+        const stamp = (t) => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
+        const money = (x) => '₹' + x.toLocaleString('en-IN');
+        add('h1', 'Quotation ' + row[7].id);
+        add('p', row[0] + ' · ' + row[1]);
+        for (const line of row[7].lines || [])
+          add('p', line.qty + ' × ' + line.name + ' · ' + money(line.price));
+        add('h2', money(row[3]) + ' including GST');
+        add(
+          'p',
+          row[2] === 'Booked'
+            ? 'Booked'
+            : Date.now() >= priceExpiry
+              ? 'Price expired. Request a fresh quotation.'
+              : row[2] + ' · 10% advance ' + money(row[3] / 10),
+        );
+        add('p', 'Generated ' + stamp(row[6]));
+        add('p', 'Price expires ' + stamp(priceExpiry));
+        add('p', 'Link expires ' + stamp(row[6] + 86400000));
+        add('p', 'Local preview only. Official invoices are issued in Tally.');
+        add('button', 'Print / PDF').onclick = () => window.print();
+      }
+      show();
+      window.addEventListener('storage', show);
+      window.addEventListener('hashchange', show);
+      setInterval(show, 30000);
+    </script>
+  </body>
+</html>
