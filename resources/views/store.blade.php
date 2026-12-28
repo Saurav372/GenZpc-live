@@ -841,7 +841,7 @@
 <dialog id="modal"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const items={{ Js::from($items) }}, groups=JSON.parse('[{\u0022id\u0022:1,\u0022name\u0022:\u0022Graphics cards\u0022},{\u0022id\u0022:2,\u0022name\u0022:\u0022Processors\u0022},{\u0022id\u0022:3,\u0022name\u0022:\u0022Motherboards\u0022},{\u0022id\u0022:4,\u0022name\u0022:\u0022Memory\u0022},{\u0022id\u0022:5,\u0022name\u0022:\u0022Storage\u0022},{\u0022id\u0022:6,\u0022name\u0022:\u0022Cooling\u0022},{\u0022id\u0022:7,\u0022name\u0022:\u0022Power supplies\u0022},{\u0022id\u0022:8,\u0022name\u0022:\u0022Cases\u0022}]'), initial=null, liveRules={{ Js::from($rules) }};
+const items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
 <script src="home.js"></script>
 <script src="shop.js"></script>

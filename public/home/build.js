@@ -333,7 +333,7 @@
                     );
                 })
                 .join('');
-            if (html) html += '<h2>Available subtotal · ' + money(sum) + '</h2>';
+            if (html) html += '<h2>Available subtotal · ' + money(sum) + '</h2><a style="display:inline-block;background:#ffd333;color:#111;padding:14px 22px;border-radius:8px;font-weight:bold" href="/checkout">Review checkout →</a>';
         }
         if (view === 'saved') {
             html = saved
@@ -356,7 +356,7 @@
                         ' #' +
                         b.id +
                         ' · ' +
-                        esc(b.status) +
+                        esc(b.status) + '<br>Generated ' + esc(new Date(b.generated_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})) + ' IST · Link expires ' + esc(new Date(b.link_until).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})) + ' IST' +
                         ' · ' +
                         money(b.total) +
                         '</b><small>' +
@@ -533,7 +533,7 @@
                 });
                 state = await api('shopping');
                 modal.close();
-                if (k === 'revise')
+                if(k==='approve') location.href='/checkout?quote='+n; if (k === 'revise')
                     openBuild(
                         b.parts.map((p) => find(p.id)),
                         b.id,

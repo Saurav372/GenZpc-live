@@ -1,0 +1,8 @@
+@include('customer-header')
+<h1>Store policies</h1>
+<article><h2>Delivery and collection</h2>
+<p>Delivery charges appear at checkout. Standalone delivery orders require prepayment. Custom PCs require sales verification, your approval and a 10% advance. The balance is due before dispatch. Store pickup has no shipping charge. Pay 10% in advance and the balance at collection.</p>
+<p>Inspect pickup orders at handover. For courier damage or missing items, keep a continuous unboxing video from the sealed package through opening. Retain the packaging and invoice.</p></article>
+<article><h2>Cancellation</h2><p>You can request cancellation from your account before physical courier collection or pickup handover. Each order allows two requests. A request pauses fulfilment during review. Verified non-refundable gateway charges may apply before work starts. Once allocation or assembly begins, a deduction of up to 30% of the amount paid may apply after review. If a revised build is rejected without an agreed alternative, the full advance is refundable.</p></article>
+<article><h2>Defects and warranty</h2><p>Report dead-on-arrival or hardware defects within seven calendar days of confirmed delivery or pickup. Contact the store directly for inspection, replacement or refund assistance. Custom and preconfigured systems are built to order and do not qualify for change-of-mind returns after booking.</p><p>Manufacturer warranty terms vary by component. Keep the original invoice and serial numbers for warranty claims. Contact GENZPC for manual RMA assistance.</p></article>
+<p><a href="mailto:genzpc26@gmail.com">genzpc26@gmail.com</a> · 307, Ashok Bhawan, Nehru Place, New Delhi 110019</p></body></html>

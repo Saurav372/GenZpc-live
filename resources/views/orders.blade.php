@@ -1,0 +1,34 @@
+@php
+$lines=DB::table('order_lines')->whereIn('order_id',$orders->pluck('id'))->get()->groupBy('order_id');
+$money=fn($n)=>'₹'.number_format($n/100,2);
+@endphp
+@forelse($orders as $o)
+<article class="order">
+<small>GROUP {{ strtoupper(substr($o->batch,0,8)) }} · {{ $o->created_at }} UTC · {{ ucfirst($o->mode) }}</small>
+<h2>#{{ $o->id }} · {{ $o->kind }} · {{ $o->status }}</h2>
+@if($staff)
+@php($contact=json_decode($o->contact))
+<p>{{ $contact->name }} · {{ $contact->email }} · {{ $contact->mobile }}<br>{{ $contact->address }} {{ $contact->pin }}</p>
+@endif
+@foreach($lines[$o->id] as $line)
+@php($p=json_decode($line->snapshot))
+<div class="pair"><span>{{ $line->qty }} × {{ $p->name }} · {{ $p->option }} <small>{{ $p->sku }}</small></span><b>{{ $money($line->qty*$line->price) }}</b></div>
+@endforeach
+@if($o->discount)<p>Discount {{ $money($o->discount) }}</p>@endif
+<p>Shipping {{ $money($o->shipping) }} · Total {{ $money($o->total) }} · Paid {{ $money($o->paid) }}</p>
+@if($o->status==='Awaiting payment')<p>Due now <strong>{{ $money($o->initial) }}</strong> · Reserved until {{ date_create($o->expires,new DateTimeZone('UTC'))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('d M H:i') }} IST</p>
+@elseif($o->paid && $o->paid<$o->total)<p>Balance {{ $money($o->total-$o->paid) }}</p>@endif
+@if($o->tracking)<p>Courier tracking · {{ $o->tracking }}</p>@endif
+@php($actions=App\Commerce::actions($o,$staff))
+@if(count($actions))
+<form action="{{ $staff?'/admin':'' }}/orders/{{ $o->id }}" method="post">@csrf
+@if($staff || in_array('Request cancellation',$actions))<input name="note" placeholder="{{ $staff?'Tracking, settlement reference or reason':'Reason for cancellation' }}" maxlength="160">@endif
+@foreach($actions as $action)<button name="action" value="{{ $action }}">{{ $action }}</button> @endforeach
+</form>
+@endif
+@if(!$staff)
+<details><summary>Technical support</summary><form method="post" action="/orders/{{ $o->id }}/support">@csrf<input name="message" required maxlength="2500" placeholder="Describe the issue"><button>Send request</button></form></details>
+@endif
+</article>
+@empty<p>No orders yet.</p>@endforelse
+@include('pager',['pages'=>$orders])
