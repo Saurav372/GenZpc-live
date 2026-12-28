@@ -297,7 +297,7 @@ class QrCode
         $coords = self::ALIGN[$version];
         foreach ($coords as $cy) {
             foreach ($coords as $cx) {
-                if ($reserved[$cy][$cx]) {
+                if (($cx < 9 && $cy < 9) || ($cx > $dim - 10 && $cy < 9) || ($cx < 9 && $cy > $dim - 10)) {
                     continue;
                 }
                 for ($dy = -2; $dy <= 2; $dy++) {
