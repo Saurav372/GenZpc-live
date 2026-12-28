@@ -18,12 +18,26 @@ $money=fn($n)=>'₹'.number_format($n/100,2);
 <p>Shipping {{ $money($o->shipping) }} · Total {{ $money($o->total) }} · Paid {{ $money($o->paid) }}</p>
 @if($o->status==='Awaiting payment')<p>Due now <strong>{{ $money($o->initial) }}</strong> · Reserved until {{ date_create($o->expires,new DateTimeZone('UTC'))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('d M H:i') }} IST</p>
 @elseif($o->paid && $o->paid<$o->total)<p>Balance {{ $money($o->total-$o->paid) }}</p>@endif
-@if($o->tracking)<p>Courier tracking · {{ $o->tracking }}</p>@endif
+@if($o->tracking)
+@foreach(DB::table('shipments')->where('order_id',$o->id)->get() as $parcel)
+<p>{{ $parcel->reference }} · {{ $parcel->delivered_at?'Delivered '.$parcel->delivered_at.' UTC':'Dispatched' }}</p>
+@if($staff && !$parcel->delivered_at && App\Staff::can('orders.ship'))<form method="post" action="/admin/parcel/{{ $parcel->id }}">@csrf<button>Record parcel delivery</button></form>@endif
+@endforeach
+@endif
+@if($o->deduction)<p>Approved cancellation deduction ₹{{ number_format($o->deduction/100,2) }}</p>@endif
+@if($staff && $o->status==='Cancellation review')<p>Reason · {{ DB::table('cancellations')->where(['order_id'=>$o->id,'attempt'=>$o->attempts])->value('reason') }}</p>@endif
+@if($staff)
+@if(in_array($o->status,['Processing','Assembling','Packed','Ready for pickup','Paid at pickup','Dispatched','Delivered','Collected']))<a href="/admin/packing/{{ $o->id }}" target="_blank">Print packing slip & label ↗</a>@endif
+@if(App\Staff::can('orders.invoice'))<details><summary>Tally and fees</summary><form method="post" action="/admin/invoice/{{ $o->id }}">@csrf<label>Tally invoice<input name="invoice" required value="{{ $o->invoice }}"></label><label>Actual fees ₹<input name="fees" type="number" min="0" step=".01" required value="{{ $o->fees/100 }}"></label><button>Record</button></form></details>@endif
+@endif
+@if(!$staff && App\Gateway::enabled() && App\Gateway::due($o)>0)<form method="post" action="/payu/{{ $o->id }}">@csrf<button>Pay ₹{{ number_format(App\Gateway::due($o)/100,2) }} in sandbox</button></form>@endif
 @php($actions=App\Commerce::actions($o,$staff))
 @if(count($actions))
 <form action="{{ $staff?'/admin':'' }}/orders/{{ $o->id }}" method="post">@csrf
-@if($staff || in_array('Request cancellation',$actions))<input name="note" placeholder="{{ $staff?'Tracking, settlement reference or reason':'Reason for cancellation' }}" maxlength="160">@endif
-@foreach($actions as $action)<button name="action" value="{{ $action }}">{{ $action }}</button> @endforeach
+@if(($staff && !in_array($o->status,['Ready for pickup','Paid at pickup'])) || in_array('Request cancellation',$actions))<input name="note" placeholder="{{ $staff?'Tracking, settlement reference or reason':'Reason for cancellation' }}" maxlength="160">@endif
+@if($staff && $o->status==='Cancellation review')<label>Approved deduction ₹<input type="number" name="deduction" value="0" step="0.01" min="0"></label>@endif
+@if($staff && $o->status==='Packed')<small>Separate multiple tracking references with commas. Record collection together.</small>@endif
+@foreach($actions as $action) @continue($staff && !App\Staff::can(App\Staff::orderPermission($action))) <button name="action" value="{{ $action }}">{{ $action }}</button> @endforeach
 </form>
 @endif
 @if(!$staff)

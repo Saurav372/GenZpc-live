@@ -2,7 +2,13 @@
 
 use App\Commerce;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DataController;
 use App\Http\Controllers\DeskController;
+use App\Http\Controllers\GatewayController;
+use App\Http\Controllers\OperationsController;
+use App\Http\Controllers\RecoveryController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\StoreController;
 use App\Http\Middleware\StaffAccess;
 use App\Models\User;
 use App\Shop;
@@ -13,10 +19,24 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
+Route::get('/api/v1/products', [StoreController::class, 'catalog'])->middleware('throttle:90,1,catalog');
+Route::get('/{type}.xml', [StoreController::class, 'xml'])->whereIn('type', ['sitemap', 'merchant']);
+Route::post('/configuration', [StoreController::class, 'share'])->middleware('throttle:15,1,sharing');
+Route::get('/configuration/{key}', function (string $key) {
+    $config = cache()->get('build-'.$key);
+    abort_unless($config, 404);
+
+    return $config;
+})->whereUuid('key');
+Route::post('/login/mobile', [StoreController::class, 'mobile'])->middleware(['guest', 'throttle:5,5,mobile'])->block(10, 10);
 Route::get('/', function () {
     Commerce::expire();
 
-    return view('store', Shop::catalog());
+    $catalog = Shop::catalog();
+    $focus = collect($catalog['items'])->firstWhere('id', request()->integer('product'));
+    abort_if(request()->filled('product') && ! $focus, 404);
+
+    return view('store', $catalog + ['focus' => $focus]);
 });
 Route::get('/account', function () {
     Commerce::expire();
@@ -32,6 +52,7 @@ Route::post('/account', function (Request $r) {
         return back()->withErrors(['email' => 'Incorrect email or password.']);
     }
     $r->session()->regenerate();
+    session()->forget('staff_verified');
     Shop::mergeBag($r->user());
     session(['staff_activity' => time()]);
     DB::table('requests')->whereNull('user_id')->whereIn('id', session('records', []))->update(['user_id' => Auth::id()]);
@@ -45,7 +66,26 @@ Route::post('/logout', function (Request $r) {
 
     return redirect('/');
 });
+Route::view('/support', 'support');
+Route::post('/support', [ServiceController::class, 'guest'])->middleware('throttle:6,5,guest-support')->block(10, 10);
+Route::post('/tickets/{id}', [ServiceController::class, 'reply'])->middleware(['auth', 'throttle:12,1,tickets']);
+Route::post('/drafts/{id}', [ServiceController::class, 'accept'])->middleware('auth');
+Route::view('/recover', 'recover');
+Route::post('/recover', [RecoveryController::class, 'start'])->middleware('throttle:5,5,recovery-start')->block(10, 10);
+Route::post('/recover/complete', [RecoveryController::class, 'complete'])->middleware('throttle:5,5,recovery-complete')->block(10, 10);
+Route::post('/account/recovery', [RecoveryController::class, 'enroll'])->middleware(['auth', 'throttle:8,5'])->block(10, 10);
+Route::post('/payu/callback', [GatewayController::class, 'callback'])->middleware('throttle:60,1');
+Route::post('/payu/{id}', [GatewayController::class, 'pay'])->whereNumber('id')->middleware(['auth', 'throttle:10,1']);
+Route::get('/quotes/{share}/pdf', [OperationsController::class, 'quote'])->whereUuid('share')->middleware('throttle:20,1');
 Route::middleware('auth')->group(function () {
+    Route::match(['get', 'post'], '/staff/verify', [OperationsController::class, 'mfa'])->middleware('throttle:10,1');
+    Route::post('/cart-reminders', function (Request $r) {
+        $enabled = $r->boolean('enabled');
+        $r->user()->forceFill(['cart_reminders' => $enabled, 'remind_at' => null])->save();
+        Commerce::log('Cart reminder consent', 'Customer '.auth()->id(), ['enabled' => $enabled]);
+
+        return back()->with('notice', 'Email preferences saved.');
+    });
     Route::post('/coupon', function (Request $r) {
         $r->validate(['code' => 'nullable|string|max:32']);
         session(['coupon' => strtoupper($r->code ?? '')]);
@@ -61,6 +101,24 @@ Route::middleware('auth')->group(function () {
     Route::post('/builds/{id}/decision', [CheckoutController::class, 'decide']);
     Route::middleware(StaffAccess::class)->prefix('admin')->group(function () {
         Route::get('/', [DeskController::class, 'index']);
+        Route::post('/recovery/{id}', [RecoveryController::class, 'decide']);
+        Route::post('/draft', [ServiceController::class, 'draft']);
+        Route::post('/tickets/{id}', [ServiceController::class, 'reply']);
+        Route::post('/parcel/{id}', [ServiceController::class, 'parcel']);
+        Route::post('/data/preview', [DataController::class, 'preview']);
+        Route::post('/data/apply/{id}', [DataController::class, 'apply']);
+        Route::post('/data/export', [DataController::class, 'export'])->middleware('throttle:6,5,data');
+        Route::get('/data/download/{id}', [DataController::class, 'download']);
+        Route::post('/freight', [OperationsController::class, 'freight']);
+        Route::post('/reports', [OperationsController::class, 'report']);
+        Route::post('/invoice/{id}', [OperationsController::class, 'invoice']);
+        Route::get('/packing/{id}', [OperationsController::class, 'packing']);
+        Route::post('/rules', [OperationsController::class, 'rules']);
+        Route::post('/retry/{id}', [OperationsController::class, 'retry']);
+        Route::post('/bundles', [OperationsController::class, 'bundle']);
+        Route::post('/staff', [OperationsController::class, 'staff']);
+        Route::post('/stock/{id}', [OperationsController::class, 'stock']);
+        Route::post('/assign/{id}', [OperationsController::class, 'assign']);
         Route::post('/save', [DeskController::class, 'save']);
         Route::post('/promotions', function (Request $r) {
             $d = $r->validate(['code' => 'required|alpha_dash:ascii|max:32', 'percent' => 'required|integer|min:1|max:90', 'minimum' => 'required|integer|min:0|max:10000000', 'capacity' => 'required|integer|min:1|max:1000000', 'per_customer' => 'required|integer|min:1|max:10000', 'ends' => 'required|date|after:today']);
@@ -98,14 +156,22 @@ Route::middleware('auth')->group(function () {
 });
 Route::get('/shopping', fn () => Shop::bag());
 Route::post('/shopping', function (Request $r) {
-    $bag = $r->validate(['version' => 'required|integer', 'cart' => 'present|array|max:100', 'cart.*' => 'array:id,qty', 'cart.*.id' => 'required|integer|distinct', 'cart.*.qty' => 'required|integer|min:1|max:99', 'wish' => 'present|array|max:100', 'wish.*' => 'integer|distinct', 'rigs' => 'present|array|max:20', 'rigs.*' => 'array:key,ids', 'rigs.*.key' => 'required|uuid', 'rigs.*.ids' => 'required|array|size:8', 'rigs.*.ids.*' => 'integer']);
-    abort_if($bag['version'] != Shop::bag()['version'], 409);
-    $bag['version']++;
-    if ($r->user()) {
-        $r->user()->forceFill(['bag' => json_encode($bag)])->save();
-    } else {
-        session(['bag' => $bag]);
-    }
+    $bag = $r->validate(['bundles' => 'sometimes|array|max:30', 'bundles.*' => 'array:id,qty', 'bundles.*.id' => 'required|integer|distinct', 'bundles.*.qty' => 'required|integer|min:1|max:99', 'version' => 'required|integer', 'cart' => 'present|array|max:100', 'cart.*' => 'array:id,qty', 'cart.*.id' => 'required|integer|distinct', 'cart.*.qty' => 'required|integer|min:1|max:99', 'wish' => 'present|array|max:100', 'wish.*' => 'integer|distinct', 'rigs' => 'present|array|max:20', 'rigs.*' => 'array:key,ids', 'rigs.*.key' => 'required|uuid', 'rigs.*.ids' => 'required|array|size:8', 'rigs.*.ids.*' => 'integer']);
+    DB::transaction(function () use ($r, $bag) {
+        if ($r->user()) {
+            $r->user()->setRawAttributes(User::lockForUpdate()->findOrFail(auth()->id())->getAttributes(), true);
+        }
+        $current = Shop::bag();
+        abort_if($bag['version'] != $current['version'], 409);
+        $bag['version']++;
+        $bag['bundles'] ??= $current['bundles'];
+        if ($r->user()) {
+            $remind = $r->user()->cart_reminders && ($bag['cart'] || $bag['rigs'] || $bag['bundles']);
+            $r->user()->forceFill(['bag' => json_encode($bag), 'remind_at' => $remind ? now()->addDay() : null])->save();
+        } else {
+            session(['bag' => $bag]);
+        }
+    });
 
     return Shop::bag();
 })->block(10, 10);

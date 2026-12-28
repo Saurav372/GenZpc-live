@@ -94,7 +94,7 @@
     }
     document.addEventListener('builder-rules',()=>{acknowledged='';paint()});
     function nav() {
-        const cartCount = state.cart.reduce((a, x) => a + x.qty, 0) + state.rigs.length;
+        const cartCount = state.cart.reduce((a, x) => a + x.qty, 0) + state.rigs.length + (state.bundles||[]).reduce((a,b)=>a+b.qty,0);
         const wishCount = state.wish.length;
         const bagActive = $('#view-bag')?.classList.contains('active');
         const accountLabel = state.account ? 'Account' : 'Sign in';
@@ -267,7 +267,7 @@
                       missing === slot ? 'disabled' : yellow,
                   )
                 : action('rig', 'Add PC to cart', '', blocked ? 'disabled' : yellow)) +
-            action('save', 'Save build') +
+            action('save', 'Save build') + action('shareConfig','Share for 24h') +
             action('compare', 'Compare · ' + selectedItems.length) +
             action(
                 'quote',
@@ -316,7 +316,11 @@
                     );
                 })
                 .join('');
-            html += state.rigs
+            html+=(state.bundles||[]).map(line=>{
+ const b=offers.find(x=>x.id===line.id);if(b)sum+=b.price*line.qty;
+ return '<div class="line"><div class="info"><b>'+esc(b?.name||'Offer expired')+' × '+line.qty+'</b><small>'+esc(b?money(b.price*line.qty):'Remove this offer')+'</small></div>'+action('removeBundle','Remove',line.id)+'</div>';
+ }).join('');
+ html += state.rigs
                 .map(({ ids, key }) => {
                     const list = ids.map(find),
                         bad = list.some((p) => !p) || validate(ordered(list)).length;
@@ -398,7 +402,7 @@
                 (demo ? 'Build estimate' : 'Quotation') +
                 '</h2><p>' +
                 esc(b.status) +
-                (expired ? ' · Expired' : '') +
+                (expired ? ' · Expired' : '') + '<br>Generated ' + esc(new Date(b.generated_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})) + ' IST · Link expires ' + esc(new Date(b.link_until).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})) + ' IST' +
                 '</p>' +
                 b.parts
                     .map(
@@ -417,7 +421,7 @@
                 '</h3><p>Indicative pricing through ' +
                 esc(new Date(b.valid_until).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })) +
                 ' IST. Stock is not reserved.</p></div><div class="bagActions">' +
-                action('print','Print / Save PDF') +
+                action('pdf','Download PDF',b.share) + action('print','Print') +
                 (!demo && own ? action('share', 'Copy 24h link', link) : '') +
                 (own && b.status === 'verified' && !expired && state.account
                     ? action('approve', 'Approve', b.id) + action('revise', 'Request revision', b.id)
@@ -431,8 +435,8 @@
             localStorage.setItem('preview-bag', JSON.stringify(next));
             state = next;
         } else {
-            const { cart, wish, rigs, version } = next;
-            state = await api('shopping', { cart, wish, rigs, version });
+            const { cart, wish, rigs, bundles, version } = next;
+            state = await api('shopping', { cart, wish, rigs, bundles, version });
         }
     }
 
@@ -457,7 +461,14 @@
                 if (demo) notify('Account access requires the Laravel app.');
                 else location.href = '/account';
             }
-            if (k === 'details') detail(n);
+            if(k==='bundle'){
+ const offer=offers.find(x=>x.id===n),existing=next.bundles.find(x=>x.id===n);
+ if(!offer?.available||existing?.qty>=offer.cap)throw Error('Offer limit reached.');
+ if(existing)existing.qty++;else next.bundles.push({id:n,qty:1});
+ await commit(next);notify('Bundle added to cart.');
+ }
+ if(k==='removeBundle'){next.bundles=next.bundles.filter(x=>x.id!==n);await commit(next)}
+ if (k === 'details') detail(n);
             if (k === 'compare') compare();
             if (k === 'pin') toggle(n);
             if (k === 'slot') slot = n;
@@ -471,7 +482,13 @@
                 prior = null;
                 editing = null;
             }
-            if (k === 'save' && ids().length) {
+            if(k==='shareConfig'){
+ if(!ids().length)throw Error('Select a part first.');
+ const config=await api('configuration',{ids:ids()});
+ const link=location.origin+'/#build-'+config.share;
+ try{await navigator.clipboard.writeText(link);notify('24-hour configuration link copied.')}catch{show('<h2>Share this build</h2><input readonly value="'+esc(link)+'">')}
+ }
+ if (k === 'save' && ids().length) {
                 const reference = uuid();
                 if (state.account) {
                     await api('builds', { reference, ids: ids(), kind: 'build' });
@@ -597,7 +614,8 @@
     local('read')
         .then(bag)
         .catch(() => notify('Device storage unavailable.'));
-    if (!demo && /^#quote-[a-f0-9-]{36}$/.test(location.hash))
+    if(/^#build-[a-f0-9-]{36}$/.test(location.hash))api('configuration/'+location.hash.slice(7)).then(c=>openBuild(c.ids.map(find))).catch(()=>notify('Configuration link expired.'));
+ if (!demo && /^#quote-[a-f0-9-]{36}$/.test(location.hash))
         api('quotes/' + location.hash.slice(7))
             .then((q) => paper(q, false))
             .catch((e) => notify(e.message));

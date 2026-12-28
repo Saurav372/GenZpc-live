@@ -17,6 +17,8 @@ class ShopTest extends TestCase
         $this->actingAs($user)->get('/admin')->assertForbidden();
         $this->postJson('/admin/save')->assertForbidden();
         $user->admin = true;
+        $user->role = 'owner';
+        $this->withSession(['staff_verified' => $user->id]);
         $user->save();
         $this->get('/admin')->assertOk();
         $this->get('/account')->assertOk();

@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head><meta name="robots" content="noindex,nofollow,noarchive"><meta name="csrf-token" content="{{ csrf_token() }}">
+<head>@unless(app()->isProduction())<meta name="robots" content="noindex,nofollow,noarchive">@endunless
+<link rel="canonical" href="{{ $focus?url('/?product='.$focus['id']):url('/') }}">
+<meta name="description" content="{{ $focus['description']??'Build a custom gaming or creator PC and compare hardware at GENZPC.' }}"><meta name="csrf-token" content="{{ csrf_token() }}">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GENZPC — Custom PC &amp; Gaming Hardware</title>
+  <title>{{ $focus?$focus['name'].' · GENZPC':'GENZPC — Custom PC & Gaming Hardware' }}</title>
   <link rel="stylesheet" href="/home/fonts.css">
   <link rel="stylesheet" href="/home/home.css">
   <link rel="stylesheet" href="/shop.css">
@@ -801,7 +803,7 @@
 
     <div class="footer-legal-bar">
       <div>307, 3RD FLOOR, 93 ASHOK BHAWAN, NEHRU PLACE, NEW DELHI - 110019 · GENZPC26@GMAIL.COM · +91 98736 55611</div>
-      <div class="footer-policy-links">
+      <div class="footer-policy-links"><a href="/support" style="color:inherit">ORDER SUPPORT</a><a href="/policies" style="color:inherit">STORE POLICIES</a>
         <button type="button" data-route="faqs">FAQS</button>
         <button type="button" data-route="warranty">WARRANTY &amp; SUPPORT</button>
         <button type="button" data-route="shipping">SHIPPING, RETURNS &amp; CANCELLATION</button>
@@ -841,7 +843,7 @@
 <dialog id="modal"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
+const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
 <script src="home.js"></script>
 <script src="shop.js"></script>

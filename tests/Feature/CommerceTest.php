@@ -16,7 +16,12 @@ class CommerceTest extends TestCase
 
     private function user(bool $admin = false): User
     {
-        return User::factory()->create(['admin' => $admin, 'role' => $admin ? 'owner' : 'customer', 'mobile' => '9'.fake()->unique()->numerify('#########'), 'mobile_verified_at' => now()]);
+        $user = User::factory()->create(['admin' => $admin, 'role' => $admin ? 'owner' : 'customer', 'mobile' => '9'.fake()->unique()->numerify('#########'), 'mobile_verified_at' => now()]);
+        if ($admin) {
+            $this->withSession(['staff_verified' => $user->id]);
+        }
+
+return $user;
     }
 
     private function cart(User $u, int $qty = 1, array $rigs = []): void
@@ -55,12 +60,12 @@ class CommerceTest extends TestCase
         $this->assertDatabaseHas('variants', ['id' => 1, 'reserved' => 1]);
         $this->get('/account')->assertOk()->assertSee('Awaiting payment');
         $this->postJson('/reviews/1', ['rating' => 5, 'body' => 'Good'])->assertForbidden();
-        $this->post('/orders/1', ['action' => 'Simulate payment'])->assertSessionHasNoErrors();
+        $this->post('/orders/'.DB::table('orders')->value('id'), ['action' => 'Simulate payment'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('orders', ['paid' => 639900, 'status' => 'Processing']);
-        $this->actingAs($this->user())->postJson('/orders/1', ['action' => 'Request cancellation'])->assertForbidden();
+        $this->actingAs($this->user())->postJson('/orders/'.DB::table('orders')->value('id'), ['action' => 'Request cancellation'])->assertForbidden();
         $this->actingAs($a);
-        foreach (['Pack complete order', 'Ready for pickup', 'Confirm identity, settlement and handover'] as $action) {
-            $this->post('/admin/orders/1', ['action' => $action, 'note' => 'REF01'])->assertSessionHasNoErrors();
+        foreach (['Pack complete order', 'Ready for pickup', 'Mark paid', 'Mark picked up'] as $action) {
+            $this->post('/admin/orders/'.DB::table('orders')->value('id'), ['action' => $action, 'note' => 'REF01'])->assertSessionHasNoErrors();
         }
         $this->assertDatabaseHas('orders', ['status' => 'Collected', 'paid' => 6399000]);
         $this->assertDatabaseHas('variants', ['id' => 1, 'reserved' => 0, 'stock' => 9]);
@@ -78,8 +83,8 @@ class CommerceTest extends TestCase
         $this->postJson('/checkout', $this->order())->assertUnprocessable();
         $this->assertDatabaseCount('orders', 0);
         $this->postJson('/builds', compact('ids') + ['kind' => 'quote'])->assertOk();
-        $this->actingAs($a)->post('/admin/requests/1')->assertSessionHasNoErrors();
-        $this->actingAs($u)->postJson('/builds/1/decision', ['status' => 'approved'])->assertOk();
+        $this->actingAs($a)->post('/admin/requests/'.DB::table('requests')->value('id'))->assertSessionHasNoErrors();
+        $this->actingAs($u)->postJson('/builds/'.DB::table('requests')->value('id').'/decision', ['status' => 'approved'])->assertOk();
         $this->post('/checkout', $this->order())->assertSessionHasNoErrors();
         $this->assertDatabaseCount('orders', 2);
         $this->assertSame(1, DB::table('orders')->distinct()->count('batch'));
@@ -95,14 +100,14 @@ class CommerceTest extends TestCase
         $a = $this->user(true);
         $this->cart($u);
         $this->post('/checkout', $this->order());
-        $this->post('/orders/1', ['action' => 'Simulate payment']);
-        $this->post('/orders/1', ['action' => 'Request cancellation']);
-        $this->actingAs($a)->postJson('/admin/orders/1', ['action' => 'Pack complete order'])->assertUnprocessable();
-        $this->post('/admin/orders/1', ['action' => 'Reject cancellation', 'note' => 'Customer withdrew request']);
+        $this->post('/orders/'.DB::table('orders')->value('id'), ['action' => 'Simulate payment']);
+        $this->post('/orders/'.DB::table('orders')->value('id'), ['action' => 'Request cancellation']);
+        $this->actingAs($a)->postJson('/admin/orders/'.DB::table('orders')->value('id'), ['action' => 'Pack complete order'])->assertUnprocessable();
+        $this->post('/admin/orders/'.DB::table('orders')->value('id'), ['action' => 'Reject cancellation', 'note' => 'Customer withdrew request']);
         $this->assertDatabaseHas('orders', ['status' => 'Processing']);
-        $this->actingAs($u)->post('/orders/1', ['action' => 'Request cancellation']);
-        $this->actingAs($a)->post('/admin/orders/1', ['action' => 'Accept cancellation']);
-        $this->post('/admin/orders/1', ['action' => 'Confirm full refund', 'note' => 'R-01']);
+        $this->actingAs($u)->post('/orders/'.DB::table('orders')->value('id'), ['action' => 'Request cancellation']);
+        $this->actingAs($a)->post('/admin/orders/'.DB::table('orders')->value('id'), ['action' => 'Accept cancellation']);
+        $this->post('/admin/orders/'.DB::table('orders')->value('id'), ['action' => 'Confirm full refund', 'note' => 'R-01']);
         $this->assertDatabaseHas('orders', ['status' => 'Refunded', 'paid' => 0]);
         $this->assertDatabaseHas('variants', ['id' => 1, 'reserved' => 0]);
     }
@@ -129,12 +134,12 @@ class CommerceTest extends TestCase
         $this->actingAs($admin)->post('/admin/settings', ['timeout' => 25, 'parts_freight' => 99, 'pc_freight' => 500])->assertSessionHasNoErrors();
         $this->cart($customer);
         $this->post('/checkout', $this->order('delivery'))->assertSessionHasNoErrors();
-        $this->post('/orders/1', ['action' => 'Simulate payment'])->assertSessionHasNoErrors();
+        $this->post('/orders/'.DB::table('orders')->value('id'), ['action' => 'Simulate payment'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('orders', ['paid' => 6408900, 'shipping' => 9900]);
-        $this->actingAs($admin)->post('/admin/orders/1', ['action' => 'Pack complete order']);
-        $this->post('/admin/orders/1', ['action' => 'Record courier collection', 'note' => 'Parcel A'])->assertSessionHasNoErrors();
-        $this->actingAs($customer)->postJson('/orders/1', ['action' => 'Request cancellation'])->assertUnprocessable();
-        $this->actingAs($admin)->post('/admin/orders/1', ['action' => 'Confirm delivery']);
+        $this->actingAs($admin)->post('/admin/orders/'.DB::table('orders')->value('id'), ['action' => 'Pack complete order']);
+        $this->post('/admin/orders/'.DB::table('orders')->value('id'), ['action' => 'Record courier collection', 'note' => 'Parcel A'])->assertSessionHasNoErrors();
+        $this->actingAs($customer)->postJson('/orders/'.DB::table('orders')->value('id'), ['action' => 'Request cancellation'])->assertUnprocessable();
+        $this->actingAs($admin)->post('/admin/orders/'.DB::table('orders')->value('id'), ['action' => 'Confirm delivery']);
         $this->assertDatabaseHas('orders', ['status' => 'Delivered']);
     }
 
@@ -167,11 +172,11 @@ class CommerceTest extends TestCase
         $this->travel(20)->minutes();
         Commerce::expire();
         Commerce::expire();
-        $this->assertSame(1, DB::table('journal')->where('action','Campaign usage restored')->count());
+        $this->assertSame(1, DB::table('journal')->where('action', 'Campaign usage restored')->count());
     }
 
     public function test_incompatible_quote(): void
     {
-        $this->postJson('/builds',['kind' => 'quote', 'ids' => [8, 3, 4, 5, 1, 14, 16, 18]])->assertUnprocessable();
+        $this->postJson('/builds', ['kind' => 'quote', 'ids' => [8, 3, 4, 5, 1, 14, 16, 18]])->assertUnprocessable();
     }
 }

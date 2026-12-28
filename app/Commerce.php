@@ -15,6 +15,15 @@ class Commerce
         }
     }
 
+    public static function movement($before, string $reason): void
+    {
+        $v = DB::table('variants')->find($before->id);
+        if ($v->stock === $before->stock && $v->reserved === $before->reserved) {
+            return;
+        }
+        DB::table('stock_events')->insert(['variant_id' => $v->id, 'user_id' => auth()->id(), 'reason' => $reason, 'before_qty' => $before->stock, 'after_qty' => $v->stock, 'before_reserved' => $before->reserved, 'after_reserved' => $v->reserved, 'created_at' => now()]);
+    }
+
     public static function log(string $action, string $subject, array $details = []): void
     {
         DB::table('journal')->insert(['user_id' => auth()->id(), 'action' => $action, 'subject' => $subject, 'details' => json_encode($details), 'created_at' => now()]);
@@ -43,6 +52,12 @@ class Commerce
 
     public static function restock(int $id): void
     {
+        foreach (DB::table('orders')->where('status', 'Awaiting stock')->orderBy('id')->lockForUpdate()->get() as $waiting) {
+            if (Gateway::reserveAgain($waiting)) {
+                DB::table('orders')->where('id', $waiting->id)->update(['status' => $waiting->kind === 'PC' ? 'Technical review' : 'Processing', 'restored_at' => null, 'updated_at' => now()]);
+                self::log('Waiting order allocated', "Order $waiting->id");
+            }
+        }
         $v = DB::table('variants')->find($id);
         if (! $v->published || $v->stock <= $v->reserved) {
             return;
@@ -85,7 +100,7 @@ class Commerce
         }
     }
 
-    public static function plan(string $mode, ?int $quote = null, bool $lock = false): array
+    public static function plan(string $mode, ?int $quote = null, bool $lock = false, ?string $pin = null): array
     {
         $bag = Shop::bag();
         $groups = [];
@@ -99,8 +114,9 @@ class Commerce
             abort_unless($q, 404);
             $sources[] = ['ids' => array_column(json_decode($q->details, true)['parts'], 'id')];
         } else {
-            if ($bag['cart']) {
-                $sources[] = ['cart' => $bag['cart']];
+            $expanded = Promotions::expand($bag, $stock, $lock);
+            if ($expanded) {
+                $sources[] = ['cart' => $expanded];
             }
             foreach ($bag['rigs'] as $rig) {
                 $sources[] = $rig;
@@ -111,6 +127,8 @@ class Commerce
             $lines = [];
             $items = [];
             $subtotal = 0;
+            $eligible = 0;
+            $bundleDiscount = 0;
             $approved = null;
             foreach ($source['cart'] ?? array_map(fn ($id) => ['id' => $id, 'qty' => 1], $source['ids']) as $line) {
                 $id = $line['id'];
@@ -121,7 +139,11 @@ class Commerce
                 $demand[$id] = ($demand[$id] ?? 0) + $qty;
                 self::check($demand[$id] <= min($v->stock - $v->reserved, $v->cap), "Review the total quantity for {$p['name']}. Availability or the purchase limit has changed.");
                 $items[] = $p;
-                $lines[] = ['variant_id' => $id, 'qty' => $qty, 'price' => $p['price'], 'snapshot' => json_encode(['name' => $v->name, 'sku' => $v->sku, 'product' => $p['product'], 'option' => $p['option'], 'gst' => $v->gst, 'hsn' => $v->hsn])];
+                if (! isset($line['bundle'])) {
+                    $eligible += $v->price * $qty;
+                }
+                $bundleDiscount += $line['allocated'] ?? 0;
+                $lines[] = ['variant_id' => $id, 'qty' => $qty, 'price' => $p['price'], 'snapshot' => json_encode(['name' => $v->name, 'sku' => $v->sku, 'product' => $p['product'], 'option' => $p['option'], 'gst' => $v->gst, 'hsn' => $v->hsn, 'bundle' => $line['bundle'] ?? null, 'discount' => $line['allocated'] ?? 0, 'final' => $v->price * $qty - ($line['allocated'] ?? 0)])];
                 $subtotal += $v->price * $qty;
             }
             if ($pc) {
@@ -136,15 +158,31 @@ class Commerce
                 }
             }
             $shipping = 0;
-            if ($mode === 'delivery') {
-                $rate = DB::table('preferences')->where('name', $pc ? 'pc_freight' : 'parts_freight')->value('value');
-                $shipping = $rate === null ? null : (int) $rate;
+            $freight = [];
+            [$discount,$promo] = $pc ? [0, null] : self::offer($eligible, $lock);
+            $balance = $discount;
+            foreach ($lines as &$entry) {
+                $d = json_decode($entry['snapshot'], true);
+                if (! $balance || $d['bundle']) {
+                    continue;
+                }
+                $value = $d['final'];
+                $share = $eligible === $value ? $balance : (int) round($balance * ($value / $eligible));
+                $balance -= $share;
+                $eligible -= $value;
+                $d['discount'] = $share;
+                $d['final'] -= $share;
+                $entry['snapshot'] = json_encode($d);
             }
-            [$discount,$promo] = $pc ? [0, null] : self::offer($subtotal, $lock);
+            unset($entry);
+            $discount += $bundleDiscount;
             $subtotal -= $discount;
+            if ($mode === 'delivery') {
+                [$shipping,$freight] = Freight::calculate($stock, $lines, $pc, $pin, $subtotal);
+            }
             $total = $subtotal + $shipping;
             $initial = (($pc || $mode === 'pickup') ? intdiv($subtotal + 5, 10) : $subtotal) + $shipping;
-            $groups[] = ['discount' => $discount, 'promotion_id' => $promo?->id, 'code' => $promo?->code, 'kind' => $pc ? 'PC' : 'Parts', 'lines' => $lines, 'total' => $total, 'initial' => $initial, 'shipping' => $shipping, 'quote_id' => $approved, 'ids' => array_column($items, 'id')];
+            $groups[] = ['freight' => $freight, 'discount' => $discount, 'promotion_id' => $promo?->id, 'code' => $promo?->code, 'kind' => $pc ? 'PC' : 'Parts', 'lines' => $lines, 'total' => $total, 'initial' => $initial, 'shipping' => $shipping, 'quote_id' => $approved, 'ids' => array_column($items, 'id')];
         }
 
         return $groups;
@@ -156,7 +194,7 @@ class Commerce
             $fresh = $user->newQuery()->lockForUpdate()->findOrFail($user->id);
             auth()->setUser($fresh);
             self::check($fresh->email_verified_at && $fresh->mobile_verified_at, 'Verify both contact methods.');
-            $groups = self::plan($data['mode'], $data['quote'] ?? null, true);
+            $groups = self::plan($data['mode'], $data['quote'] ?? null, true, $data['pin'] ?? null);
             self::check($groups && hash_equals(hash('sha256', json_encode($groups)), $data['digest']), 'Your checkout changed. Review the latest totals.');
             $batch = (string) Str::uuid();
             $contact = ['email' => $fresh->email, 'mobile' => $fresh->mobile, 'name' => $fresh->name, 'address' => $data['address'] ?? '', 'pin' => $data['pin'] ?? ''];
@@ -168,10 +206,12 @@ class Commerce
                     $expiry = $expiry->min(now('Asia/Kolkata')->endOfDay())->utc();
                     DB::table('requests')->where('id', $g['quote_id'])->update(['status' => 'checkout']);
                 }
-                $id = DB::table('orders')->insertGetId(['batch' => $batch, 'discount' => $g['discount'], 'promotion_id' => $g['promotion_id'], 'user_id' => $fresh->id, 'kind' => $g['kind'], 'mode' => $data['mode'], 'status' => 'Awaiting payment', 'contact' => json_encode($contact), 'total' => $g['total'], 'initial' => $g['initial'], 'shipping' => $g['shipping'], 'quote_id' => $g['quote_id'], 'expires' => $expiry, 'created_at' => now(), 'updated_at' => now()]);
+                $id = DB::table('orders')->insertGetId(['freight' => json_encode($g['freight']), 'batch' => $batch, 'discount' => $g['discount'], 'promotion_id' => $g['promotion_id'], 'user_id' => $fresh->id, 'kind' => $g['kind'], 'mode' => $data['mode'], 'status' => 'Awaiting payment', 'contact' => json_encode($contact), 'total' => $g['total'], 'initial' => $g['initial'], 'shipping' => $g['shipping'], 'quote_id' => $g['quote_id'], 'expires' => $expiry, 'created_at' => now(), 'updated_at' => now()]);
                 foreach ($g['lines'] as $line) {
                     $qty = $line['qty'];
+                    $before = DB::table('variants')->find($line['variant_id']);
                     self::check(DB::table('variants')->where('id', $line['variant_id'])->whereRaw('stock-reserved >= ?', [$qty])->increment('reserved', $qty) === 1, 'Stock changed.');
+                    self::movement($before, "Order $id reserved");
                     DB::table('order_lines')->insert($line + ['order_id' => $id]);
                 }
                 self::log('Checkout', "Order $id", ['batch' => $batch]);
@@ -180,6 +220,7 @@ class Commerce
             $patch = [];
             if (empty($data['quote'])) {
                 $bag = Shop::bag();
+                $patch['remind_at'] = null;
                 $patch['bag'] = json_encode(['cart' => [], 'wish' => $bag['wish'], 'rigs' => [], 'version' => $bag['version'] + 1]);
             }
             if ($data['mode'] === 'delivery') {
@@ -196,11 +237,13 @@ class Commerce
     public static function release($id, bool $sold = false): void
     {
         foreach (DB::table('order_lines')->where('order_id', $id)->orderBy('variant_id')->get() as $line) {
+            $before = DB::table('variants')->lockForUpdate()->find($line->variant_id);
             $change = ['reserved' => $line->qty];
             if ($sold) {
                 $change['stock'] = $line->qty;
             }
             self::check(DB::table('variants')->where('id', $line->variant_id)->where('reserved', '>=', $line->qty)->decrementEach($change) === 1, 'Reservation mismatch.');
+            self::movement($before, "Order $id ".($sold ? 'fulfilled' : 'released'));
             if (! $sold) {
                 self::restock($line->variant_id);
             }
@@ -235,10 +278,10 @@ class Commerce
                 'Processing' => [$o->kind === 'PC' ? 'Start assembly' : 'Pack complete order'],
                 'Assembling' => ['Pack complete order'],
                 'Packed' => $pickup ? ['Ready for pickup'] : ($o->paid === $o->total ? ['Record courier collection'] : []),
-                'Ready for pickup' => ['Confirm identity, settlement and handover'],
+                'Ready for pickup' => ['Mark paid'],'Paid at pickup' => ['Mark picked up'],
                 'Dispatched' => ['Confirm delivery'],
                 'Cancellation review' => ['Reject cancellation', 'Accept cancellation'],
-                'Refund pending' => ['Confirm full refund'],
+                'Refund pending' => ['Confirm full refund'],'Awaiting stock' => ['Retry allocation', 'Decline waiting'],
                 default => []
             };
         }
@@ -246,17 +289,17 @@ class Commerce
         if (in_array($state, ['Awaiting payment', 'Processing', 'Assembling', 'Technical review', 'Packed', 'Ready for pickup']) && $o->attempts < 2) {
             $actions[] = 'Request cancellation';
         }
-        if (app()->environment('local', 'testing') && ($state === 'Awaiting payment' || ($state === 'Packed' && ! $pickup && $o->paid < $o->total))) {
+        if (! Gateway::enabled() && app()->environment('local', 'testing') && ($state === 'Awaiting payment' || ($state === 'Packed' && ! $pickup && $o->paid < $o->total))) {
             $actions[] = 'Simulate payment';
         }
 
         return $actions;
     }
 
-    public static function transition(int $id, string $action, bool $staff, ?string $note): void
+    public static function transition(int $id, string $action, bool $staff, ?string $note, int $deduction = 0): void
     {
         self::expire();
-        DB::transaction(function () use ($id, $action, $staff, $note) {
+        DB::transaction(function () use ($id, $action, $staff, $note, $deduction) {
             $o = DB::table('orders')->where('id', $id)->lockForUpdate()->first();
             abort_unless($o && ($staff || $o->user_id === auth()->id()), 403);
             self::check(in_array($action, self::actions($o, $staff), true), 'This action is no longer available.');
@@ -271,6 +314,12 @@ class Commerce
                     $amount = ($o->paid ? $o->total : $o->initial) - $o->paid;
                     $status = $o->paid ? 'Packed' : ($o->kind === 'PC' ? 'Technical review' : 'Processing');
                     break;
+                case 'Retry allocation':self::check(Gateway::reserveAgain($o), 'Availability or quoted terms still require review.');
+                    $patch['restored_at'] = null;
+                    $status = $o->kind === 'PC' ? 'Technical review' : 'Processing';
+                    break;
+                case 'Decline waiting':$status = 'Refund pending';
+                    break;
                 case 'Technical sign-off':$status = 'Processing';
                     break;
                 case 'Start assembly':$status = 'Assembling';
@@ -281,33 +330,53 @@ class Commerce
                     break;
                 case 'Record courier collection':
                     self::check(filled($note), 'Enter the courier and tracking reference.');
+                    $references = array_unique(array_filter(array_map('trim', explode(',', $note))));
+                    self::check(count($references) > 0, 'Provide a tracking reference for each parcel.');
+                    foreach ($references as $reference) {
+                        DB::table('shipments')->insert(['order_id' => $id, 'reference' => $reference]);
+                    }
                     $patch['tracking'] = $note;
                     $status = 'Dispatched';
                     self::release($id, true);
                     break;
-                case 'Confirm delivery':$status = 'Delivered';
+                case 'Confirm delivery':
+                    DB::table('shipments')->where('order_id', $id)->whereNull('delivered_at')->update(['delivered_at' => now()]);
+                    $status = 'Delivered';
+                    $patch['handover_at'] = now();
                     break;
-                case 'Confirm identity, settlement and handover':
-                    self::check(filled($note), 'Record the settlement reference.');
+                case 'Mark paid': $note = 'PICKUP-'.$id;
                     $amount = $o->total - $o->paid;
                     $channel = 'Pickup settlement';
-                    $status = 'Collected';
+                    $status = 'Paid at pickup';
+                    break;
+                case 'Mark picked up': $status = 'Collected';
+                    $patch['handover_at'] = now();
                     self::release($id, true);
                     break;
-                case 'Request cancellation':$patch += ['prior' => $o->status, 'attempts' => $o->attempts + 1];
+                case 'Request cancellation':
+                    DB::table('cancellations')->insert(['order_id' => $id, 'attempt' => $o->attempts + 1, 'prior' => $o->status, 'reason' => $note, 'created_at' => now(), 'updated_at' => now()]);
+                    $patch += ['prior' => $o->status, 'attempts' => $o->attempts + 1];
                     $status = 'Cancellation review';
                     break;
                 case 'Reject cancellation':self::check(filled($note), 'Explain the rejection.');
                     $status = $o->prior;
                     break;
-                case 'Accept cancellation':self::release($id);
+                case 'Accept cancellation':
+                    $started = in_array($o->prior, ['Assembling', 'Packed', 'Ready for pickup']);
+                    $limit = $started ? intdiv($o->paid * 30, 100) : min($o->fees, $o->paid);
+                    self::check($deduction >= 0 && $deduction <= $limit && (! $deduction || filled($note)), 'Deduction exceeds the permitted amount or lacks a reason.');
+                    $patch['deduction'] = $deduction;
+                    self::release($id);
                     $status = $o->paid ? 'Refund pending' : 'Cancelled';
                     break;
                 case 'Confirm full refund':self::check(filled($note), 'Record the refund reference.');
-                    $amount = -$o->paid;
+                    $amount = -($o->paid - $o->deduction);
                     $channel = 'Refund';
                     $status = 'Refunded';
                     break;
+            }
+            if (in_array($action, ['Accept cancellation', 'Reject cancellation'])) {
+                DB::table('cancellations')->where(['order_id' => $id, 'attempt' => $o->attempts])->update(['outcome' => $action, 'staff_id' => auth()->id(), 'decision_note' => $note, 'deduction' => $patch['deduction'] ?? 0, 'updated_at' => now()]);
             }
             if (in_array($status, ['Cancelled', 'Refunded'])) {
                 self::restore($o);
@@ -315,8 +384,8 @@ class Commerce
                 DB::table('transactions')->insert(['order_id' => $id, 'reference' => $channel === 'Local simulation' ? 'TEST-'.$id.'-'.$o->paid : $note, 'channel' => $channel, 'amount' => $amount, 'created_at' => now()]);
                 $patch['paid'] = $o->paid + $amount;
             }
-            DB::table('orders')->where('id',$id)->update($patch + ['status' => $status]);
-            self::log($action,"Order $id",compact('status','note'));
+            DB::table('orders')->where('id', $id)->update($patch + ['status' => $status]);
+            self::log($action, "Order $id", compact('status', 'note'));
             self::mail(json_decode($o->contact)->email,"GENZPC order #$id",$status);
         }, 3);
     }

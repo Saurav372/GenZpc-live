@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Commerce;
+use App\Models\User;
+use App\Shop;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use OTPHP\TOTP;
+use Tests\TestCase;
+
+class OperationsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function operator(string $role = 'owner'): User
+    {
+        $u = User::factory()->create(['admin' => true, 'role' => $role]);
+        $this->actingAs($u)->withSession(['staff_verified' => $u->id]);
+
+        return $u;
+    }
+
+    public function test_authenticator_enrolment_and_replay(): void
+    {
+        $u = User::factory()->create(['admin' => true, 'role' => 'owner', 'password' => 'test-long-password']);
+        $this->actingAs($u)->get('/admin')->assertRedirect('/staff/verify');
+        $this->get('/staff/verify')->assertOk()->assertSee('Set up your authenticator');
+        $key = session("enroll-$u->id");
+        $code = TOTP::createFromSecret($key)->now();
+        $this->post('/staff/verify', ['password' => 'test-long-password', 'code' => $code])->assertRedirect('/admin');
+        $this->assertSame($key, $u->fresh()->mfa_secret);
+        $this->actingAs($u->fresh())->get('/admin')->assertOk();
+        $this->postJson('/staff/verify', ['code' => $code])->assertUnprocessable();
+    }
+
+    public function test_permissions_and_screens(): void
+    {
+        $this->operator('sales');
+        $this->get('/admin?tab=Catalogue')->assertOk();
+        $this->get('/admin?tab=Payments')->assertForbidden();
+        $this->post('/admin/save')->assertForbidden();
+        $this->post('/admin/settings')->assertForbidden();
+        $this->post('/admin/reports')->assertForbidden();
+        $this->operator();
+        foreach (['Staff', 'Inventory', 'Rules', 'Reports', 'Promotions'] as $name) {
+            $this->get('/admin?tab='.$name)->assertOk();
+        }
+    }
+
+    public function test_quotes_and_rule_publication(): void
+    {
+        $this->operator();
+        $ids = [2, 3, 4, 5, 1, 14, 16, 18];
+        $form = ['rules' => json_encode(Shop::rules()), 'ids' => $ids];
+        $this->postJson('/admin/rules', $form + ['action' => 'publish'])->assertUnprocessable();
+        $this->post('/admin/rules', $form + ['action' => 'test'])->assertSessionHasNoErrors();
+        $this->post('/admin/rules', $form + ['action' => 'publish'])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('rule_history', 1);
+        $share = $this->postJson('/builds', ['kind' => 'quote', 'ids' => $ids])->assertOk()->json('share');
+        $pdf = $this->get("/quotes/$share/pdf")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $pdf->streamedContent());
+        $this->travel(25)->hours();
+        $this->get("/quotes/$share/pdf")->assertNotFound();
+    }
+
+    public function test_shared_demand_and_allocations(): void
+    {
+        $this->operator();
+        $form = ['name' => 'CPU kit', 'description' => 'Test components', 'method' => 'fixed', 'amount' => 50000, 'starts' => now()->subDay()->toDateString(), 'ends' => now()->addDays(3)->toDateString(), 'cap' => 2, 'items' => [2 => 1, 3 => 1]];
+        $this->post('/admin/bundles', $form)->assertSessionHasNoErrors();
+        $this->post('/admin/promotions', ['code' => 'AUTO', 'automatic' => 1, 'percent' => 10, 'minimum' => 1, 'capacity' => 5, 'per_customer' => 1, 'ends' => now()->addDays(5)->toDateString()])->assertSessionHasNoErrors();
+        $id = DB::table('bundles')->value('id');
+        $u = User::factory()->create(['mobile' => '9876543210', 'mobile_verified_at' => now()]);
+        $this->actingAs($u)->postJson('/shopping', ['cart' => [['id' => 2, 'qty' => 1]], 'bundles' => [['id' => $id, 'qty' => 1]], 'wish' => [], 'rigs' => [], 'version' => 0])->assertOk();
+        $groups = Commerce::plan('pickup');
+        $this->assertSame(5000000 + 3329100, $groups[0]['total']);
+        $this->assertSame($groups[0]['total'], collect($groups[0]['lines'])->sum(fn ($l) => json_decode($l['snapshot'])->final));
+        $data = ['mode' => 'pickup', 'accept' => 1, 'digest' => hash('sha256', json_encode($groups))];
+        DB::table('variants')->where('id', 2)->update(['stock' => 1]);
+        $this->postJson('/checkout', $data)->assertUnprocessable();
+        DB::table('variants')->where('id', 2)->update(['stock' => 2]);
+        $this->post('/checkout', $data)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('variants', ['id' => 2, 'reserved' => 2]);
+        $this->operator('accounts');
+        $range = ['from' => now()->subDay()->toDateString(), 'to' => now()->addDay()->toDateString()];
+        $this->postJson('/admin/reports', $range)->assertOk()->assertJsonCount(4)->assertJsonCount(4, 'Order Items')->assertJsonPath('Order Items.1.3', null);
+        $this->postJson('/admin/reports',['from' => '2025-01-01', 'to' => '2025-04-01'])->assertUnprocessable();
+    }
+}

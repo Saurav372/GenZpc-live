@@ -58,7 +58,7 @@ function compare(){
 function detail(id){
  const p=find(id);if(!p)return;
  const variants=items.filter(v=>v.product===p.product);
- show('<div class="detail"><img src="'+esc(p.image)+'" alt="'+esc(p.name)+'"><div><span class="brand">'+esc(p.brand)+' · '+esc(p.sku)+'</span><h2>'+esc(p.name)+'</h2>'+prices(p)+stock(p)+'<div class="buy" data-buy="'+p.id+'"></div><p>'+esc(p.description)+'</p><div class="variants">'+variants.map(v=>'<button data-detail="'+v.id+'" class="secondary '+(v.id===id?'current':'')+'">'+esc(v.option)+'</button>').join('')+'</div>'+
+ show('<div class="detail"><img src="'+esc(p.image)+'" alt="'+esc(p.name)+'"><div><span class="brand">'+esc([p.brand,p.sku,p.partNumber,p.model,p.revision].filter(Boolean).join(' · '))+'</span><h2>'+esc(p.name)+'</h2>'+prices(p)+stock(p)+'<div class="buy" data-buy="'+p.id+'"></div><p>'+esc(p.description)+'</p><div class="variants">'+variants.map(v=>'<button data-detail="'+v.id+'" class="secondary '+(v.id===id?'current':'')+'">'+esc(v.option)+'</button>').join('')+'</div>'+
  (p.purchasable?'<button class="primary" data-compare-detail="'+p.id+'">'+icon('compare')+(selectedItems.includes(id)?'View comparison':'Add to compare')+'</button>':'<form data-url="/restock/'+p.id+'"><label>Email<input required type="email" name="email" autocomplete="email"></label><label class="check"><input type="checkbox" name="consent" required> Email me when this variant is back in stock. I can unsubscribe anytime.</label><button class="primary">Notify me</button><output></output></form>')+'</div></div>'+
  '<h3>Specifications</h3><table>'+Object.entries(p.specs).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</table><h3>Customer reviews ('+p.reviews.length+')</h3>'+
  (p.reviews.map(r=>'<div class="review"><strong>'+'★'.repeat(r.rating)+'</strong> · Verified purchase<p>'+esc(r.body)+'</p></div>').join('')||'<p>No published reviews yet.</p>')+
@@ -90,10 +90,15 @@ document.addEventListener('click',e=>{
  if(d.compareDetail){if(!selectedItems.includes(+d.compareDetail))toggle(+d.compareDetail);if(selectedItems.includes(+d.compareDetail))compare();else{modal.close()}}
  if('more' in d){document.dispatchEvent(new CustomEvent('shop-route',{detail:'catalog'}));browse(find(selectedItems[0])?.categoryId)}
 });
+if(offers.length){
+ const list=document.createElement('div');list.style.cssText='display:flex;gap:14px;overflow:auto;margin:18px 0';
+ list.innerHTML=offers.map(o=>'<article style="min-width:260px;max-width:420px;padding:20px;border:1px solid #8886;border-radius:15px"><small>BUNDLE · SAVE '+money(o.saving)+'</small><h3>'+esc(o.name)+'</h3><p>'+esc(o.description)+'</p><p>'+o.parts.map(esc).join(' · ')+'</p><button class="primary" data-do="bundle" data-id="'+o.id+'" '+(o.available?'':'disabled')+'>'+money(o.price)+(o.available?' · Add bundle':' · Unavailable')+'</button></article>').join('');
+ $('#categories').before(list)
+}
 $('#query').oninput=render;
 $('#sort').onchange=render;$('#compareBtn').onclick=compare;
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!modal.open&&$('#view-catalog').classList.contains('active')&&e.target!==$('#query')){e.preventDefault();$('#query').focus()}});
 document.addEventListener('product', e => detail(e.detail));
 if(demo) $('#shop a').onclick=e=>{e.preventDefault();notify('Sign-in is available in the Laravel app.')};
 render();
-if(initial)detail(initial);
+if(initial){document.dispatchEvent(new CustomEvent('shop-route',{detail:'catalog'}));detail(initial);}

@@ -14,6 +14,9 @@ return [
     |
     */
 
+    'payu' => ['key' => env('PAYU_TEST_KEY'), 'salt' => env('PAYU_TEST_SALT')],
+    'shiprocket' => ['user' => env('SHIPROCKET_USER'), 'password' => env('SHIPROCKET_PASSWORD'), 'pin' => env('SHIPROCKET_PICKUP_PIN')],
+    'whatsapp' => ['phone' => env('WHATSAPP_PHONE_ID'), 'token' => env('WHATSAPP_TOKEN'), 'template' => env('WHATSAPP_TEMPLATE'), 'language' => env('WHATSAPP_LANGUAGE', 'en_US'), 'version' => env('WHATSAPP_VERSION', 'v25.0')],
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

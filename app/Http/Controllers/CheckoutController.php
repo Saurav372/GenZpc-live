@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Commerce;
+use App\Gateway;
 use App\Shop;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
@@ -16,12 +16,12 @@ class CheckoutController extends Controller
     public function page(Request $r)
     {
         Commerce::expire();
-        $r->validate(['mode' => 'nullable|in:delivery,pickup', 'quote' => 'nullable|integer']);
+        $r->validate(['pin' => 'nullable|digits:6', 'mode' => 'nullable|in:delivery,pickup', 'quote' => 'nullable|integer']);
         $mode = $r->input('mode', 'pickup');
         $quote = $r->integer('quote') ?: null;
         $error = null;
         try {
-            $groups = Commerce::plan($mode, $quote);
+            $groups = Commerce::plan($mode, $quote, false, $r->pin);
         } catch (ValidationException $e) {
             $error = $e->getMessage();
             $groups = [];
@@ -56,16 +56,14 @@ class CheckoutController extends Controller
 
             return back()->with('notice', 'Contact verified.');
         }
-        abort_unless(app()->environment('local', 'testing'), 503);
         $to = $mobile ? $r->mobile : $user->email;
         Commerce::check(filled($to), 'Enter a mobile number.');
         Commerce::check(! RateLimiter::tooManyAttempts($key, 1), 'Wait one minute before requesting another code.');
         RateLimiter::hit($key, 60);
         $code = (string) random_int(100000, 999999);
         session([$key => ['hash' => Hash::make($code), 'to' => $to, 'expiry' => time() + 300, 'tries' => 0]]);
-        Storage::disk('local')->put("$key.txt", $code);
 
-        return back()->with('notice', "Local test code saved to storage/app/private/$key.txt for five minutes.");
+        return back()->with('notice', Gateway::deliverCode($r->channel, $to, $code, $key));
     }
 
     public function place(Request $r)
@@ -79,8 +77,8 @@ class CheckoutController extends Controller
 
     public function change(Request $r, int $id)
     {
-        $r->validate(['action' => 'required|string', 'note' => 'nullable|string|max:160']);
-        Commerce::transition($id, $r->action, $r->is('admin/*'), $r->note);
+        $r->validate(['action' => 'required|string', 'deduction' => 'nullable|numeric|min:0|max:20000000|decimal:0,2', 'note' => 'nullable|string|max:160']);
+        Commerce::transition($id, $r->action, $r->is('admin/*'), $r->note, (int) round(($r->deduction ?? 0) * 100));
 
         return back()->with('notice', 'Order updated.');
     }
@@ -109,7 +107,7 @@ class CheckoutController extends Controller
         $q = DB::table('requests')->where(['id' => $id, 'kind' => 'quote', 'user_id' => auth()->id(), 'status' => 'verified'])->first();
         abort_unless($q && now()->lt(json_decode($q->details)->valid_until), 409);
         abort_unless(DB::table('requests')->where(['id' => $id, 'status' => 'verified'])->update(['status' => $r->status]), 409);
-        Commerce::log($r->status,"Quote $id");
+        Commerce::log($r->status, "Quote $id");
 
         return $r->expectsJson() ? ['ok' => true] : back();
     }
