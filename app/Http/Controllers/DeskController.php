@@ -6,6 +6,8 @@ use App\Commerce;
 use App\Shop;
 use App\Staff;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class DeskController extends Controller
@@ -21,8 +23,110 @@ class DeskController extends Controller
         $variants = DB::table('variants')->orderBy('id')->get();
         $requests = DB::table('requests')->when($tab === 'Quotes', fn ($q) => $q->where('kind', 'quote'), fn ($q) => $q->whereNotIn('kind', ['quote', 'build'])->when(! Staff::can('support.reply'), fn ($q) => $q->where('kind', 'Enquiry'))->when(! Staff::can('sales.reply'), fn ($q) => $q->where('kind', 'Support')))->latest('id')->paginate(30)->withQueryString();
         $edit = $variants->firstWhere('id', $r->integer('edit'));
+        $globalThreshold = (int) (DB::table('preferences')->where('name', 'global_threshold')->value('value') ?? 3);
+        $low = $variants->filter(fn ($v) => $v->stock - $v->reserved <= ($v->threshold < 0 ? $globalThreshold : $v->threshold));
+        $range = in_array($r->integer('range'), [7, 14, 30], true) ? $r->integer('range') : 7;
+        $dashboard = $tab === 'Dashboard' ? $this->dashboard($range, $tabs, $low) : null;
 
-        return view('desk', compact('tab', 'tabs', 'orders', 'variants', 'requests', 'edit'));
+        return view('desk', compact('tab', 'tabs', 'orders', 'variants', 'requests', 'edit', 'low', 'range', 'dashboard'));
+    }
+
+    /**
+     * Build dashboard metrics, revenue chart and attention queue for the selected period in India time.
+     *
+     * @param  list<string>  $tabs
+     * @return array{metrics: list<array{label: string, icon: string, tone: string, value: string, delta: float, spark: string}>, chart: array{current: string, previous: string, grid: list<string>, axis: list<string>, points: list<array{x: float, y: float, title: string}>}|null, queue: list<array{tab: string, label: string, icon: string, tone: string, count: int}>}
+     */
+    private function dashboard(int $range, array $tabs, Collection $low): array
+    {
+        $zone = 'Asia/Kolkata';
+        $from = now($zone)->startOfDay()->subDays(2 * $range - 1);
+        $bucket = fn ($at): int => (int) round($from->diffInDays(Carbon::parse($at, 'UTC')->setTimezone($zone)->startOfDay()));
+        $empty = array_fill(0, 2 * $range, 0);
+        $revenue = $orderCount = $orderValue = $empty;
+        $buyers = array_fill(0, 2 * $range, []);
+        foreach (DB::table('transactions')->where('created_at', '>=', $from->copy()->utc())->get(['amount', 'created_at']) as $payment) {
+            $revenue[$bucket($payment->created_at)] += (int) $payment->amount;
+        }
+        foreach (DB::table('orders')->where('created_at', '>=', $from->copy()->utc())->get(['user_id', 'total', 'created_at']) as $order) {
+            $day = $bucket($order->created_at);
+            $orderCount[$day]++;
+            $orderValue[$day] += (int) $order->total;
+            $buyers[$day][$order->user_id] = true;
+        }
+        $current = fn (array $series): array => array_slice($series, $range);
+        $previous = fn (array $series): array => array_slice($series, 0, $range);
+        $customers = fn (array $days): int => count(array_replace([], ...$days));
+        $average = fn (array $values, array $counts): int => array_sum($counts) ? intdiv(array_sum($values), array_sum($counts)) : 0;
+        $money = fn (int $paise): string => self::rupees($paise);
+        $delta = fn (int|float $now, int|float $before): float => $before ? round(($now - $before) / $before * 100, 1) : 0.0;
+
+        $metrics = [];
+        if (in_array('Payments', $tabs, true)) {
+            $metrics[] = ['label' => 'Net collections', 'icon' => 'money', 'tone' => 'gold', 'value' => $money(array_sum($current($revenue))), 'delta' => $delta(array_sum($current($revenue)), array_sum($previous($revenue))), 'spark' => self::curve($current($revenue), 100, 40)];
+        }
+        if (in_array('Orders', $tabs, true)) {
+            $dailyAverage = array_map(fn ($value, $count) => $count ? intdiv($value, $count) : 0, $current($orderValue), $current($orderCount));
+            $metrics[] = ['label' => 'Total orders', 'icon' => 'Orders', 'tone' => 'blue', 'value' => (string) array_sum($current($orderCount)), 'delta' => $delta(array_sum($current($orderCount)), array_sum($previous($orderCount))), 'spark' => self::curve($current($orderCount), 100, 40)];
+            $metrics[] = ['label' => 'Customers', 'icon' => 'Customers', 'tone' => 'purple', 'value' => (string) $customers($current($buyers)), 'delta' => $delta($customers($current($buyers)), $customers($previous($buyers))), 'spark' => self::curve(array_map('count', $current($buyers)), 100, 40)];
+            $metrics[] = ['label' => 'Avg. order value', 'icon' => 'Activity', 'tone' => 'green', 'value' => $money($average($current($orderValue), $current($orderCount))), 'delta' => $delta($average($current($orderValue), $current($orderCount)), $average($previous($orderValue), $previous($orderCount))), 'spark' => self::curve($dailyAverage, 100, 40)];
+        }
+
+        $chart = null;
+        if (in_array('Payments', $tabs, true)) {
+            $peak = max(1, ...$revenue);
+            $magnitude = 10 ** floor(log10(max(1, $peak / 4)));
+            $max = (int) (ceil($peak / 4 / $magnitude) * $magnitude * 4);
+            $days = array_map(fn ($i) => $from->copy()->addDays($range + $i), range(0, $range - 1));
+            $chart = [
+                'current' => self::curve($current($revenue), 700, 200, $max),
+                'previous' => self::curve($previous($revenue), 700, 200, $max),
+                'grid' => array_map(fn ($i) => self::rupees((int) ($max * (4 - $i) / 4)), range(0, 4)),
+                'axis' => array_map(fn ($i) => $days[(int) round(($range - 1) * $i / 6)]->format('j M'), range(0, 6)),
+                'points' => array_map(fn ($value, $i) => ['x' => round(100 * $i / ($range - 1), 3), 'y' => round(100 - 100 * $value / $max, 3), 'title' => $days[$i]->format('j M').' · '.$money($value)], $current($revenue), array_keys($current($revenue))),
+            ];
+        }
+
+        $queue = [
+            ['tab' => 'Inventory', 'label' => 'Low stock items', 'icon' => 'Inventory', 'tone' => 'red', 'count' => $low->count()],
+            ['tab' => 'Quotes', 'label' => 'Quotes to verify', 'icon' => 'Quotes', 'tone' => 'purple', 'count' => DB::table('requests')->where(['kind' => 'quote', 'status' => 'open'])->count()],
+            ['tab' => 'Orders', 'label' => 'Orders needing action', 'icon' => 'Orders', 'tone' => 'blue', 'count' => DB::table('orders')->whereIn('status', ['Technical review', 'Processing', 'Assembling', 'Packed', 'Cancellation review', 'Refund pending', 'Awaiting stock'])->count()],
+            ['tab' => 'Inbox', 'label' => 'Open requests', 'icon' => 'Inbox', 'tone' => 'orange', 'count' => DB::table('requests')->where('status', 'open')->whereNotIn('kind', ['build', 'quote'])->count()],
+            ['tab' => 'Reviews', 'label' => 'Reviews to moderate', 'icon' => 'Reviews', 'tone' => 'green', 'count' => DB::table('reviews')->where('approved', false)->count()],
+            ['tab' => 'Outbox', 'label' => 'Failed emails', 'icon' => 'Outbox', 'tone' => 'red', 'count' => DB::table('messages')->where('status', 'failed')->count()],
+        ];
+
+        return ['metrics' => $metrics, 'chart' => $chart, 'queue' => array_values(array_filter($queue, fn ($task) => in_array($task['tab'], $tabs, true)))];
+    }
+
+    /**
+     * Format paise as whole rupees with Indian digit grouping, e.g. ₹8,09,487.
+     */
+    private static function rupees(int $paise): string
+    {
+        $whole = (string) intdiv(abs($paise) + 50, 100);
+        $grouped = strlen($whole) > 3 ? preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', substr($whole, 0, -3)).','.substr($whole, -3) : $whole;
+
+        return ($paise < 0 ? '-' : '').'₹'.$grouped;
+    }
+
+    /**
+     * Smooth SVG path through evenly spaced values, scaled to the given box.
+     *
+     * @param  list<int|float>  $values
+     */
+    private static function curve(array $values, float $width, float $height, int|float|null $max = null): string
+    {
+        $max = $max ?: max(1, ...$values);
+        $step = $width / max(1, count($values) - 1);
+        $y = fn (int $i): float => round($height - $height * $values[$i] / $max, 2);
+        $path = 'M0 '.$y(0);
+        for ($i = 1; $i < count($values); $i++) {
+            $x = round($step * ($i - 0.5), 2);
+            $path .= ' C'.$x.' '.$y($i - 1).' '.$x.' '.$y($i).' '.round($i * $step, 2).' '.$y($i);
+        }
+
+        return $path;
     }
 
     public function save(Request $r)
@@ -120,6 +224,6 @@ class DeskController extends Controller
         }
         Commerce::log('Changed settings', 'Shop', $d);
 
-        return back()->with('notice','Settings saved.');
+        return back()->with('notice', 'Settings saved.');
     }
 }

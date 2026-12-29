@@ -49,6 +49,17 @@ class OperationsTest extends TestCase
         }
     }
 
+    public function test_dashboard_summarises_collections_for_permitted_staff(): void
+    {
+        $customer = User::factory()->create();
+        $order = DB::table('orders')->insertGetId(['batch' => fake()->uuid(), 'user_id' => $customer->id, 'kind' => 'Parts', 'mode' => 'delivery', 'status' => 'Processing', 'contact' => json_encode(['name' => 'Asha Rao']), 'total' => 15000000, 'initial' => 15000000, 'paid' => 15000000, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('transactions')->insert(['order_id' => $order, 'reference' => 'TX-1', 'channel' => 'PayU', 'amount' => 15000000, 'created_at' => now()]);
+        $this->operator();
+        $this->get('/admin?range=14')->assertOk()->assertSee('Net collections')->assertSee('₹1,50,000')->assertSee('vs prior 14 days')->assertSee('Asha Rao');
+        $this->operator('sales');
+        $this->get('/admin')->assertOk()->assertDontSee('Net collections')->assertDontSee('Asha Rao');
+    }
+
     public function test_quotes_and_rule_publication(): void
     {
         $this->operator();
