@@ -1,6 +1,6 @@
 // Shared by the two local previews. Demo dimensions and power budgets are illustrative.
 const PC = (() => {
-  const sockets = ['AM4', 'AM5', 'LGA1200', 'LGA1700', 'LGA1851', 'sTR5'],
+  const sockets = ['AM4', 'AM5', 'LGA1150', 'LGA1151', 'LGA1200', 'LGA1700', 'LGA1851', 'sTR5'],
     ram = ['DDR3', 'DDR4', 'DDR5'],
     boards = ['Mini-ITX', 'Micro-ATX', 'ATX', 'E-ATX'],
     sizes = ['120', '140', '240', '280', '360', '420'],
@@ -172,7 +172,10 @@ const PC = (() => {
     const v = typeof p.specs === 'string' ? JSON.parse(p.specs) : p.specs;
     return Object.fromEntries(Object.entries(v || {}).map(([k, x]) => [k.replaceAll('\\/', '/'), x]));
   }
-  const norm = (x) => String(x).trim().toLowerCase();
+  const norm = (x) => {
+    const s = String(x).trim().toLowerCase();
+    return s === '12vhpwr' ? '12v-2x6' : s;
+  };
   function compare(rule, a, b) {
     const l = specs(a)[rule.attr],
       r = specs(b)[rule.other];

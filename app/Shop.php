@@ -15,7 +15,15 @@ class Shop
             $d = json_decode($v->data, true);
             $available = $v->stock > $v->reserved;
             $product = $d['product'] ?? $v->id;
-            $items[] = ['id' => $v->id, 'product' => $product, 'sku' => $v->sku, 'revision' => $v->revision, 'partNumber' => $v->part_number, 'model' => $v->model, 'mrp' => $v->mrp, 'verified' => $v->spec_verified_at ? 'Verified' : 'Unverified', 'name' => $v->name, 'category' => $v->category, 'categoryId' => array_search($v->category, self::CATEGORIES, true) + 1, 'brand' => $v->brand, 'price' => $v->price, 'regular' => $v->regular, 'specs' => $d['specs'], 'option' => $d['option'], 'description' => $d['description'], 'image' => $d['image'], 'reviews' => $reviews->get($product, []), 'purchasable' => $available, 'label' => $available ? (($v->stock - $v->reserved) <= $visible ? 'Only '.($v->stock - $v->reserved).' left' : 'In Stock') : 'Out of Stock', 'availability' => $available ? 'in_stock' : 'out_of_stock'];
+            $specs = [];
+            foreach ($d['specs'] ?? [] as $k => $val) {
+                $specs[str_replace('\\/', '/', (string) $k)] = $val;
+            }
+            $hiddenFromBuilder = ! empty($d['hiddenFromBuilder'])
+                || ($specs['Form factor'] ?? '') === 'External'
+                || str_contains((string) ($specs['Type'] ?? ''), 'SO-DIMM')
+                || in_array($specs['Socket'] ?? '', ['LGA1150', 'LGA1151'], true);
+            $items[] = ['id' => $v->id, 'product' => $product, 'sku' => $v->sku, 'revision' => $v->revision, 'partNumber' => $v->part_number, 'model' => $v->model, 'mrp' => $v->mrp, 'verified' => $v->spec_verified_at ? 'Verified' : 'Unverified', 'name' => $v->name, 'category' => $v->category, 'categoryId' => array_search($v->category, self::CATEGORIES, true) + 1, 'brand' => $v->brand, 'price' => $v->price, 'regular' => $v->regular, 'specs' => $specs, 'option' => $d['option'], 'description' => $d['description'], 'image' => $d['image'], 'reviews' => $reviews->get($product, []), 'purchasable' => $available, 'hiddenFromBuilder' => $hiddenFromBuilder, 'label' => $available ? (($v->stock - $v->reserved) <= $visible ? 'Only '.($v->stock - $v->reserved).' left' : 'In Stock') : 'Out of Stock', 'availability' => $available ? 'in_stock' : 'out_of_stock'];
         }
 
         return ['offers' => array_values(Promotions::offers()), 'items' => $items, 'rules' => self::rules(), 'categories' => collect(self::CATEGORIES)->map(fn ($name, $i) => ['name' => $name, 'id' => $i + 1])->all()];
@@ -30,25 +38,74 @@ class Shop
 
     public static function compatible($parts, ?array $rules = null): void
     {
-        $map = collect($parts)->keyBy('category')->map(fn ($p) => $p['specs']);
+        $map = collect($parts)->keyBy('category')->map(function ($p) {
+            $normalized = [];
+            foreach ($p['specs'] ?? [] as $k => $v) {
+                $normalized[str_replace('\\/', '/', (string) $k)] = $v;
+            }
+
+            return $normalized;
+        });
         abort_unless($map->count() === 8 && ! array_diff(array_slice(self::CATEGORIES, 0, 8), $map->keys()->all()), 422);
+
+        $norm = static function ($value): string {
+            $s = strtolower(trim((string) $value));
+
+            return $s === '12vhpwr' ? '12v-2x6' : $s;
+        };
+        $missing = static fn ($value): bool => $value === null
+            || (! is_array($value) && (trim((string) $value) === '' || (bool) preg_match('/^(unknown|not provided|n\/a)$/i', trim((string) $value))));
+
         foreach ($rules ?? self::rules() as $rule) {
-            if ($rule['severity'] !== 'Critical' || (isset($rule['type']) && $rule['type'] !== ($map['Cooling']['Type'] ?? null))) {
+            if ($rule['severity'] !== 'Critical' || (! empty($rule['type']) && $rule['type'] !== ($map['Cooling']['Type'] ?? null))) {
                 continue;
             }
             $a = $map[$rule['left']][$rule['attr']] ?? null;
             $b = $map[$rule['right']][$rule['other']] ?? null;
-            if ($a === null || $b === null || ($rule['name'] === 'GPU connector' && $b === 'Slot only')) {
+            if ($missing($a) || $missing($b) || ($rule['name'] === 'GPU connector' && strcasecmp(trim((string) $b), 'Slot only') === 0)) {
+                continue;
+            }
+            if (in_array($rule['op'], ['>=', '<='], true) && (! is_numeric($a) || ! is_numeric($b))) {
                 continue;
             }
             $ok = match ($rule['op']) {
-                '=' => strcasecmp(trim($a), trim($b)) === 0,'>=' => $a >= $b,'<=' => $a <= $b,
-                'contains' => in_array(strtolower(trim($b)), array_map(fn ($x) => strtolower(trim($x)), is_array($a) ? $a : preg_split('/[,;|]/', $a)), true),default => false
+                '=' => $norm($a) === $norm($b),
+                '>=' => (float) $a >= (float) $b,
+                '<=' => (float) $a <= (float) $b,
+                'contains' => in_array($norm($b), array_map($norm, is_array($a) ? $a : preg_split('/[,;|]/', (string) $a)), true),
+                default => false,
             };
             abort_unless($ok, 422, $rule['name']);
         }
-        $output = $map['Power supplies']['Output (W)'] ?? 0;
-        abort_if($output && $map->sum(fn ($s) => (float) ($s['Power (W)'] ?? 0)) > $output, 422);
+
+        $board = $map['Motherboards'] ?? [];
+        $memory = $map['Memory'] ?? [];
+        $gpu = $map['Graphics cards'] ?? [];
+        $psu = $map['Power supplies'] ?? [];
+        $storage = $map['Storage'] ?? [];
+
+        if (is_numeric($memory['Modules'] ?? null) && is_numeric($board['RAM slots'] ?? null)) {
+            abort_if((float) $memory['Modules'] > (float) $board['RAM slots'], 422, 'RAM slots');
+        }
+        if (is_numeric($memory['Capacity (GB)'] ?? null) && is_numeric($board['Max RAM (GB)'] ?? null)) {
+            abort_if((float) $memory['Capacity (GB)'] > (float) $board['Max RAM (GB)'], 422, 'RAM capacity');
+        }
+        if (is_numeric($board['PCIe x16 slots'] ?? null)) {
+            abort_if((float) $board['PCIe x16 slots'] < 1, 422, 'PCIe slots');
+        }
+        if (strcasecmp(trim((string) ($gpu['Power connector'] ?? '')), '8-pin') === 0 && is_numeric($gpu['8-pin plugs'] ?? null) && is_numeric($psu['8-pin plugs'] ?? null)) {
+            abort_if((float) $gpu['8-pin plugs'] > (float) $psu['8-pin plugs'], 422, 'GPU power plugs');
+        }
+        $driveForm = (string) ($storage['Form factor'] ?? '');
+        if (str_contains($driveForm, 'M.2') && is_numeric($board['M.2 slots'] ?? null)) {
+            abort_if((float) $board['M.2 slots'] < 1, 422, 'M.2 slots');
+        }
+        if (str_contains($driveForm, 'SATA') && is_numeric($board['SATA ports'] ?? null)) {
+            abort_if((float) $board['SATA ports'] < 1, 422, 'SATA ports');
+        }
+
+        $output = (float) ($psu['Output (W)'] ?? 0);
+        abort_if($output > 0 && $map->sum(fn ($s) => (float) ($s['Power (W)'] ?? 0)) > $output, 422, 'Power demand exceeds PSU output');
     }
 
     public static function mergeBag($user): void

@@ -8,6 +8,7 @@ use App\Shop;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use OTPHP\TOTP;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class OperationsTest extends TestCase
@@ -166,6 +167,13 @@ class OperationsTest extends TestCase
     public function test_quotes_and_rule_publication(): void
     {
         $this->operator();
+        $this->get('/admin?tab=Rules')
+            ->assertOk()
+            ->assertSee('Test PC configuration')
+            ->assertSee('Add rule')
+            ->assertSee('Auto-fill AMD AM5 build')
+            ->assertSee('id="rule-drawer"', false)
+            ->assertSee('id="rig-picker-modal"', false);
         $ids = [2, 3, 4, 5, 1, 14, 16, 18];
         $form = ['rules' => json_encode(Shop::rules()), 'ids' => $ids];
         $this->postJson('/admin/rules', $form + ['action' => 'publish'])->assertUnprocessable();
@@ -177,6 +185,72 @@ class OperationsTest extends TestCase
         $this->assertStringStartsWith('%PDF', $pdf->streamedContent());
         $this->travel(25)->hours();
         $this->get("/quotes/$share/pdf")->assertNotFound();
+    }
+
+    public function test_compatibility_engine_handles_numeric_strings_12v_connectors_and_builder_visibility(): void
+    {
+        $baseRig = [
+            ['category' => 'Processors', 'specs' => ['Socket' => 'AM5', 'Power (W)' => '120']],
+            ['category' => 'Motherboards', 'specs' => ['Socket' => 'AM5', 'Form factor' => 'ATX', 'Memory type' => 'DDR5', 'RAM slots' => 2, 'Max RAM (GB)' => 96, 'Drive formats' => 'M.2 2230, M.2 2280, 2.5 SATA', 'M.2 slots' => 2, 'SATA ports' => 4, 'PCIe x16 slots' => 1, 'CPU power plugs' => 1, 'Power (W)' => 55]],
+            ['category' => 'Memory', 'specs' => ['Type' => 'DDR5', 'Capacity (GB)' => 32, 'Modules' => 2, 'Speed (MT/s)' => 6000, 'Power (W)' => 10]],
+            ['category' => 'Storage', 'specs' => ['Form factor' => 'M.2 2230', 'Capacity (GB)' => 1000, 'Power (W)' => 6]],
+            ['category' => 'Graphics cards', 'specs' => ['Length (mm)' => '315', 'Slot width' => 3, 'Power connector' => '12V-2x6', '8-pin plugs' => 0, 'Power (W)' => 250]],
+            ['category' => 'Cooling', 'specs' => ['Type' => 'Air', 'Supported sockets' => 'AM4, AM5, LGA1700, LGA1851', 'Height (mm)' => '158', 'Power (W)' => 6]],
+            ['category' => 'Power supplies', 'specs' => ['Output (W)' => '750', 'Form factor' => 'ATX', 'Length (mm)' => '150', 'GPU connectors' => '8-pin, 12VHPWR', '8-pin plugs' => 2, 'CPU power plugs' => 2]],
+            ['category' => 'Cases', 'specs' => ['Board formats' => 'ATX, Micro-ATX, Mini-ITX', 'PSU formats' => 'ATX, SFX, SFX-L', 'GPU clearance (mm)' => '360', 'GPU slots' => 7, 'PSU clearance (mm)' => '180', 'Cooler clearance (mm)' => '165', 'Power (W)' => 15]],
+        ];
+
+        // 12VHPWR PSU + 12V-2x6 GPU + M.2 2230 + numeric strings should pass cleanly
+        Shop::compatible($baseRig);
+
+        // Numeric string "90" must NOT pass >= "315" via alphabetical string comparison
+        $tooShortCase = $baseRig;
+        $tooShortCase[7]['specs']['GPU clearance (mm)'] = '90';
+        try {
+            Shop::compatible($tooShortCase);
+            $this->fail('Expected GPU length conflict when case clearance is 90mm vs 315mm GPU.');
+        } catch (HttpException $e) {
+            $this->assertSame(422, $e->getStatusCode());
+            $this->assertSame('GPU length', $e->getMessage());
+        }
+
+        // 4 RAM modules must fail on a 2-slot motherboard
+        $fourDimms = $baseRig;
+        $fourDimms[2]['specs']['Modules'] = 4;
+        try {
+            Shop::compatible($fourDimms);
+            $this->fail('Expected RAM slots conflict for 4 modules on a 2-slot board.');
+        } catch (HttpException $e) {
+            $this->assertSame(422, $e->getStatusCode());
+            $this->assertSame('RAM slots', $e->getMessage());
+        }
+
+        // Laptop SO-DIMM and External USB drives remain in storefront catalog but flag hiddenFromBuilder
+        DB::table('variants')->insert([
+            'sku' => 'TEST-SODIMM-16',
+            'name' => '16GB DDR5 Laptop SO-DIMM',
+            'brand' => 'TestBrand',
+            'manufacturer' => 'TestBrand',
+            'category' => 'Memory',
+            'price' => 450000,
+            'regular' => 500000,
+            'stock' => 5,
+            'reserved' => 0,
+            'threshold' => 2,
+            'cap' => 5,
+            'gst' => 18,
+            'published' => true,
+            'version' => 1,
+            'data' => json_encode(['option' => '16 GB DDR5 SO-DIMM', 'description' => 'Laptop memory.', 'image' => '/part-3.webp', 'specs' => ['Type' => 'DDR5 SO-DIMM', 'Capacity (GB)' => 16, 'Modules' => 1]]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $items = collect(Shop::catalog()['items']);
+        $sodimm = $items->firstWhere('sku', 'TEST-SODIMM-16');
+        $this->assertNotNull($sodimm);
+        $this->assertTrue($sodimm['hiddenFromBuilder']);
+        $desktopRam = $items->firstWhere('sku', 'DEMO-1004');
+        $this->assertFalse($desktopRam['hiddenFromBuilder']);
     }
 
     public function test_shared_demand_and_allocations(): void
