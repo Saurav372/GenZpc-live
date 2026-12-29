@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="GENZPC">
+  <polygon fill="#0A0A0C" points="98,8 504,8 504,414 414,504 8,504 8,98"/>
+  <polyline fill="none" stroke="#FFFFFF" stroke-width="19" stroke-linejoin="miter" stroke-linecap="square"
+    points="196,474 38,474 38,110 110,38 474,38 474,402 402,474 340,474"/>
+  <polygon fill="#FFEC00" points="296,8 504,8 504,48 268,48"/>
+  <polygon fill="#FFEC00" points="8,464 244,464 216,504 8,504"/>
+  <g transform="translate(256, 258) scale(3.02) translate(-905.5, -412)">
+    <path fill="#FFEC00" d="M869 375H945Q958 375 952 388L883 435H954L945 449H865Q851 449 858 436L925 388H861Z"/>
+  </g>
+</svg>

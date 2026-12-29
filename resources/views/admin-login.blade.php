@@ -4,7 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Staff sign in · GENZPC Admin</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/panel/assets/logo.svg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 @font-face{font-family:Space;src:url(/panel/assets/font-5.woff2);font-weight:300 800}
 *{box-sizing:border-box}

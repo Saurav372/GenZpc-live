@@ -20,7 +20,7 @@
 @endphp
 <title>{{ $label($tab) }} · GENZPC Admin</title>
 <script>document.documentElement.dataset.theme = localStorage.getItem('genzpc-admin-theme') === 'dark' ? 'dark' : 'light';</script>
-<link rel="icon" href="/panel/assets/logo.svg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/panel/admin.css"><link rel="stylesheet" href="/desk.css">
 </head>
 <body>
