@@ -49,6 +49,15 @@ class OperationsTest extends TestCase
         }
     }
 
+    public function test_customer_selection_picker_lists_products_and_customers(): void
+    {
+        $customer = User::factory()->create(['name' => 'Picker Customer']);
+        $this->operator('sales');
+        $this->get('/admin?tab=Quotes')->assertOk()->assertSee('data-draft-search', false)->assertSee($customer->email)->assertSee('DEMO-1001');
+        $this->operator('support');
+        $this->get('/admin?tab=Inbox')->assertOk()->assertDontSee('data-draft-search', false);
+    }
+
     public function test_dashboard_summarises_collections_for_permitted_staff(): void
     {
         $customer = User::factory()->create();
