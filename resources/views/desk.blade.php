@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -18,7 +18,7 @@
     $user = auth()->user();
     $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
 @endphp
-<title>{{ $label($tab) }} · GENZPC Admin</title>
+<title>{{ $label($tab) }} Â· GENZPC Admin</title>
 <script>document.documentElement.dataset.theme = localStorage.getItem('genzpc-admin-theme') === 'dark' ? 'dark' : 'light';</script>
 <link rel="icon" href="/panel/assets/logo.svg">
 <link rel="stylesheet" href="/panel/admin.css"><link rel="stylesheet" href="/desk.css">
@@ -62,7 +62,15 @@
 @if($tab === 'Dashboard')
 <form method="get" action="/admin" class="range">@include('admin-icon', ['name' => 'calendar', 'size' => 16])<input type="hidden" name="tab" value="Dashboard"><select name="range" aria-label="Period" onchange="this.form.submit()">@foreach([7, 14, 30] as $days)<option value="{{ $days }}" @selected($range === $days)>Last {{ $days }} days</option>@endforeach</select></form>
 @elseif($tab === 'Products' && App\Staff::can('catalog.edit'))
-<a class="btn yellow" href="/admin?tab=Products#product-form" onclick="document.getElementById('product-form').open=true">@include('admin-icon', ['name' => 'plus', 'size' => 16]) Add product</a>
+@if($edit)<a class="btn yellow" href="/admin?tab=Products&add=1">@include('admin-icon', ['name' => 'plus', 'size' => 16]) Add product</a>
+@else<button type="button" class="yellow" data-open="product-form">@include('admin-icon', ['name' => 'plus', 'size' => 16]) Add product</button>@endif
+@elseif($tab === 'Promotions' && App\Staff::can('promo.edit'))
+<button type="button" data-open="promotion-drawer">@include('admin-icon', ['name' => 'plus', 'size' => 16]) New coupon</button>
+<button type="button" class="yellow" data-open="bundle-modal">@include('admin-icon', ['name' => 'plus', 'size' => 16]) New bundle</button>
+@elseif($tab === 'Staff')
+<button type="button" class="yellow" data-open="staff-drawer" data-fill='{"title":"Add staff member"}'>@include('admin-icon', ['name' => 'plus', 'size' => 16]) Add staff</button>
+@elseif($tab === 'Data')
+<button type="button" data-open="export-drawer">@include('admin-icon', ['name' => 'download', 'size' => 16]) Export archive</button>
 @endif
 </div></div>
 
@@ -72,7 +80,7 @@
 @foreach($dashboard['metrics'] as $metric)
 <article class="card metric"><div><span class="tile {{ $metric['tone'] }}">@include('admin-icon', ['name' => $metric['icon']])</span>{{ $metric['label'] }}</div>
 <strong>{{ $metric['value'] }}</strong>
-<small><b class="{{ $metric['delta'] < 0 ? 'negative' : '' }}">{{ $metric['delta'] < 0 ? '↘' : '↗' }} {{ number_format(abs($metric['delta']), 1) }}%</b> vs prior {{ $range }} days</small>
+<small><b class="{{ $metric['delta'] < 0 ? 'negative' : '' }}">{{ $metric['delta'] < 0 ? 'â†˜' : 'â†—' }} {{ number_format(abs($metric['delta']), 1) }}%</b> vs prior {{ $range }} days</small>
 <svg class="spark {{ $metric['tone'] }}" viewBox="0 0 100 40" aria-hidden="true"><path d="{{ $metric['spark'] }}" stroke="currentColor" stroke-width="2.4" fill="none"/></svg></article>
 @endforeach
 </div>
@@ -101,7 +109,7 @@
 @forelse($orders->take(5) as $order)
 @php($contact = json_decode($order->contact))
 @php($payment = $order->paid >= $order->total ? 'Paid' : ($order->paid > 0 ? 'Part paid' : 'Unpaid'))
-<tr><td data-heading="Order"><a href="/admin?tab=Orders">#{{ $order->id }}</a></td><td data-heading="Customer">{{ $contact->name ?? '—' }}</td><td data-heading="Type">{{ $order->kind }}</td><td data-heading="Date">{{ Illuminate\Support\Carbon::parse($order->created_at, 'UTC')->setTimezone('Asia/Kolkata')->format('j M') }}</td><td data-heading="Amount">₹{{ number_format($order->total / 100, 2) }}</td><td data-heading="Payment"><span class="badge {{ $tone($payment) }}">{{ $payment }}</span></td><td data-heading="Status"><span class="badge {{ $tone($order->status) }}">{{ $order->status }}</span></td></tr>
+<tr><td data-heading="Order"><a href="/admin?tab=Orders">#{{ $order->id }}</a></td><td data-heading="Customer">{{ $contact->name ?? 'â€”' }}</td><td data-heading="Type">{{ $order->kind }}</td><td data-heading="Date">{{ Illuminate\Support\Carbon::parse($order->created_at, 'UTC')->setTimezone('Asia/Kolkata')->format('j M') }}</td><td data-heading="Amount">â‚¹{{ number_format($order->total / 100, 2) }}</td><td data-heading="Payment"><span class="badge {{ $tone($payment) }}">{{ $payment }}</span></td><td data-heading="Status"><span class="badge {{ $tone($order->status) }}">{{ $order->status }}</span></td></tr>
 @empty
 <tr><td colspan="7" class="empty">No orders have been placed yet.</td></tr>
 @endforelse
@@ -124,39 +132,76 @@
 @include('operations')
 
 @elseif($tab === 'Products')
-<details id="product-form" class="card module" @if($edit || $errors->any()) open @endif><summary>{{ $edit ? 'Edit '.$edit->sku : 'Add product' }}</summary>
 @php($meta = json_decode($edit->data ?? '{}'))
-<form action="/admin/save" method="post" enctype="multipart/form-data">@csrf
-<input type="hidden" name="id" value="{{ $edit->id ?? '' }}"><input type="hidden" name="version" value="{{ $edit->version ?? '' }}">
-<div class="fields">
-@foreach(['sku' => 'SKU (automatic)', 'part_number' => 'Manufacturer part number', 'model' => 'Model', 'revision' => 'Revision', 'name' => 'Product', 'brand' => 'Brand', 'manufacturer' => 'Manufacturer', 'option' => 'Variant', 'regular' => 'Regular price ₹', 'price' => 'Selling price ₹', 'stock' => 'On hand', 'threshold' => 'Low stock threshold', 'cap' => 'Purchase limit', 'gst' => 'GST %', 'hsn' => 'HSN'] as $key => $fieldLabel)
-<label>{{ $fieldLabel }}<input name="{{ $key }}" value="{{ old($key, ($edit && in_array($key, ['price', 'regular']) ? $edit->$key / 100 : ($edit->$key ?? $meta->$key ?? null)) ?? (['cap' => 99, 'gst' => 18, 'threshold' => 3][$key] ?? '')) }}" @readonly($key === 'sku') @required(! in_array($key, ['sku', 'hsn', 'option', 'threshold', 'model', 'part_number', 'revision']))></label>
-@endforeach
-<label>MRP ₹ if applicable<input type="number" step=".01" name="mrp" value="{{ isset($edit->mrp) ? $edit->mrp / 100 : '' }}"></label>
-<label>Group with an existing SKU<select name="group_id"><option value="">Keep grouping</option>@foreach($variants as $candidate)<option value="{{ $candidate->id }}">{{ $candidate->sku }} · {{ $candidate->name }}</option>@endforeach</select></label>
-<label>Category<select name="category">@foreach(App\Shop::CATEGORIES as $c)<option @selected(old('category', $edit->category ?? '') === $c)>{{ $c }}</option>@endforeach</select></label>
-<label>Image<input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
-</div>
 @php($parcel = json_decode($edit->parcel ?? '{}', true))
-<details><summary>Shipping package · use complete PC packaging for a case used in a build</summary>
-<select name="parcel[class]">@foreach(['STANDARD', 'BULKY_PART', 'FULL_PC'] as $class)<option @selected(($parcel['class'] ?? '') === $class)>{{ $class }}</option>@endforeach</select>
-<div class="fields">@foreach(['kg', 'length', 'width', 'height'] as $key)<label>{{ ucfirst($key) }} {{ $key === 'kg' ? '' : '(cm)' }}<input name="parcel[{{ $key }}]" type="number" step=".01" value="{{ $parcel[$key] ?? '' }}"></label>@endforeach</div></details>
-<label>Description<textarea name="description" required>{{ old('description', $meta->description ?? '') }}</textarea></label>
-<label>Specifications · JSON<textarea name="specs" rows="6">{{ old('specs', json_encode($meta->specs ?? (object) [], JSON_PRETTY_PRINT)) }}</textarea></label>
-<label class="check"><input type="checkbox" name="verify_specs"> Confirm specifications verified</label>
-@if($edit)<details><summary>Previous revisions</summary>
-@foreach(DB::table('variant_revisions')->where('variant_id', $edit->id)->latest('id')->limit(20)->get() as $revision)
-<details><summary>{{ $revision->created_at }} UTC · Staff #{{ $revision->user_id }}</summary><textarea readonly rows="10">{{ json_encode(json_decode($revision->snapshot), JSON_PRETTY_PRINT) }}</textarea></details>
-@endforeach</details>@endif
-<label class="check"><input type="checkbox" name="published" @checked($edit->published ?? false)> Published</label>
-<div class="form-actions"><button>Save product</button> <a class="btn" href="/admin?tab=Products">Cancel</a></div></form></details>
+@php($value = fn (string $key, $default = '') => old($key, ($edit && in_array($key, ['price', 'regular']) ? $edit->$key / 100 : ($edit->$key ?? $meta->$key ?? null)) ?? $default))
+<x-sheet id="product-form" kind="modal" :title="$edit ? 'Edit '.$edit->name : 'Add product'" :subtitle="$edit ? 'SKU '.$edit->sku.' Â· changes are saved as a new revision' : 'Fill in the details customers see in the store and the specs the PC builder checks.'" action="/admin/save" enctype="multipart/form-data" submit="Save product" :open="(bool) ($edit || request('add') || $errors->any())">
+<input type="hidden" name="id" value="{{ $edit->id ?? '' }}"><input type="hidden" name="version" value="{{ $edit->version ?? '' }}">
+<section class="sheet-section"><h3>Product</h3>
+<div class="fields">
+<label>Product name<input name="name" value="{{ $value('name') }}" required></label>
+<label>Brand<input name="brand" value="{{ $value('brand') }}" required></label>
+<label>Manufacturer<input name="manufacturer" value="{{ $value('manufacturer') }}" required></label>
+<label>Category<select name="category">@foreach(App\Shop::CATEGORIES as $c)<option @selected(old('category', $edit->category ?? '') === $c)>{{ $c }}</option>@endforeach</select></label>
+<label>Variant <small class="hint">(e.g. 16 GB, White)</small><input name="option" value="{{ $value('option') }}"></label>
+<label>SKU <small class="hint">(automatic)</small><input name="sku" value="{{ $value('sku') }}" readonly></label>
+<label>Manufacturer part number<input name="part_number" value="{{ $value('part_number') }}"></label>
+<label>Model<input name="model" value="{{ $value('model') }}"></label>
+<label>Revision<input name="revision" value="{{ $value('revision') }}"></label>
+</div></section>
+<section class="sheet-section"><h3>Price &amp; stock</h3>
+<div class="fields">
+<label>Selling price â‚¹<input name="price" value="{{ $value('price') }}" required></label>
+<label>Regular price â‚¹<input name="regular" value="{{ $value('regular') }}" required></label>
+<label>MRP â‚¹ <small class="hint">(if applicable)</small><input type="number" step=".01" name="mrp" value="{{ isset($edit->mrp) ? $edit->mrp / 100 : '' }}"></label>
+<label>On hand<input name="stock" value="{{ $value('stock') }}" required></label>
+<label>Low stock alert at<input name="threshold" value="{{ $value('threshold', 3) }}"></label>
+<label>Purchase limit<input name="cap" value="{{ $value('cap', 99) }}" required></label>
+<label>GST %<input name="gst" value="{{ $value('gst', 18) }}" required></label>
+<label>HSN<input name="hsn" value="{{ $value('hsn') }}"></label>
+</div></section>
+<section class="sheet-section"><h3>Image &amp; grouping</h3>
+<div class="fields">
+<label>Product image<input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+<label>Group with an existing SKU<select name="group_id"><option value="">Keep grouping</option>@foreach($variants as $candidate)<option value="{{ $candidate->id }}">{{ $candidate->sku }} Â· {{ $candidate->name }}</option>@endforeach</select></label>
+</div>
+@if(! empty($meta->image))<div class="sheet-summary"><img src="{{ $meta->image }}" alt=""><span><b>Current image</b><small>Upload a new file to replace it.</small></span></div>@endif
+</section>
+<section class="sheet-section"><h3>Description &amp; specifications</h3>
+<label>Description<textarea name="description" rows="4" required>{{ old('description', $meta->description ?? '') }}</textarea></label>
+<label>Specifications <small class="hint">(JSON, used by the PC builder)</small><textarea name="specs" rows="8">{{ old('specs', json_encode($meta->specs ?? (object) [], JSON_PRETTY_PRINT)) }}</textarea></label>
+<label class="check"><input type="checkbox" name="verify_specs"> Specifications verified</label>
+</section>
+<section class="sheet-section"><h3>Shipping package <small>Use complete PC packaging for a case used in a build</small></h3>
+<div class="segment-radios">@foreach(['STANDARD' => 'Standard', 'BULKY_PART' => 'Bulky part', 'FULL_PC' => 'Complete PC'] as $class => $classLabel)<label><input type="radio" name="parcel[class]" value="{{ $class }}" @checked(($parcel['class'] ?? 'STANDARD') === $class)> {{ $classLabel }}</label>@endforeach</div>
+<div class="fields">@foreach(['kg' => 'Weight (kg)', 'length' => 'Length (cm)', 'width' => 'Width (cm)', 'height' => 'Height (cm)'] as $key => $parcelLabel)<label>{{ $parcelLabel }}<input name="parcel[{{ $key }}]" type="number" step=".01" value="{{ $parcel[$key] ?? '' }}"></label>@endforeach</div>
+</section>
+@if($edit)
+@php($revisions = DB::table('variant_revisions')->where('variant_id', $edit->id)->latest('id')->limit(20)->get())
+@if($revisions->count())
+<section class="sheet-section"><h3>Previous revisions <small>{{ $revisions->count() }} saved</small></h3>
+<table class="spec-table"><tbody>
+@foreach($revisions as $revision)
+<tr><th>{{ $revision->created_at }} UTC</th><td>Staff #{{ $revision->user_id }}</td><td style="text-align:right"><button type="button" class="small ghost" data-open="revision-drawer" data-fill="{{ json_encode(['title' => 'Revision Â· '.$revision->created_at.' UTC', 'snapshot' => json_encode(json_decode($revision->snapshot), JSON_PRETTY_PRINT)]) }}">@include('admin-icon', ['name' => 'eye', 'size' => 14]) View</button></td></tr>
+@endforeach
+</tbody></table></section>
+@endif
+@endif
+<x-slot:footer>
+<label class="check" style="margin-right:auto"><input type="checkbox" name="published" @checked($edit->published ?? false)> Published in the store</label>
+<button type="button" class="ghost" data-close>Cancel</button><button type="submit" class="yellow">Save product</button>
+</x-slot:footer>
+</x-sheet>
+<x-sheet id="revision-drawer" title="Revision">
+<textarea name="snapshot" rows="28" readonly aria-label="Revision snapshot"></textarea>
+</x-sheet>
 <article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input id="q" type="search" placeholder="Search by product, SKU or category" aria-label="Search products">
 <select id="state" aria-label="Status"><option value="">All statuses</option><option>Published</option><option>Draft</option><option>Low stock</option></select></div>
 <div class="scroll"><table class="records"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Status</th><th></th></tr></thead><tbody>
 @foreach($variants as $v)
 @php($image = json_decode($v->data)->image ?? null)
 @php($isLow = $low->contains('id', $v->id))
-<tr data-state="{{ $v->published ? 'Published' : 'Draft' }}{{ $isLow ? ' Low stock' : '' }}"><td data-heading="Product"><div class="product">@if($image)<img src="{{ $image }}" loading="lazy" alt="">@endif<span>{{ $v->name }}<small>{{ $v->sku }}</small></span></div></td><td data-heading="Category">{{ $v->category }}</td><td data-heading="Price">₹{{ number_format($v->price / 100, 2) }}</td><td data-heading="On hand">{{ $v->stock }}</td><td data-heading="Reserved">{{ $v->reserved }}</td><td data-heading="Available"><span>{{ $v->stock - $v->reserved }} @if($isLow)<span class="badge red">Low</span>@endif</span></td><td data-heading="Status"><span class="badge {{ $v->published ? 'green' : 'orange' }}">{{ $v->published ? 'Published' : 'Draft' }}</span></td><td><a class="plain" href="/admin?tab=Products&edit={{ $v->id }}#product-form">@include('admin-icon', ['name' => 'next', 'size' => 16])<span class="sr">Edit {{ $v->name }}</span></a></td></tr>
+<tr data-state="{{ $v->published ? 'Published' : 'Draft' }}{{ $isLow ? ' Low stock' : '' }}"><td data-heading="Product"><div class="product">@if($image)<img src="{{ $image }}" loading="lazy" alt="">@endif<span>{{ $v->name }}<small>{{ $v->sku }}</small></span></div></td><td data-heading="Category">{{ $v->category }}</td><td data-heading="Price">â‚¹{{ number_format($v->price / 100, 2) }}</td><td data-heading="On hand">{{ $v->stock }}</td><td data-heading="Reserved">{{ $v->reserved }}</td><td data-heading="Available"><span>{{ $v->stock - $v->reserved }} @if($isLow)<span class="badge red">Low</span>@endif</span></td><td data-heading="Status"><span class="badge {{ $v->published ? 'green' : 'orange' }}">{{ $v->published ? 'Published' : 'Draft' }}</span></td><td><a class="plain" href="/admin?tab=Products&edit={{ $v->id }}#product-form">@include('admin-icon', ['name' => 'next', 'size' => 16])<span class="sr">Edit {{ $v->name }}</span></a></td></tr>
 @endforeach
 </tbody></table><p class="empty" hidden>No matching products.</p></div></article>
 
@@ -166,8 +211,8 @@
 @php($data = json_decode($row->details, true))
 <article class="request"><div class="row"><h2>{{ ucfirst($row->kind) }} #{{ $row->id }}</h2><span class="badge {{ $tone($row->status) }}">{{ ucfirst($row->status) }}</span></div><small>{{ $row->created_at }} UTC</small>
 @foreach($data as $key => $value)
-@if($key === 'parts')@foreach($value as $p)<div>{{ $p['sku'] }} · {{ $p['name'] }}</div>@endforeach
-@elseif(is_scalar($value))<p><b>{{ ucfirst(str_replace('_', ' ', $key)) }}</b> {{ $key === 'total' ? '₹'.number_format($value / 100, 2) : $value }}</p>@endif
+@if($key === 'parts')@foreach($value as $p)<div>{{ $p['sku'] }} Â· {{ $p['name'] }}</div>@endforeach
+@elseif(is_scalar($value))<p><b>{{ ucfirst(str_replace('_', ' ', $key)) }}</b> {{ $key === 'total' ? 'â‚¹'.number_format($value / 100, 2) : $value }}</p>@endif
 @endforeach
 @if($row->reply)<p>{{ $row->reply }}</p>@endif
 @if($row->kind === 'Enquiry')
@@ -179,7 +224,7 @@
 @elseif(in_array($row->status, ['open', 'revision requested']))
 <form method="post" action="/admin/requests/{{ $row->id }}" class="inline">@csrf
 @if($row->kind === 'quote')
-@if(now()->lt($data['valid_until']))<button>Verify quotation</button>@else<p>Expired · request fresh pricing</p>@endif
+@if(now()->lt($data['valid_until']))<button>Verify quotation</button>@else<p>Expired Â· request fresh pricing</p>@endif
 @else<input name="reply" required placeholder="Resolution or account reply"><button>Resolve</button>@endif
 </form>
 @endif
@@ -189,14 +234,19 @@
 
 @elseif($tab === 'Promotions')
 @include('bundles')
-<details class="card module"><summary>New standalone promotion</summary>
-<form method="post" action="/admin/promotions">@csrf<div class="fields">
-@foreach(['code' => 'Campaign code', 'percent' => 'Percentage off', 'minimum' => 'Minimum spend ₹', 'capacity' => 'Redemption limit', 'per_customer' => 'Uses per customer', 'ends' => 'Last day IST'] as $key => $fieldLabel)
-<label>{{ $fieldLabel }}<input name="{{ $key }}" type="{{ $key === 'ends' ? 'date' : ($key === 'code' ? 'text' : 'number') }}" required></label>
-@endforeach</div>
-<label class="check"><input type="checkbox" name="automatic"> Apply automatically</label> <div class="form-actions"><button>Create</button></div></form></details>
+<x-sheet id="promotion-drawer" title="New coupon" subtitle="A percentage discount customers apply at checkout, or that applies automatically." action="/admin/promotions" submit="Create coupon">
+<label>Campaign code<input name="code" type="text" required placeholder="e.g. WINTER10" style="text-transform:uppercase"></label>
+<div class="fields">
+<label>Percentage off<input name="percent" type="number" min="1" required></label>
+<label>Minimum spend â‚¹<input name="minimum" type="number" min="0" required></label>
+<label>Redemption limit<input name="capacity" type="number" min="1" required></label>
+<label>Uses per customer<input name="per_customer" type="number" min="1" value="1" required></label>
+</div>
+<label>Last day (IST)<input name="ends" type="date" required></label>
+<label class="check"><input type="checkbox" name="automatic"> Apply automatically when the cart qualifies</label>
+</x-sheet>
 @php($promotions = DB::table('promotions')->latest('id')->get())
-<article class="card"><div class="row padded"><h2>Standalone promotions</h2><span class="count">{{ $promotions->count() }}</span></div>
+<article class="card"><div class="row padded"><h2>Coupons</h2><span class="count">{{ $promotions->count() }}</span></div>
 <div class="scroll"><table class="records"><thead><tr><th>Code</th><th>Discount</th><th>Type</th><th>Used</th><th>Status</th><th></th></tr></thead><tbody>
 @forelse($promotions as $promo)
 <tr><td data-heading="Code">{{ $promo->code }}</td><td data-heading="Discount">{{ $promo->percent }}% off</td><td data-heading="Type">{{ $promo->automatic ? 'Automatic' : 'Coupon' }}</td><td data-heading="Used">{{ DB::table('orders')->where('promotion_id', $promo->id)->whereNull('restored_at')->count() }}/{{ $promo->capacity }}</td><td data-heading="Status"><span class="badge {{ $promo->active ? 'green' : 'orange' }}">{{ $promo->active ? 'Active' : 'Paused' }}</span></td>
@@ -209,8 +259,8 @@
 
 @elseif($tab === 'Recovery')
 @forelse(DB::table('recoveries')->latest('id')->get() as $review)
-<article><div class="row"><h2>Case #{{ $review->id }} · Customer #{{ $review->user_id }}</h2><span class="badge {{ $tone($review->status) }}">{{ ucfirst($review->status) }}</span></div>
-<p>Replacement email · {{ $review->replacement }}</p>
+<article><div class="row"><h2>Case #{{ $review->id }} Â· Customer #{{ $review->user_id }}</h2><span class="badge {{ $tone($review->status) }}">{{ ucfirst($review->status) }}</span></div>
+<p>Replacement email Â· {{ $review->replacement }}</p>
 @if($review->status === 'pending')
 <form action="/admin/recovery/{{ $review->id }}" method="post">@csrf
 <p>Recovery proof verified. Confirm ownership independently before approving.</p>
@@ -227,7 +277,7 @@
 <label>Public remaining-stock threshold<input type="number" name="visible_threshold" value="{{ $prefs['visible_threshold'] ?? 10 }}"></label>
 <p class="hint">Local freight per order. Leave blank to block unconfirmed delivery.</p>
 @foreach(['parts_freight' => 'Standalone order', 'pc_freight' => 'Custom PC'] as $key => $fieldLabel)
-<label>{{ $fieldLabel }} ₹<input type="number" min="0" name="{{ $key }}" value="{{ isset($prefs[$key]) ? $prefs[$key] / 100 : '' }}"></label>
+<label>{{ $fieldLabel }} â‚¹<input type="number" min="0" name="{{ $key }}" value="{{ isset($prefs[$key]) ? $prefs[$key] / 100 : '' }}"></label>
 @endforeach
 <div class="form-actions"><button>Save settings</button></div></form></article>
 <article class="card padded"><h2>Delivery zones &amp; package rates</h2><p class="hint">List PIN prefixes in priority order. First matching class and prefix wins. Charges are GST inclusive in rupees. Set free_above to null to disable. The local flat rates apply only without rules and Shiprocket.</p>
@@ -253,11 +303,11 @@ $states = $rows->getCollection()->map($stateOf)->filter()->unique()->values();
 @forelse($rows as $record)
 <tr data-state="{{ $stateOf($record) }}">@foreach($columns as $c)
 @php($heading = $headings[$c] ?? ucfirst(str_replace('_', ' ', $c)))
-@if($c === 'amount')<td data-heading="{{ $heading }}">₹{{ number_format($record->$c / 100, 2) }}</td>
+@if($c === 'amount')<td data-heading="{{ $heading }}">â‚¹{{ number_format($record->$c / 100, 2) }}</td>
 @elseif($c === 'status')<td data-heading="{{ $heading }}"><span class="badge {{ $tone($record->status) }}">{{ ucfirst($record->status) }}</span></td>
 @elseif($c === 'approved')<td data-heading="{{ $heading }}"><span class="badge {{ $record->approved ? 'green' : 'orange' }}">{{ $record->approved ? 'Published' : 'Pending' }}</span></td>
 @elseif(in_array($c, ['email_verified_at', 'mobile_verified_at']))<td data-heading="{{ $heading }}"><span class="badge {{ $record->$c ? 'green' : 'orange' }}">{{ $record->$c ? 'Verified' : 'Not verified' }}</span></td>
-@elseif($c === 'rating')<td data-heading="{{ $heading }}">{{ str_repeat('★', (int) $record->rating) }}{{ str_repeat('☆', max(0, 5 - (int) $record->rating)) }}</td>
+@elseif($c === 'rating')<td data-heading="{{ $heading }}">{{ str_repeat('â˜…', (int) $record->rating) }}{{ str_repeat('â˜†', max(0, 5 - (int) $record->rating)) }}</td>
 @else<td data-heading="{{ $heading }}">{{ $record->$c }}</td>@endif
 @endforeach
 @if($tab === 'Outbox')<td>@if(in_array($record->status, ['failed', 'logged', 'sent']))<form method="post" action="/admin/retry/{{ $record->id }}">@csrf<button class="small">Resend</button></form>@endif</td>@endif
@@ -266,7 +316,7 @@ $states = $rows->getCollection()->map($stateOf)->filter()->unique()->values();
 <tr><td colspan="{{ count($columns) + 1 }}" class="empty">No records yet.</td></tr>
 @endforelse
 </tbody></table><p class="empty" hidden>No matching records.</p></div>
-<div class="row padded pager"><span>{{ $rows->total() ? $rows->firstItem().'–'.$rows->lastItem().' of '.$rows->total() : '0 records' }}</span><div>@include('pager', ['pages' => $rows])</div></div></article>
+<div class="row padded pager"><span>{{ $rows->total() ? $rows->firstItem().'â€“'.$rows->lastItem().' of '.$rows->total() : '0 records' }}</span><div>@include('pager', ['pages' => $rows])</div></div></article>
 @endif
 </main></div>
 
@@ -284,6 +334,55 @@ function paintTheme() {
 paintTheme();
 themeButton.onclick = () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('genzpc-admin-theme', root.dataset.theme); paintTheme(); };
 document.querySelectorAll('[data-act=menu]').forEach(el => el.addEventListener('click', () => document.body.classList.toggle('menu')));
+
+const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+function fillSheet(sheet, data) {
+  const form = sheet.querySelector('form.sheet-frame');
+  for (const [key, value] of Object.entries(data)) {
+    if (key === 'action' && form) { form.action = value; continue; }
+    if (key === 'title') { sheet.querySelector('.sheet-head h2').textContent = value; continue; }
+    sheet.querySelectorAll('[name="' + key + '"]').forEach(el => { if (el.type === 'checkbox') el.checked = !!value; else el.value = value ?? ''; });
+    if (Array.isArray(value)) sheet.querySelectorAll('[name="' + key + '[]"]').forEach(el => { el.checked = value.includes(el.value); });
+    sheet.querySelectorAll('[data-text="' + key + '"]').forEach(el => { el.textContent = value ?? ''; });
+    sheet.querySelectorAll('[data-src="' + key + '"]').forEach(el => { el.src = value || ''; el.hidden = !value; });
+    sheet.querySelectorAll('[data-min="' + key + '"]').forEach(el => { el.min = value; });
+    sheet.querySelectorAll('[data-rows="' + key + '"]').forEach(el => {
+      el.innerHTML = Object.entries(value || {}).map(([k, v]) => '<tr><th>' + escHtml(k) + '</th><td>' + escHtml(Array.isArray(v) ? v.join(', ') : v) + '</td></tr>').join('') || '<tr><td>No specifications recorded.</td></tr>';
+    });
+  }
+}
+document.addEventListener('click', e => {
+  const opener = e.target.closest('[data-open]');
+  if (opener) {
+    const sheet = document.getElementById(opener.dataset.open);
+    if (!sheet) return;
+    e.preventDefault();
+    const form = sheet.querySelector('form.sheet-frame');
+    if (form && !sheet.hasAttribute('data-autoopen')) form.reset();
+    if (opener.dataset.fill) fillSheet(sheet, JSON.parse(opener.dataset.fill));
+    if (!sheet.open) sheet.showModal();
+    sheet.querySelector('.sheet-body input:not([type=hidden]):not([readonly]), .sheet-body textarea:not([readonly]), .sheet-body select')?.focus();
+    return;
+  }
+  if (e.target.closest('dialog.sheet [data-close]')) e.target.closest('dialog').close();
+});
+document.querySelectorAll('dialog.sheet').forEach(sheet => {
+  sheet.addEventListener('click', e => { if (e.target === sheet && sheet.classList.contains('drawer')) sheet.close(); });
+  sheet.addEventListener('close', () => sheet.removeAttribute('data-autoopen'));
+});
+document.querySelectorAll('dialog.sheet[data-autoopen]').forEach(sheet => sheet.showModal());
+document.addEventListener('input', e => {
+  const filter = e.target.closest('[data-filter]');
+  if (filter) {
+    const term = filter.value.trim().toLowerCase();
+    document.querySelectorAll(filter.dataset.filter).forEach(el => { el.hidden = !!term && !el.dataset.search.includes(term); });
+  }
+  const qty = e.target.closest('.pick-list input');
+  if (qty) qty.closest('li').classList.toggle('has-qty', +qty.value > 0);
+});
+document.addEventListener('submit', e => {
+  if (e.target.closest('[data-trim-empty]')) e.target.querySelectorAll('.pick-list input').forEach(el => { if (!(+el.value > 0)) el.disabled = true; });
+});
 
 const jump = document.querySelector('#jump'), find = jump.elements.find, search = document.querySelector('#q'), state = document.querySelector('#state');
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); find.focus(); } });

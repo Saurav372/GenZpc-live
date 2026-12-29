@@ -28,7 +28,7 @@ $money=fn($n)=>'₹'.number_format($n/100,2);
 @if($staff && $o->status==='Cancellation review')<p>Reason · {{ DB::table('cancellations')->where(['order_id'=>$o->id,'attempt'=>$o->attempts])->value('reason') }}</p>@endif
 @if($staff)
 @if(in_array($o->status,['Processing','Assembling','Packed','Ready for pickup','Paid at pickup','Dispatched','Delivered','Collected']))<a href="/admin/packing/{{ $o->id }}" target="_blank">Print packing slip & label ↗</a>@endif
-@if(App\Staff::can('orders.invoice'))<details><summary>Tally and fees</summary><form method="post" action="/admin/invoice/{{ $o->id }}">@csrf<label>Tally invoice<input name="invoice" required value="{{ $o->invoice }}"></label><label>Actual fees ₹<input name="fees" type="number" min="0" step=".01" required value="{{ $o->fees/100 }}"></label><button>Record</button></form></details>@endif
+@if(App\Staff::can('orders.invoice'))<button type="button" class="small ghost" data-open="invoice-drawer" data-fill="{{ json_encode(['action' => '/admin/invoice/'.$o->id, 'title' => 'Tally & fees · Order #'.$o->id, 'invoice' => $o->invoice, 'fees' => $o->fees / 100, 'total' => $money($o->total), 'paid' => $money($o->paid)]) }}">{{ $o->invoice ? 'Tally '.$o->invoice.' · Edit' : 'Record Tally invoice & fees' }}</button>@endif
 @endif
 @if(!$staff && App\Gateway::enabled() && App\Gateway::due($o)>0)<form method="post" action="/payu/{{ $o->id }}">@csrf<button>Pay ₹{{ number_format(App\Gateway::due($o)/100,2) }} in sandbox</button></form>@endif
 @php($actions=App\Commerce::actions($o,$staff))
@@ -46,3 +46,10 @@ $money=fn($n)=>'₹'.number_format($n/100,2);
 </article>
 @empty<p>No orders yet.</p>@endforelse
 @include('pager',['pages'=>$orders])
+@if($staff && App\Staff::can('orders.invoice'))
+<x-sheet id="invoice-drawer" title="Tally & fees" subtitle="Match this order to its Tally invoice and record the real payment and courier fees." action="/admin/invoice/0" submit="Save">
+<div class="sheet-stats" style="grid-template-columns:1fr 1fr"><div><small>Order total</small><b data-text="total"></b></div><div><small>Paid</small><b data-text="paid"></b></div></div>
+<label>Tally invoice number<input name="invoice" required></label>
+<label>Actual fees ₹ <small class="hint">(gateway + courier)</small><input name="fees" type="number" min="0" step=".01" required></label>
+</x-sheet>
+@endif

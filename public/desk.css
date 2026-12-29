@@ -228,3 +228,84 @@ main .draft-modal button.plain{background:transparent;border:0;margin:0;color:in
 main .draft-modal button.small.plain{color:var(--muted);padding:4px 6px}
 main .draft-modal button.small{padding:6px 11px;font-size:12px;margin:0}
 .draft-modal .draft-head .plain{border:1px solid var(--line);border-radius:10px;padding:8px}
+
+/* Shared sheets: centred modal for large data, right drawer for short forms */
+dialog.sheet{padding:0;border:0;overflow:hidden;color:inherit;background:#fff;box-shadow:0 30px 80px #0b0d1240}
+dialog.sheet:not([open]){display:none}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet::backdrop{background:#0b0d1288;backdrop-filter:blur(3px)}
+dialog.sheet.modal{width:min(980px,96vw);max-height:min(92vh,920px);border-radius:18px;margin:auto}
+dialog.sheet.drawer{width:min(500px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:0;animation:sheetIn .22s ease-out}
+@keyframes sheetIn{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-frame{display:flex;flex-direction:column;flex:1;min-height:0;margin:0!important;max-width:none!important}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px 16px;border-bottom:1px solid var(--line)}
+.sheet-head h2{font:600 20px Space,Arial,sans-serif;letter-spacing:-.03em;margin:0}
+.sheet-head p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+main .sheet .sheet-x,.sheet .sheet-x{flex:none;background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px;margin:0;color:inherit}
+.sheet-body{flex:1;min-height:0;overflow:auto;padding:18px 24px 22px}
+.sheet-body>label,.sheet-body .fields label{margin:0 0 14px}
+.sheet-body .fields{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:14px}
+.drawer .sheet-body .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet-section{border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.sheet-section:first-child{border-top:0;padding-top:0;margin-top:0}
+.sheet-section>h3{display:flex;align-items:center;justify-content:space-between;font:600 14px Space,Arial,sans-serif;margin:0 0 12px}
+.sheet-section>h3 small{font:400 12px Arial;color:var(--muted)}
+.sheet-foot{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px 24px;border-top:1px solid var(--line);background:inherit;flex-wrap:wrap}
+main .sheet .sheet-foot button,.sheet .sheet-foot button{margin:0!important;padding:11px 20px}
+main .sheet .sheet-foot button.ghost,.sheet .sheet-foot button.ghost{background:transparent;border:1px solid #dfe1e6;color:inherit}
+main .sheet button.yellow,.sheet button.yellow{background:var(--yellow);border-color:var(--yellow);color:#121315}
+main .sheet form button:first-of-type:not(.yellow,.small){background:transparent;border-color:#dfe1e6;color:inherit}
+.sheet .sheet-foot form{margin:0}
+.sheet textarea[readonly]{background:#f7f8fa;font:12px/1.5 ui-monospace,Consolas,monospace}
+.sheet-summary{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.sheet-summary img{width:52px;height:52px;object-fit:contain;border-radius:8px;background:#f5f6f8;flex:none}
+.sheet-summary b{display:block;font-size:14px}
+.sheet-summary small{color:var(--muted)}
+.sheet-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.sheet-stats div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.sheet-stats small{display:block;color:var(--muted);font-size:11px}
+.sheet-stats b{font:700 18px Space,Arial,sans-serif}
+.spec-table{width:100%;border-collapse:collapse;font-size:13px;white-space:normal}
+.spec-table th,.spec-table td{padding:9px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.spec-table th{width:42%;color:var(--muted);font-weight:600;background:transparent}
+.spec-table td:first-child,.spec-table th:first-child{padding-left:0}
+.segment-radios{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.segment-radios label{display:inline-flex;align-items:center;gap:7px;margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.segment-radios label:has(input:checked){border-color:var(--yellow);background:#fff5b9}
+.segment-radios input{width:auto;margin:0;accent-color:#d3ad00}
+.perm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto}
+.perm-grid label{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;font-size:13px}
+.perm-grid input{width:auto;margin:0}
+.pick-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;max-height:min(46vh,440px);overflow:auto}
+.pick-list li{display:grid;grid-template-columns:minmax(0,1fr) auto 86px;gap:12px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}
+.pick-list li:first-child{border-top:0}
+.pick-list li span{min-width:0;font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.pick-list li small{display:block;color:var(--muted);font-weight:400}
+.pick-list li b{font-size:13px;white-space:nowrap}
+.pick-list li input{margin:0!important;padding:7px 9px;text-align:center}
+.pick-list li.has-qty{background:#fff9d6}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px}
+.card-head h2{margin:0}
+.card-head p{margin:2px 0 0;font-size:13px}
+td .row-actions{display:flex;gap:6px;justify-content:flex-end}
+main td button.small.ghost,td a.btn.small{background:transparent;border:1px solid #dfe1e6;color:inherit;padding:6px 11px;font-size:12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;margin:0}
+main td button.small.ghost:hover,td a.btn.small:hover{border-color:var(--yellow)}
+[data-theme='dark'] dialog.sheet{background:var(--surface);box-shadow:0 30px 80px #0008}
+[data-theme='dark'] main .sheet .sheet-foot button.ghost,[data-theme='dark'] main td button.small.ghost,[data-theme='dark'] td a.btn.small{border-color:var(--line)}
+[data-theme='dark'] .sheet textarea[readonly],[data-theme='dark'] .sheet-summary img{background:var(--control)}
+[data-theme='dark'] .segment-radios label:has(input:checked){background:#41371a}
+[data-theme='dark'] .pick-list li.has-qty{background:#2c2a1a}
+@media (max-width:620px){
+  dialog.sheet.modal{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  .sheet-head,.sheet-body,.sheet-foot{padding-left:16px;padding-right:16px}
+  .drawer .sheet-body .fields,.perm-grid{grid-template-columns:1fr}
+  .sheet-foot button{flex:1}
+  .pick-list li{grid-template-columns:minmax(0,1fr) 74px}.pick-list li b{grid-column:1}
+}
+main tr[hidden],.pick-list li[hidden],[data-inv-item][hidden],[data-cat-item][hidden]{display:none!important}
+.order button.small.ghost{background:transparent;border:1px solid #dfe1e6;color:inherit;padding:7px 12px;font-size:12px;border-radius:8px;margin:8px 8px 0 0}
+[data-theme='dark'] .order button.small.ghost{border-color:var(--line)}
+.sheet .segment-radios{margin-top:6px}
+.sheet-body>label:has(+.segment-radios){margin-bottom:0}
+.sheet-section:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.sheet input::placeholder{text-transform:none}

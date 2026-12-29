@@ -16,18 +16,35 @@ document.querySelector('#upload').onsubmit=async function(e){
  }catch(err){out.textContent=err.message}
 }
 </script>
-<details><summary>Private CSV archive</summary><form action="/admin/data/export" method="post">@csrf
-<select name="type"><option value="business">Business records</option>@if(auth()->user()->role==='owner')<option value="full">Full business and customer records</option>@endif</select>
-<input type="password" name="password" required placeholder="Password"><input name="code" required placeholder="Fresh authenticator code"><button>Generate export</button></form></details>
-@foreach(DB::table('data_runs')->latest('id')->limit(30)->get() as $run)
-<article><b>#{{ $run->id }} · {{ $run->type }} · {{ $run->status }}</b><p>{{ $run->created_at }} UTC</p>
-@if($run->type==='import' && $run->changes)
-<details><summary>Review changes</summary>
-@foreach(json_decode($run->changes) as $change)<p>{{ $change->sku }} · Stock {{ $change->before->stock }} → {{ $change->after->stock }} · ₹{{ $change->before->price/100 }} → ₹{{ $change->after->price/100 }}</p>@endforeach
-@if(in_array($run->status,['preview','applied']))<form method="post" action="/admin/data/apply/{{ $run->id }}">@csrf<button name="action" value="{{ $run->status==='preview'?'apply':'rollback' }}">{{ $run->status==='preview'?'Apply changes':'Roll back' }}</button></form>@endif
-</details>
-@elseif($run->status==='ready' && $run->user_id===auth()->id() && now()->lt($run->expires))
-<a href="/admin/data/download/{{ $run->id }}">Download ZIP</a>
-@endif
-</article>
+
+<x-sheet id="export-drawer" title="Export archive" subtitle="Creates a private, password-protected ZIP of CSV files. It stays available to you for a short time." action="/admin/data/export" submit="Generate export">
+<label>What to include</label>
+<div class="segment-radios"><label><input type="radio" name="type" value="business" checked> Business records</label>@if(auth()->user()->role==='owner')<label><input type="radio" name="type" value="full"> Business + customer records</label>@endif</div>
+<label>Your password<input type="password" name="password" required autocomplete="current-password"></label>
+<label>Fresh authenticator code<input name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+</x-sheet>
+
+@php($runs = DB::table('data_runs')->latest('id')->limit(30)->get())
+<article class="card">
+<div class="card-head"><div><h2>Imports &amp; exports</h2><p class="hint">Last 30 runs.</p></div><span class="count">{{ $runs->count() }}</span></div>
+<div class="scroll"><table class="records"><thead><tr><th>Run</th><th>Type</th><th>Status</th><th>Created (UTC)</th><th></th></tr></thead><tbody>
+@forelse($runs as $run)
+<tr><td data-heading="Run">#{{ $run->id }}</td><td data-heading="Type">{{ ucfirst($run->type) }}</td><td data-heading="Status"><span class="badge {{ in_array($run->status, ['applied', 'ready']) ? 'green' : (in_array($run->status, ['preview', 'queued']) ? 'blue' : 'orange') }}">{{ ucfirst($run->status) }}</span></td><td data-heading="Created (UTC)">{{ $run->created_at }}</td>
+<td>@if($run->type==='import' && $run->changes)<button type="button" class="small ghost" data-open="run-{{ $run->id }}">@include('admin-icon', ['name' => 'eye', 'size' => 14]) Review changes</button>
+@elseif($run->status==='ready' && $run->user_id===auth()->id() && now()->lt($run->expires))<a class="btn small" href="/admin/data/download/{{ $run->id }}">@include('admin-icon', ['name' => 'download', 'size' => 14]) Download ZIP</a>@endif</td></tr>
+@empty<tr><td colspan="5" class="empty">No imports or exports yet.</td></tr>@endforelse
+</tbody></table></div></article>
+
+@foreach($runs as $run)
+@continue(! ($run->type==='import' && $run->changes))
+@php($changes = json_decode($run->changes))
+<x-sheet id="run-{{ $run->id }}" kind="modal" title="Import #{{ $run->id }} · {{ count($changes) }} changes" subtitle="Check every stock and price change before applying. Applied imports can be rolled back.">
+<table class="spec-table"><thead><tr><th>SKU</th><th>Stock</th><th>Price</th></tr></thead><tbody>
+@foreach($changes as $change)<tr><td><b>{{ $change->sku }}</b></td><td>{{ $change->before->stock }} → {{ $change->after->stock }}</td><td>₹{{ $change->before->price/100 }} → ₹{{ $change->after->price/100 }}</td></tr>@endforeach
+</tbody></table>
+<x-slot:footer>
+<button type="button" class="ghost" data-close>Close</button>
+@if(in_array($run->status,['preview','applied']))<form method="post" action="/admin/data/apply/{{ $run->id }}">@csrf<button class="yellow" name="action" value="{{ $run->status==='preview'?'apply':'rollback' }}">{{ $run->status==='preview'?'Apply changes':'Roll back' }}</button></form>@endif
+</x-slot:footer>
+</x-sheet>
 @endforeach
