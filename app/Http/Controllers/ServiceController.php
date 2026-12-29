@@ -45,11 +45,11 @@ class ServiceController extends Controller
         }
         Commerce::log('Prepared '.$r->type, "Draft $id", ['customer' => $u?->id, 'link' => $link, 'for' => $label]);
         if (! $link) {
-            Commerce::mail($u->email, 'Review your GENZPC selection', 'Review current terms and prices in your account. '.url('/account'));
+            Commerce::mail($u->email, 'Review your GENZPC selection', 'Review current terms and prices in your account. '.Commerce::storeUrl('/account'));
 
             return back()->with('notice', 'Selection sent for customer approval.');
         }
-        $url = url('/s/'.$token);
+        $url = Commerce::storeUrl('/s/'.$token);
         if ($r->filled('email')) {
             Commerce::mail($r->email, 'Your GENZPC selection', 'Open this private link to review your selection from GENZPC Sales, then sign in or create an account. It works once and expires in 24 hours. '.$url);
         }

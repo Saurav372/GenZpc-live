@@ -198,7 +198,7 @@ class DeskController extends Controller
             abort_unless(in_array($row->status, ['open', 'revision requested']) && now()->lt(json_decode($row->details)->valid_until), 409);
             $status = 'verified';
             if ($row->user_id) {
-                Commerce::mail(DB::table('users')->where('id', $row->user_id)->value('email'), "GENZPC quote #$id", 'Sales verification completed. Review your quote before midnight in India. '.url('/account'));
+                Commerce::mail(DB::table('users')->where('id', $row->user_id)->value('email'), "GENZPC quote #$id", 'Sales verification completed. Review your quote before midnight in India. '.Commerce::storeUrl('/account'));
             }
         } else {
             $r->validate(['reply' => 'required|string|max:2000']);

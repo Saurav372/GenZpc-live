@@ -38,7 +38,7 @@
 @endforeach
 @endforeach
 </nav>
-<a class="profile" href="/account"><span class="avatar">{{ $initials ?: 'GZ' }}</span><span>{{ $user->name }}<small>{{ App\Staff::ROLES[$user->role] ?? 'Staff' }}</small></span>@include('admin-icon', ['name' => 'next', 'size' => 16])</a>
+<a class="profile" href="/admin"><span class="avatar">{{ $initials ?: 'GZ' }}</span><span>{{ $user->name }}<small>{{ App\Staff::ROLES[$user->role] ?? 'Staff' }}</small></span>@include('admin-icon', ['name' => 'next', 'size' => 16])</a>
 </aside>
 <div id="shade" data-act="menu"></div>
 
@@ -48,7 +48,7 @@
 <span class="crumb">Admin panel &nbsp; / &nbsp; <b>{{ $label($tab) }}</b></span>
 <form class="search" role="search" id="jump">@include('admin-icon', ['name' => 'search', 'size' => 17])<input name="find" list="admin-pages" placeholder="Search anything..." aria-label="Search admin" autocomplete="off"><kbd>Ctrl K</kbd>
 <datalist id="admin-pages">@foreach($tabs as $name)<option value="{{ $label($name) }}" data-tab="{{ $name }}"></option>@endforeach</datalist></form>
-<a class="store" href="/" target="_blank" rel="noopener">Storefront @include('admin-icon', ['name' => 'external', 'size' => 16])</a>
+<a class="store" href="{{ rtrim(config('app.url'), '/') }}/" target="_blank" rel="noopener">Storefront @include('admin-icon', ['name' => 'external', 'size' => 16])</a>
 <button type="button" id="theme" class="plain" aria-label="Switch theme"></button>
 @if(in_array('Inbox', $tabs))<a class="plain{{ $openRequests ? ' bell' : '' }}" href="/admin?tab=Inbox" title="{{ $openRequests }} open requests">@include('admin-icon', ['name' => 'bell', 'size' => 21])<span class="sr">Notifications</span></a>@endif
 @unless(App\Gateway::enabled())<span class="demo">Test payments</span>@endunless

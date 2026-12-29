@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AdminHost;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trimStrings(except: ['part_number', 'rows.*.part_number']);
+        $middleware->web(prepend: [AdminHost::class]);
         $middleware->preventRequestForgery(except: ['payu/callback']);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*', 'staff/*') ? '/admin/login' : route('login'));
     })

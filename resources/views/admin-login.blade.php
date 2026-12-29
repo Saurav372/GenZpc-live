@@ -35,7 +35,7 @@ button:hover{background:#f2c900}
 <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
 <button>Sign in</button>
 </form>
-<a class="back" href="/">← Back to the store</a>
+<a class="back" href="{{ rtrim(config('app.url'), '/') }}/">← Back to the store</a>
 </main>
 </body>
 </html>

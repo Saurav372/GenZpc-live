@@ -67,6 +67,31 @@ class OperationsTest extends TestCase
         $this->post('/logout')->assertRedirect('/admin/login');
     }
 
+    public function test_admin_is_served_only_on_its_own_host_when_configured(): void
+    {
+        config(['app.admin_domain' => 'admin.example.test', 'app.url' => 'https://example.test']);
+
+        $this->get('http://example.test/admin?tab=Orders')->assertRedirect('http://admin.example.test/admin?tab=Orders');
+        $this->get('http://example.test/staff/verify')->assertRedirect('http://admin.example.test/staff/verify');
+        $this->get('http://example.test/account')->assertOk();
+
+        $this->get('http://admin.example.test/')->assertRedirect('/admin');
+        $this->get('http://admin.example.test/account')->assertRedirect('https://example.test/account');
+        $this->get('http://admin.example.test/admin/login')->assertOk()->assertSee('Staff sign in')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('http://admin.example.test/admin')->assertRedirect('/admin/login');
+
+        $staff = User::factory()->create(['admin' => true, 'role' => 'sales', 'password' => 'staff-password-123']);
+        $this->post('http://admin.example.test/admin/login', ['email' => $staff->email, 'password' => 'staff-password-123'])->assertRedirect('/admin');
+    }
+
+    public function test_customer_links_use_the_storefront_host_not_the_admin_host(): void
+    {
+        config(['app.admin_domain' => 'admin.example.test', 'app.url' => 'https://example.test']);
+        $staff = User::factory()->create(['admin' => true, 'role' => 'sales']);
+        $this->actingAs($staff)->withSession(['staff_verified' => $staff->id])->post('http://admin.example.test/admin/draft', ['audience' => 'link', 'type' => 'parts', 'items' => [1 => 1]])->assertSessionHasNoErrors();
+        $this->assertStringStartsWith('https://example.test/s/', session('share')['url']);
+    }
+
     public function test_customer_selection_picker_lists_products_and_customers(): void
     {
         $customer = User::factory()->create(['name' => 'Picker Customer']);

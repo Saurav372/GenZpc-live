@@ -29,6 +29,14 @@ class Commerce
         DB::table('journal')->insert(['user_id' => auth()->id(), 'action' => $action, 'subject' => $subject, 'details' => json_encode($details), 'created_at' => now()]);
     }
 
+    /**
+     * Absolute storefront URL for links sent to customers, even when staff trigger it from the admin host.
+     */
+    public static function storeUrl(string $path = '/'): string
+    {
+        return rtrim(config('app.url'), '/').'/'.ltrim($path, '/');
+    }
+
     public static function mail(string $email, string $subject, string $body): void
     {
         DB::table('messages')->insert(['recipient' => $email, 'subject' => $subject, 'body' => $body, 'created_at' => now(), 'updated_at' => now()]);
@@ -46,7 +54,7 @@ class Commerce
         $token = (string) Str::uuid();
         $added = DB::table('requests')->insertOrIgnore(['kind' => $kind, 'user_id' => auth()->id(), 'details' => json_encode(['email' => $email, 'variant' => $id, 'consent' => 'yes']), 'subscription' => $key, 'share' => $token, 'created_at' => now()]);
         if ($added) {
-            self::mail($email, "GENZPC $kind subscription", "You subscribed to $kind. Manage your subscription at ".url('/unsubscribe/'.$token));
+            self::mail($email, "GENZPC $kind subscription", "You subscribed to $kind. Manage your subscription at ".self::storeUrl('/unsubscribe/'.$token));
         }
     }
 
@@ -65,7 +73,7 @@ class Commerce
         foreach (DB::table('requests')->where('kind', 'Restock')->whereNotNull('subscription')->lockForUpdate()->get() as $row) {
             $d = json_decode($row->details);
             if ($d->variant === $id) {
-                self::mail($d->email, 'Back in stock', $v->name.' is available. '.url('/?product='.$id.'#catalog').' Unsubscribe: '.url('/unsubscribe/'.$row->share));
+                self::mail($d->email, 'Back in stock', $v->name.' is available. '.self::storeUrl('/?product='.$id.'#catalog').' Unsubscribe: '.self::storeUrl('/unsubscribe/'.$row->share));
                 DB::table('requests')->where('id', $row->id)->update(['status' => 'queued', 'subscription' => null]);
             }
         }
@@ -386,7 +394,7 @@ class Commerce
             }
             DB::table('orders')->where('id', $id)->update($patch + ['status' => $status]);
             self::log($action, "Order $id", compact('status', 'note'));
-            self::mail(json_decode($o->contact)->email,"GENZPC order #$id",$status);
+            self::mail(json_decode($o->contact)->email, "GENZPC order #$id", $status);
         }, 3);
     }
 }
