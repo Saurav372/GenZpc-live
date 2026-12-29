@@ -203,7 +203,7 @@
                 ),
             )
             .join('');
-        const list = items.filter((p) => p.category === cats[slot] && !p.hiddenFromBuilder);
+        const list = items.filter((p) => p.category === cats[slot] && !p.hiddenFromBuilder).sort((a, b) => a.price - b.price);
         const existing=validate(parts).concat(builderLink.check(parts).warnings);
         $('#choices').innerHTML =
             '<h2>' +

@@ -450,7 +450,7 @@
             <label class="query"><svg><use href="#search"/></svg><input type="search" id="query" aria-label="Search components" placeholder="Search components, brands or specs"></label>
             <div class="tools">
               <button id="compareBtn"><svg><use href="#compare"/></svg>Compare <b id="count">0</b></button>
-              <button id="filter" aria-label="Filters"><svg><use href="#filters"/></svg>Filters<span id="applied"></span></button><select aria-label="Sort products" id="sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Top rated</option><option value="az">Name: A–Z</option></select>
+              <button id="filter" aria-label="Filters"><svg><use href="#filters"/></svg>Filters<span id="applied"></span></button><select aria-label="Sort products" id="sort"><option value="low" selected>Price: low to high</option><option value="high">Price: high to low</option><option value="featured">Featured</option><option value="rating">Top rated</option><option value="az">Name: A–Z</option></select>
               <a href="#home" data-do="account" aria-label="Account"><svg><use href="#account"/></svg></a>
             </div>
           </div>
