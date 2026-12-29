@@ -7,6 +7,7 @@ use App\Gateway;
 use App\Models\User;
 use App\Shop;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -16,9 +17,11 @@ class ServiceController extends Controller
 {
     public function draft(Request $r)
     {
-        $r->validate(['email' => 'required|email', 'items' => 'required|array', 'items.*' => 'nullable|integer|min:0|max:99', 'type' => 'required|in:parts,build']);
-        $u = User::where(['email' => $r->email, 'role' => 'customer'])->first();
-        Commerce::check((bool) $u, 'Select a registered customer.');
+        $r->validate(['audience' => 'nullable|in:registered,link', 'email' => ($r->audience === 'link' ? 'nullable' : 'required').'|email|max:191', 'name' => 'nullable|string|max:100', 'mobile' => 'nullable|digits:10', 'items' => 'required|array', 'items.*' => 'nullable|integer|min:0|max:99', 'type' => 'required|in:parts,build']);
+        $link = $r->audience === 'link';
+        $u = $link ? null : User::where(['email' => $r->email, 'role' => 'customer'])->first();
+        Commerce::check($link || $u, 'Select a registered customer, or create a link for a new customer.');
+        $label = $link ? trim(implode(' · ', array_filter([$r->name, $r->mobile ? '+91 '.$r->mobile : null, $r->email]))) ?: null : null;
         $quantities = array_filter($r->items);
         $catalog = collect(Shop::catalog()['items'])->keyBy('id');
         $lines = [];
@@ -33,15 +36,57 @@ class ServiceController extends Controller
         if ($r->type === 'build') {
             Commerce::check(count($parts) === 8 && array_sum($quantities) === 8, 'Choose one component per slot.');
             Shop::compatible($parts);
-            $d = ['parts' => $parts, 'total' => array_sum(array_column($parts, 'price')), 'status' => 'verified', 'generated_at' => now()->toIso8601String(), 'link_until' => now()->addDay()->toIso8601String(), 'valid_until' => now('Asia/Kolkata')->endOfDay()->toIso8601String()];
-            $id = DB::table('requests')->insertGetId(['user_id' => $u->id, 'kind' => 'quote', 'details' => json_encode($d), 'signature' => Commerce::signature($parts), 'status' => 'verified', 'share' => (string) Str::uuid(), 'created_at' => now()]);
+            $d = ['parts' => $parts, 'total' => array_sum(array_column($parts, 'price')), 'status' => 'verified', 'generated_at' => now()->toIso8601String(), 'link_until' => now()->addDay()->toIso8601String(), 'valid_until' => now('Asia/Kolkata')->endOfDay()->toIso8601String()] + ($label ? ['prepared_for' => $label] : []);
+            $token = (string) Str::uuid();
+            $id = DB::table('requests')->insertGetId(['user_id' => $u?->id, 'kind' => 'quote', 'details' => json_encode($d), 'signature' => Commerce::signature($parts), 'status' => 'verified', 'share' => $token, 'created_at' => now()]);
         } else {
-            $id = DB::table('drafts')->insertGetId(['user_id' => $u->id, 'author' => auth()->id(), 'lines' => json_encode($lines), 'expires' => now()->addDay(), 'created_at' => now(), 'updated_at' => now()]);
+            $token = (string) Str::uuid();
+            $id = DB::table('drafts')->insertGetId(['user_id' => $u?->id, 'author' => auth()->id(), 'lines' => json_encode($lines), 'token' => $link ? $token : null, 'label' => $label, 'expires' => now()->addDay(), 'created_at' => now(), 'updated_at' => now()]);
         }
-        Commerce::log('Prepared '.$r->type, "Draft $id", ['customer' => $u->id]);
-        Commerce::mail($u->email, 'Review your GENZPC selection', 'Review current terms and prices in your account. '.url('/account'));
+        Commerce::log('Prepared '.$r->type, "Draft $id", ['customer' => $u?->id, 'link' => $link, 'for' => $label]);
+        if (! $link) {
+            Commerce::mail($u->email, 'Review your GENZPC selection', 'Review current terms and prices in your account. '.url('/account'));
 
-        return back()->with('notice', 'Selection sent for customer approval.');
+            return back()->with('notice', 'Selection sent for customer approval.');
+        }
+        $url = url('/s/'.$token);
+        if ($r->filled('email')) {
+            Commerce::mail($r->email, 'Your GENZPC selection', 'Open this private link to review your selection from GENZPC Sales, then sign in or create an account. It works once and expires in 24 hours. '.$url);
+        }
+
+        return back()->with('notice', 'Private link created. Send it to the customer; it works once and expires in 24 hours.')->with('share', ['url' => $url, 'label' => $label, 'mobile' => $r->mobile, 'quote' => $r->type === 'build']);
+    }
+
+    /**
+     * Attach a link-based selection to the customer who opens it signed in. Guests are sent to sign in or register first.
+     */
+    public function claim(Request $r, string $token)
+    {
+        $draft = DB::table('drafts')->where('token', $token)->first();
+        $quote = $draft ? null : DB::table('requests')->where(['share' => $token, 'kind' => 'quote'])->first();
+        abort_unless($draft || $quote, 404);
+        $owner = $draft ? $draft->user_id : $quote->user_id;
+        $open = $draft ? ! $draft->accepted_at && Carbon::parse($draft->expires)->isFuture() : Carbon::parse($quote->created_at)->addDay()->isFuture();
+        $user = $r->user();
+        if ($user && $owner === $user->id) {
+            return redirect('/account');
+        }
+        if ($owner || ! $open) {
+            return redirect('/account')->withErrors(['link' => 'This link has expired or was already used. Ask GENZPC Sales for a new one.']);
+        }
+        if (! $user) {
+            session(['url.intended' => url('/s/'.$token)]);
+
+            return redirect('/account')->with('notice', 'Sign in or create an account to receive your selection from GENZPC Sales.');
+        }
+        abort_if($user->admin, 403);
+        $claimed = $draft
+            ? DB::table('drafts')->where('id', $draft->id)->whereNull('user_id')->update(['user_id' => $user->id])
+            : DB::table('requests')->where('id', $quote->id)->whereNull('user_id')->update(['user_id' => $user->id]);
+        Commerce::check((bool) $claimed, 'This link was already used.');
+        Commerce::log('Selection link claimed', ($draft ? 'Draft ' : 'Quote ').($draft->id ?? $quote->id), ['customer' => $user->id]);
+
+        return redirect('/account')->with('notice', 'Your selection from GENZPC Sales is now in your account.');
     }
 
     public function accept(int $id)
@@ -119,7 +164,7 @@ class ServiceController extends Controller
             Commerce::log('Parcel delivered', "Order $order->id", ['reference' => $parcel->reference]);
             if (! DB::table('shipments')->where('order_id', $order->id)->whereNull('delivered_at')->exists()) {
                 DB::table('orders')->where('id', $order->id)->update(['status' => 'Delivered', 'handover_at' => now(), 'updated_at' => now()]);
-                Commerce::mail(json_decode($order->contact)->email,"GENZPC order #$order->id",'Delivered');
+                Commerce::mail(json_decode($order->contact)->email, "GENZPC order #$order->id", 'Delivered');
             }
         });
 

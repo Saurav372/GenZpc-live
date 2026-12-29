@@ -46,4 +46,53 @@ class ServiceTest extends TestCase
         $this->travel(25)->hours();
         $this->getJson("/configuration/$id")->assertNotFound();
     }
+
+    public function test_staff_can_prepare_a_selection_for_an_unregistered_customer_through_a_private_link(): void
+    {
+        $staff = User::factory()->create(['admin' => true, 'role' => 'sales']);
+        $response = $this->actingAs($staff)->withSession(['staff_verified' => $staff->id])->post('/admin/draft', ['audience' => 'link', 'name' => 'Rahul', 'mobile' => '9876543210', 'type' => 'parts', 'items' => [1 => 2]]);
+        $response->assertSessionHasNoErrors()->assertSessionHas('share');
+        $draft = DB::table('drafts')->first();
+        $this->assertNull($draft->user_id);
+        $this->assertStringContainsString('Rahul', $draft->label);
+        $link = '/s/'.$draft->token;
+        $this->assertSame(url($link), session('share')['url']);
+        $this->post('/logout');
+
+        $this->get($link)->assertRedirect('/account');
+        $this->assertSame(url($link), session('url.intended'));
+        $this->assertNull(DB::table('drafts')->value('user_id'));
+
+        $customer = User::factory()->create();
+        $this->actingAs($customer)->get($link)->assertRedirect('/account')->assertSessionHas('notice');
+        $this->assertSame($customer->id, (int) DB::table('drafts')->value('user_id'));
+        $this->get('/account')->assertSee('Selection from Sales');
+
+        $other = User::factory()->create();
+        $this->actingAs($other)->get($link)->assertRedirect('/account')->assertSessionHasErrors('link');
+        $this->assertSame($customer->id, (int) DB::table('drafts')->value('user_id'));
+    }
+
+    public function test_expired_or_unknown_selection_links_are_refused_and_staff_cannot_claim_them(): void
+    {
+        $staff = User::factory()->create(['admin' => true, 'role' => 'sales']);
+        $this->actingAs($staff)->withSession(['staff_verified' => $staff->id])->post('/admin/draft', ['audience' => 'link', 'type' => 'parts', 'items' => [1 => 1]])->assertSessionHasNoErrors();
+        $token = DB::table('drafts')->value('token');
+        $this->get("/s/$token")->assertForbidden();
+        $this->assertNull(DB::table('drafts')->value('user_id'));
+        $this->post('/logout');
+
+        $this->get('/s/'.fake()->uuid())->assertNotFound();
+        DB::table('drafts')->update(['expires' => now()->subMinute()]);
+        $customer = User::factory()->create();
+        $this->actingAs($customer)->get("/s/$token")->assertRedirect('/account')->assertSessionHasErrors('link');
+        $this->assertNull(DB::table('drafts')->value('user_id'));
+    }
+
+    public function test_registered_customer_selection_still_requires_a_registered_email(): void
+    {
+        $staff = User::factory()->create(['admin' => true, 'role' => 'sales']);
+        $this->actingAs($staff)->withSession(['staff_verified' => $staff->id])->post('/admin/draft', ['audience' => 'registered', 'email' => 'nobody@example.com', 'type' => 'parts', 'items' => [1 => 1]])->assertSessionHasErrors();
+        $this->assertDatabaseCount('drafts', 0);
+    }
 }

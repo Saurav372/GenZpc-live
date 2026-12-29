@@ -38,6 +38,7 @@ Route::get('/', function () {
 
     return view('store', $catalog + ['focus' => $focus]);
 });
+Route::get('/s/{token}', [ServiceController::class, 'claim'])->whereUuid('token')->middleware('throttle:30,1,selection-link');
 Route::get('/account', function () {
     Commerce::expire();
 
@@ -232,7 +233,7 @@ Route::get('/quotes/{share}', function ($share) {
 Route::view('/policies', 'policies');
 Route::view('/unsubscribe/{token}', 'unsubscribe')->whereUuid('token');
 Route::post('/unsubscribe/{token}', function ($token) {
-    DB::table('requests')->whereIn('kind', ['Newsletter', 'Restock'])->where('share',$token)->update(['subscription' => null, 'status' => 'unsubscribed']);
+    DB::table('requests')->whereIn('kind', ['Newsletter', 'Restock'])->where('share', $token)->update(['subscription' => null, 'status' => 'unsubscribed']);
 
-    return redirect('/policies')->with('notice','Subscription stopped.');
+    return redirect('/policies')->with('notice', 'Subscription stopped.');
 })->whereUuid('token');

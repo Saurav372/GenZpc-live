@@ -6,10 +6,24 @@
     })->values();
     $pickerCustomers = App\Models\User::where('role', 'customer')->latest('id')->limit(500)->get(['name', 'email']);
 @endphp
-<details class="card module draft" id="draft-picker"><summary>Prepare customer selection</summary>
+<details class="card module draft" id="draft-picker" @if(session('share')) open @endif><summary>Prepare customer selection</summary>
+@if(session('share'))
+@php($share = session('share'))
+@php($waText = 'Hi'.($share['label'] ? ' '.explode(' · ', $share['label'])[0] : '').', here is your '.($share['quote'] ? 'PC quotation' : 'selection').' from GENZPC. Open this private link, sign in or create an account, and it will appear in your account (valid 24 hours, works once): '.$share['url'])
+<div class="share-box" role="status"><b>Private link ready</b>@if($share['label'])<small>For {{ $share['label'] }}</small>@endif
+<div class="share-row"><input readonly value="{{ $share['url'] }}" aria-label="Private link" onclick="this.select()"><button type="button" class="small" onclick="navigator.clipboard.writeText(this.previousElementSibling.value).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy link',1800)})">Copy link</button>
+<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/{{ $share['mobile'] ? '91'.$share['mobile'] : '' }}?text={{ rawurlencode($waText) }}">Open WhatsApp</a></div>
+<small class="hint">The customer opens the link, signs in or creates an account, and the selection moves into their account. It cannot be reused by anyone else.</small></div>
+@endif
 <form method="post" action="/admin/draft" autocomplete="off">@csrf
+<fieldset class="segment who"><legend>Customer</legend>
+<label class="check"><input type="radio" name="audience" value="registered" checked> Registered customer</label>
+<label class="check"><input type="radio" name="audience" value="link"> New customer (WhatsApp link)</label></fieldset>
 <div class="draft-top">
-<label>Customer<input type="email" name="email" required list="draft-customers" placeholder="Search customer by name or email" value="{{ old('email') }}"><small class="hint">Must be a registered customer account.</small></label>
+<div class="who-registered"><label>Customer email<input type="email" name="email" required list="draft-customers" placeholder="Search customer by name or email" value="{{ old('email') }}"><small class="hint">Must be a registered customer account.</small></label></div>
+<div class="who-link" hidden><div class="fields"><label>Name <small class="hint">(optional)</small><input name="name" maxlength="100" placeholder="e.g. Rahul"></label>
+<label>WhatsApp number <small class="hint">(optional)</small><input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile"></label>
+<label>Email <small class="hint">(optional, also emails the link)</small><input type="email" name="alt_email" placeholder="name@example.com"></label></div></div>
 <datalist id="draft-customers">@foreach($pickerCustomers as $customer)<option value="{{ $customer->email }}">{{ $customer->name }}</option>@endforeach</datalist>
 <fieldset class="segment"><legend>Send as</legend>
 <label class="check"><input type="radio" name="type" value="parts" checked> Standalone order</label>
@@ -68,7 +82,14 @@
     root.querySelector('[data-draft-hint]').hidden = !build;
     root.querySelector('[data-draft-hint]').textContent = 'PC quotation needs exactly 8 components, one per slot. Selected: ' + count + '/8.';
     send.disabled = !picked.size || (build && count !== 8);
+    send.textContent = form.elements.audience.value === 'link' ? 'Create private link' : 'Send to customer account';
     renderResults();
+  }
+  function audience() {
+    const link = form.elements.audience.value === 'link', email = form.elements.email, alt = form.elements.alt_email;
+    root.querySelector('.who-registered').hidden = link; root.querySelector('.who-link').hidden = !link;
+    email.disabled = link; email.required = !link; alt.disabled = !link;
+    renderBasket();
   }
   function change(id, qty) {
     const p = byId.get(id), max = Math.min(99, p.available);
@@ -87,7 +108,9 @@
   form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-draft-search],[data-qty]')) e.preventDefault(); });
   search.addEventListener('input', renderResults); category.addEventListener('change', renderResults);
   form.querySelectorAll('[name=type]').forEach(r => r.addEventListener('change', renderBasket));
-  renderBasket();
+  form.querySelectorAll('[name=audience]').forEach(r => r.addEventListener('change', audience));
+  form.addEventListener('submit', () => { if (form.elements.audience.value === 'link') { form.elements.alt_email.name = 'email'; form.elements.email.disabled = true; } });
+  audience();
 })();
 </script>
 </details>
