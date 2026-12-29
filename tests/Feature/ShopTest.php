@@ -12,7 +12,7 @@ class ShopTest extends TestCase
 
     public function test_access()
     {
-        $this->get('/admin')->assertRedirect('/account');
+        $this->get('/admin')->assertRedirect('/admin/login');
         $user = User::factory()->create();
         $this->actingAs($user)->get('/admin')->assertForbidden();
         $this->postJson('/admin/save')->assertForbidden();

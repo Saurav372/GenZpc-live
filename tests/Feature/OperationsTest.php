@@ -49,6 +49,24 @@ class OperationsTest extends TestCase
         }
     }
 
+    public function test_staff_sign_in_page_has_no_public_registration_and_rejects_customers(): void
+    {
+        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/staff/verify')->assertRedirect('/admin/login');
+        $this->get('/admin/login')->assertOk()->assertSee('Staff sign in')->assertDontSee('Create account')->assertDontSee('register');
+
+        $customer = User::factory()->create(['password' => 'customer-password']);
+        $this->post('/admin/login', ['email' => $customer->email, 'password' => 'customer-password'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $staff = User::factory()->create(['admin' => true, 'role' => 'sales', 'password' => 'staff-password-123']);
+        $this->post('/admin/login', ['email' => $staff->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->post('/admin/login', ['email' => $staff->email, 'password' => 'staff-password-123'])->assertRedirect('/admin');
+        $this->assertAuthenticatedAs($staff);
+        $this->post('/logout')->assertRedirect('/admin/login');
+    }
+
     public function test_customer_selection_picker_lists_products_and_customers(): void
     {
         $customer = User::factory()->create(['name' => 'Picker Customer']);

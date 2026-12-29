@@ -19,7 +19,7 @@ class StaffAccess
             $r->session()->invalidate();
             $r->session()->regenerateToken();
 
-            return redirect('/account')->withErrors(['session' => 'Session expired. Sign in again.']);
+            return redirect('/admin/login')->withErrors(['email' => 'Session expired. Sign in again.']);
         }
         if (session('staff_verified') !== $r->user()->id) {
             return redirect('/staff/verify');

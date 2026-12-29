@@ -60,12 +60,25 @@ Route::post('/account', function (Request $r) {
 
     return $r->user()->admin ? redirect('/admin') : redirect()->intended('/');
 })->middleware('throttle:8,1');
+Route::get('/admin/login', fn (Request $r) => Auth::check() ? redirect('/admin') : view('admin-login'));
+Route::post('/admin/login', function (Request $r) {
+    $credentials = $r->validate(['email' => 'required|email|max:255', 'password' => 'required|string|max:128']);
+    if (! Auth::attempt($credentials + ['admin' => true])) {
+        return back()->withInput($r->only('email'))->withErrors(['email' => 'Incorrect email or password, or this account has no staff access.']);
+    }
+    $r->session()->regenerate();
+    session()->forget('staff_verified');
+    session(['staff_activity' => time()]);
+
+    return redirect('/admin');
+})->middleware('throttle:8,1');
 Route::post('/logout', function (Request $r) {
+    $wasStaff = (bool) $r->user()?->admin;
     Auth::logout();
     $r->session()->invalidate();
     $r->session()->regenerateToken();
 
-    return redirect('/');
+    return redirect($wasStaff ? '/admin/login' : '/');
 });
 Route::view('/support', 'support');
 Route::post('/support', [ServiceController::class, 'guest'])->middleware('throttle:6,5,guest-support')->block(10, 10);

@@ -306,7 +306,7 @@ const idle = document.querySelector('#idle'), limit = {{ session('timeout', 30) 
 let tick = Date.now();
 async function extend() {
   const res = await fetch('/admin/extend', {method: 'POST', headers: {'X-CSRF-TOKEN': '{{ csrf_token() }}', Accept: 'application/json'}});
-  if (!res.ok || res.redirected) { location.href = '/account'; return; }
+  if (!res.ok || res.redirected) { location.href = '/admin/login'; return; }
   tick = Date.now(); idle.close();
 }
 document.querySelector('#extend').onclick = extend;
