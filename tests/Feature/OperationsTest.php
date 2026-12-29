@@ -53,7 +53,7 @@ class OperationsTest extends TestCase
     {
         $customer = User::factory()->create(['name' => 'Picker Customer']);
         $this->operator('sales');
-        $this->get('/admin?tab=Quotes')->assertOk()->assertSee('data-draft-search', false)->assertSee($customer->email)->assertSee('DEMO-1001');
+        $this->get('/admin?tab=Quotes')->assertOk()->assertSee('Create order for customer')->assertSee('data-draft-search', false)->assertSee($customer->email)->assertSee('DEMO-1001');
         $this->operator('support');
         $this->get('/admin?tab=Inbox')->assertOk()->assertDontSee('data-draft-search', false);
     }
