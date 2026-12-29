@@ -92,6 +92,57 @@ class OperationsTest extends TestCase
         $this->assertStringStartsWith('https://example.test/s/', session('share')['url']);
     }
 
+    public function test_catalogue_import_command_replaces_unused_demos_and_upserts_variants(): void
+    {
+        $payload = [
+            [
+                'sku' => 'TEST-CPU-9800X3D',
+                'name' => 'Ryzen 7 9800X3D Desktop Processor',
+                'brand' => 'AMD',
+                'manufacturer' => 'AMD',
+                'category' => 'Processors',
+                'part_number' => '100-100001084WOF',
+                'model' => '9800X3D',
+                'price' => 4799900,
+                'regular' => 5299900,
+                'mrp' => 5299900,
+                'stock' => 10,
+                'threshold' => 3,
+                'cap' => 5,
+                'gst' => 18,
+                'hsn' => '847330',
+                'published' => true,
+                'verified' => true,
+                'parcel' => ['class' => 'STANDARD', 'kg' => 0.6, 'length' => 14, 'width' => 13, 'height' => 10],
+                'data' => [
+                    'option' => '8 Cores · AM5',
+                    'description' => 'Eight-core gaming processor with 3D V-Cache.',
+                    'image' => '/part-1.webp',
+                    'specs' => ['Socket' => 'AM5', 'Cores' => 8, 'Threads' => 16, 'Power (W)' => 120],
+                ],
+            ],
+        ];
+        $tmp = storage_path('app/private/test-import.json');
+        @mkdir(dirname($tmp), 0775, true);
+        file_put_contents($tmp, json_encode($payload));
+
+        try {
+            $this->artisan('shop:import-catalogue', ['source' => $tmp])->assertSuccessful();
+            $this->assertDatabaseMissing('variants', ['sku' => 'DEMO-1001']);
+            $this->assertDatabaseHas('variants', ['sku' => 'TEST-CPU-9800X3D', 'price' => 4799900, 'stock' => 10]);
+
+            DB::table('variants')->where('sku', 'TEST-CPU-9800X3D')->update(['reserved' => 4]);
+            $payload[0]['price'] = 4699900;
+            $payload[0]['stock'] = 2;
+            file_put_contents($tmp, json_encode($payload));
+
+            $this->artisan('shop:import-catalogue', ['source' => $tmp])->assertSuccessful();
+            $this->assertDatabaseHas('variants', ['sku' => 'TEST-CPU-9800X3D', 'price' => 4699900, 'stock' => 4, 'reserved' => 4]);
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
     public function test_customer_selection_picker_lists_products_and_customers(): void
     {
         $customer = User::factory()->create(['name' => 'Picker Customer']);

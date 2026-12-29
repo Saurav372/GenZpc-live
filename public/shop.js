@@ -7,7 +7,7 @@ const prices=p=>'<div class="prices"><strong>'+money(p.price)+'</strong>'+(p.pri
 const stock=p=>'<span class="availability '+(!p.purchasable?'out':p.label==='In Stock'?'':'low')+'">'+esc(p.label)+'</span>';
 const stars=p=>p.reviews.length?p.reviews.reduce((s,r)=>s+Number(r.rating),0)/p.reviews.length:0;
 const find=id=>items.find(p=>p.id===Number(id));
-let category=0, filters={}, selectedItems=[], timer;
+let category=0, filters={}, selectedItems=[], pageLimit=48, timer;
 const demo=false;
 try{selectedItems=JSON.parse(sessionStorage.getItem('compare')||'[]').filter(id=>find(id)).slice(0,4)}catch{}
 function notify(text){clearTimeout(timer);$('#toast').textContent=text;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,3300)}
@@ -29,12 +29,13 @@ function render(){
  $('#applied').textContent=num?'('+num+')':'';
  $('#summary').hidden=!(q||num||category);
  $('#summary').innerHTML=list.length+' result'+(list.length===1?'':'s')+' <button data-reset>Clear all</button>';
- $('#cards').innerHTML=list.map(p=>{
+ const shown=list.slice(0,pageLimit), remaining=list.length-shown.length;
+ $('#cards').innerHTML=(shown.map(p=>{
  const discount=Math.round((1-p.price/p.regular)*100), chosen=selectedItems.includes(p.id);
  return '<article class="card">'+(discount?'<span class="discount">'+discount+'% off</span>':'')+
  '<button class="pin '+(chosen?'current':'')+'" aria-label="Compare '+esc(p.name)+'" aria-pressed="'+chosen+'" title="Compare" data-pin="'+p.id+'">'+icon(chosen?'check':'compare')+'</button>'+
  '<button class="pic" data-detail="'+p.id+'"><img loading="lazy" alt="'+esc(p.name)+'" src="'+esc(p.image)+'"></button><div class="copy"><span class="brand">'+esc(p.brand)+'</span><button class="name" data-detail="'+p.id+'">'+esc(p.name)+'</button><span class="option">'+esc(p.option)+(stars(p)?' · ★ '+stars(p).toFixed(1):'')+'</span>'+prices(p)+stock(p)+'<div class="buy" data-buy="'+p.id+'"></div></div></article>';
- }).join('')||'<div class="empty"><h2>'+(items.length?'No matching components':'Catalogue coming soon')+'</h2><p>'+(items.length?'Try another keyword or remove a filter.':'Products will appear here when published.')+'</p>'+(items.length?'<button class="primary" data-reset>Clear filters</button>':'')+'</div>';
+ }).join('')+(remaining>0?'<div class="empty" style="padding:28px;text-align:center"><button type="button" class="primary" data-load-more>Show more components ('+remaining+' remaining)</button></div>':''))||'<div class="empty"><h2>'+(items.length?'No matching components':'Catalogue coming soon')+'</h2><p>'+(items.length?'Try another keyword or remove a filter.':'Products will appear here when published.')+'</p>'+(items.length?'<button class="primary" data-reset>Clear filters</button>':'')+'</div>';
 }
 function toggle(id){
  const p=find(id);
@@ -69,7 +70,7 @@ content.onsubmit=async e=>{
  e.preventDefault();const form=e.target, data=new FormData(form), out=form.querySelector('output');
  if(form.id==='filterForm'){
  if(data.get('max')&&Number(data.get('min'))>Number(data.get('max'))){out.textContent='Check the price range.';return}
- filters=Object.fromEntries(data);modal.close();render();return;
+ filters=Object.fromEntries(data);pageLimit=48;modal.close();render();return;
  }
  if(demo){out.textContent='This client preview does not submit personal details.';return}
  const button=form.querySelector('button');button.disabled=true;
@@ -79,11 +80,12 @@ content.onsubmit=async e=>{
  out.textContent=({401:'Sign in to your account first.',403:'A completed purchase is required.',409:'Availability changed. Refresh the page.',429:'Please wait before trying again.'})[res.status]||'Check your details and try again.';
  }catch{out.textContent='Connection unavailable. Try again later.'}finally{button.disabled=false}
 };
-function browse(id=0){category=id;filters={};$('#query').value='';modal.close();render();$('#shop').scrollIntoView()}
+function browse(id=0){category=id;filters={};pageLimit=48;$('#query').value='';modal.close();render();$('#shop').scrollIntoView()}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if('reset' in d)browse();
- if('category' in d){category=Number(d.category);render();$('#categories .current').scrollIntoView({block:'nearest',inline:'nearest'})}
+ if('loadMore' in d){pageLimit+=48;render();return}
+ if('category' in d){category=Number(d.category);pageLimit=48;render();$('#categories .current').scrollIntoView({block:'nearest',inline:'nearest'})}
  if(d.pin)toggle(+d.pin);
  if(d.detail)detail(+d.detail);
  if(d.remove){toggle(+d.remove);compare()}
@@ -95,8 +97,8 @@ if(offers.length){
  list.innerHTML=offers.map(o=>'<article style="min-width:260px;max-width:420px;padding:20px;border:1px solid #8886;border-radius:15px"><small>BUNDLE · SAVE '+money(o.saving)+'</small><h3>'+esc(o.name)+'</h3><p>'+esc(o.description)+'</p><p>'+o.parts.map(esc).join(' · ')+'</p><button class="primary" data-do="bundle" data-id="'+o.id+'" '+(o.available?'':'disabled')+'>'+money(o.price)+(o.available?' · Add bundle':' · Unavailable')+'</button></article>').join('');
  $('#categories').before(list)
 }
-$('#query').oninput=render;
-$('#sort').onchange=render;$('#compareBtn').onclick=compare;
+$('#query').oninput=()=>{pageLimit=48;render()};
+$('#sort').onchange=()=>{pageLimit=48;render()};$('#compareBtn').onclick=compare;
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!modal.open&&$('#view-catalog').classList.contains('active')&&e.target!==$('#query')){e.preventDefault();$('#query').focus()}});
 document.addEventListener('product', e => detail(e.detail));
 if(demo) $('#shop a').onclick=e=>{e.preventDefault();notify('Sign-in is available in the Laravel app.')};
