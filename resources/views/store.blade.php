@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/home/home.css">
   <link rel="stylesheet" href="/shop.css">
   <link rel="stylesheet" href="/home/build.css">
-<style>[data-theme="light"] .brand-emblem{--logo-accent:#a87500}@media(max-width:480px){.nav-logo .brand-emblem{width:clamp(128px,42vw,185px)!important}}</style><style>
+<style>.nav-logo .brand-emblem{width:clamp(148px,15vw,238px);height:auto;display:block}.nav-logo .brand-emblem-light{display:none;line-height:0}[data-theme="light"] .nav-logo .brand-emblem-dark{display:none!important}[data-theme="light"] .nav-logo .brand-emblem-light{display:block!important}@media(max-width:480px){.nav-logo .brand-emblem{width:clamp(128px,42vw,185px)!important}}</style><style>
   .key-phrase, #view-bag .bag h1 { color: var(--yellow); }
   [data-theme="light"] .key-phrase { color: #886500; }
   [data-theme="light"] :is(h1,h2,h3) .key-phrase,
@@ -32,7 +32,7 @@
     <header class="top-nav">
       <button class="nav-cell nav-logo" data-route="home" aria-label="GENZPC Home">
         <span class="sr-only-brand">GENZPC.</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="brand-emblem" viewBox="128 290 1365 244" aria-hidden="true" style="width:clamp(148px,15vw,238px);color:var(--ink,#fff)">
+        <svg xmlns="http://www.w3.org/2000/svg" class="brand-emblem brand-emblem-dark" viewBox="128 290 1365 244" aria-hidden="true" style="width:clamp(148px,15vw,238px);color:var(--ink,#fff)">
           <path fill="none" stroke="currentColor" stroke-width="6.5" d="M412 511H135V390L243 309H1485V448L1405 511H1244"/>
           <path fill="currentColor" d="M377 375H310C259 375 259 449 310 449H367Q378 449 378 438V405H323L328 418H362V435H310C281 435 281 388 310 388H369ZM482 375H569L563 388H482ZM482 405H557L549 418H482ZM482 426H498V435H569V449H482ZM666 449V383Q666 368 683 376L753 430V375H768V442Q768 456 751 448L682 394V449Z"/>
           <path fill="var(--logo-accent,#ffec00)" fill-rule="evenodd" d="M132 496H323L308 519H132ZM1289 318L1306 295H1488V318ZM869 375H945Q958 375 952 388L883 435H954L945 449H865Q851 449 858 436L925 388H861ZM1087 375H1162C1196 375 1196 423 1162 423H1103V449H1087ZM1103 388V410H1161C1176 410 1176 388 1161 388ZM1375 375H1308C1258 375 1258 449 1308 449H1374V435H1308C1279 435 1279 388 1308 388H1368Z"/>
@@ -57,6 +57,10 @@
             <path transform="translate(1194 499)" d="M1 0V28H8Q15 28 15 21V7Q15 0 8 0Z"/>
           </g>
         </svg>
+        <picture class="brand-emblem-light" aria-hidden="true">
+          <source srcset="/brand/genzpc-logo-light.webp" type="image/webp">
+          <img src="/brand/genzpc-logo-light.png" alt="" width="1789" height="327" decoding="async" class="brand-emblem">
+        </picture>
       </button>
       <div class="nav-cell nav-tagline">CUSTOM PC &amp;<br>GAMING HARDWARE</div>
       <div class="nav-links-group">
