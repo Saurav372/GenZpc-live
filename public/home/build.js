@@ -27,6 +27,7 @@
         parts = cats.map(() => null),
         slot = 0,
         lastPaintedSlot = 0,
+        builderQuery = '',
         view = 'cart',
         scene,
         prior = null,
@@ -36,13 +37,13 @@
     const total = (list) => list.reduce((v, p) => v + (p?.price || 0), 0),
         ids = () => parts.filter(Boolean).map((p) => p.id);
     const thumb = (p) => '<img loading="lazy" src="' + esc(p.image) + '" alt="' + esc(p.name) + '">';
-    const info = (p) =>
+    const info = (p, highlightQuery = '') =>
         '<div class="info"><b>' +
-        esc(p.name) +
+        (highlightQuery && window.GenZSearch ? window.GenZSearch.highlight(esc(p.name), highlightQuery) : esc(p.name)) +
         '</b><small>' +
         esc(p.brand) +
         ' · ' +
-        esc(p.option) +
+        (highlightQuery && window.GenZSearch ? window.GenZSearch.highlight(esc(p.option), highlightQuery) : esc(p.option)) +
         '</small><small>' +
         esc(p.label) +
         '</small></div>';
@@ -204,14 +205,32 @@
                 ),
             )
             .join('');
+        if (lastPaintedSlot !== slot) {
+            builderQuery = '';
+            const searchBox = $('#builderSearch');
+            if (searchBox) searchBox.value = '';
+        }
         const prevScroll = lastPaintedSlot === slot ? ($('#choices .choiceList')?.scrollTop || 0) : 0;
         lastPaintedSlot = slot;
-        const list = items.filter((p) => p.category === cats[slot] && !p.hiddenFromBuilder).sort((a, b) => a.price - b.price);
+        const pool = items.filter((p) => p.category === cats[slot] && !p.hiddenFromBuilder).sort((a, b) => a.price - b.price);
+        const q = builderQuery.trim();
+        const list = q && window.GenZSearch ? window.GenZSearch.search(pool, q) : pool;
+
+        const titleEl = $('#choiceTitle');
+        if (titleEl) titleEl.textContent = cats[slot];
+        const searchInput = $('#builderSearch');
+        if (searchInput) searchInput.placeholder = 'Search ' + cats[slot].toLowerCase() + '…';
+        const clearBtn = $('#builderSearchClear');
+        if (clearBtn) clearBtn.hidden = !q;
+        const countEl = $('#choiceCount');
+        if (countEl) {
+            countEl.hidden = !q;
+            countEl.textContent = list.length + ' / ' + pool.length;
+        }
+
         const existing=validate(parts).concat(builderLink.check(parts).warnings);
         $('#choices').innerHTML =
-            '<h2>' +
-            cats[slot] +
-            '</h2><div class="choiceList" role="region" aria-label="' +
+            '<div class="choiceList" role="region" aria-label="' +
             esc(cats[slot]) +
             ' options">' +
             list
@@ -224,7 +243,7 @@
                     return (
                         '<div class="choice">' +
                         action('details', thumb(p), p.id, 'class="thumb" aria-label="View details"') +
-                        info(p) +
+                        info(p, q) +
                         '<div class="price">' +
                         money(p.price) +
                         '</div>' +
@@ -245,7 +264,11 @@
                     );
                 })
                 .join('') +
-            (!list.length ? '<p>No published options in this category.</p>' : '') +
+            (!list.length
+                ? (q
+                    ? '<div class="choiceEmpty"><p>No matching ' + esc(cats[slot].toLowerCase()) + ' for “' + esc(q) + '”.</p>' + action('clearBuilderSearch', 'Clear search') + '</div>'
+                    : '<p>No published options in this category.</p>')
+                : '') +
             '</div>';
         const choiceListEl = $('#choices .choiceList');
         if (choiceListEl && prevScroll) choiceListEl.scrollTop = prevScroll;
@@ -480,6 +503,13 @@
             if (k === 'compare') compare();
             if (k === 'pin') toggle(n);
             if (k === 'slot') slot = n;
+            if (k === 'clearBuilderSearch') {
+                builderQuery = '';
+                if ($('#builderSearch')) {
+                    $('#builderSearch').value = '';
+                    $('#builderSearch').focus();
+                }
+            }
             if (k === 'select') {
                 acknowledged='';parts[slot] = parts[slot]?.id === n ? null : p;
                 // Keep the current scroll position while the preview updates.
@@ -607,6 +637,39 @@
         bag();
     }
     document.addEventListener('page-change', refresh);
+    const builderSearchEl = $('#builderSearch'), builderClearEl = $('#builderSearchClear');
+    if (builderSearchEl) {
+        builderSearchEl.addEventListener('input', () => {
+            builderQuery = builderSearchEl.value;
+            const listEl = $('#choices .choiceList');
+            if (listEl) listEl.scrollTop = 0;
+            paint();
+        });
+        builderSearchEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && builderSearchEl.value) {
+                e.preventDefault();
+                builderSearchEl.value = '';
+                builderQuery = '';
+                paint();
+            }
+        });
+    }
+    if (builderClearEl) {
+        builderClearEl.addEventListener('click', () => {
+            builderQuery = '';
+            if (builderSearchEl) {
+                builderSearchEl.value = '';
+                builderSearchEl.focus();
+            }
+            paint();
+        });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !modal.open && $('#view-builder')?.classList.contains('active') && document.activeElement !== builderSearchEl && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+            e.preventDefault();
+            builderSearchEl?.focus();
+        }
+    });
     if (demo) {
         try {
             state = JSON.parse(localStorage.getItem('preview-bag')) || state;

@@ -21,9 +21,10 @@ function render(){
  const icons={'Graphics cards':'gpu','Processors':'cpu','Motherboards':'board','Memory':'ram','Storage':'drive','Cooling':'fan'};
  $('#categories').innerHTML=[{id:0,name:'All'},...groups].map(g=>'<button data-category="'+g.id+'" aria-pressed="'+(g.id===category)+'" class="'+(g.id===category?'current':'')+'">'+icon(g.id?icons[g.name]||'grid':'grid')+esc(g.name)+'</button>').join('');
  const q=$('#query').value.trim().toLowerCase();
- const list=items.filter(p=>(!category||p.categoryId===category)&&(!filters.brand||p.brand===filters.brand)&&(!filters.stock||p.purchasable)&&(!filters.min||p.price>=filters.min*100)&&(!filters.max||p.price<=filters.max*100)&&q.split(/\s+/).every(word=>[p.name,p.sku,p.brand,p.option,p.category,...Object.values(p.specs)].join(' ').toLowerCase().split(/[^a-z0-9]+/).some(token=>token===word)||[p.name,p.sku,p.brand,p.option,p.category,...Object.values(p.specs)].join(' ').toLowerCase().includes(q)));
+ let list=items.filter(p=>(!category||p.categoryId===category)&&(!filters.brand||p.brand===filters.brand)&&(!filters.stock||p.purchasable)&&(!filters.min||p.price>=filters.min*100)&&(!filters.max||p.price<=filters.max*100));
  const sort=$('#sort').value;
- if(sort!=='featured')list.sort({low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,rating:(a,b)=>stars(b)-stars(a),az:(a,b)=>a.name.localeCompare(b.name)}[sort]);
+ if(q&&window.GenZSearch){list=window.GenZSearch.search(list,q);if(sort!=='low'&&sort!=='featured')list.sort({low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,rating:(a,b)=>stars(b)-stars(a),az:(a,b)=>a.name.localeCompare(b.name)}[sort])}
+ else if(sort!=='featured')list.sort({low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,rating:(a,b)=>stars(b)-stars(a),az:(a,b)=>a.name.localeCompare(b.name)}[sort]);
  $('#count').textContent=selectedItems.length;
  const num=Object.values(filters).filter(Boolean).length;
  $('#applied').textContent=num?'('+num+')':'';

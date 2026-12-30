@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/home/fonts.css">
   <link rel="stylesheet" href="/home/home.css">
   <link rel="stylesheet" href="/shop.css">
-  <link rel="stylesheet" href="/home/build.css?v=scroll1">
+  <link rel="stylesheet" href="/home/build.css?v=elastic1">
 <style>.nav-logo .brand-emblem{width:clamp(148px,15vw,238px);height:auto;display:block}.nav-logo .brand-emblem-light{display:none;line-height:0}[data-theme="light"] .nav-logo .brand-emblem-dark{display:none!important}[data-theme="light"] .nav-logo .brand-emblem-light{display:block!important}@media(max-width:480px){.nav-logo .brand-emblem{width:clamp(128px,42vw,185px)!important}}</style><style>
   .key-phrase, #view-bag .bag h1 { color: var(--yellow); }
   [data-theme="light"] .key-phrase { color: #886500; }
@@ -115,6 +115,14 @@
           <div class="picker">
             <div class="buildTitle"><h1>BUILD YOUR <span class="key-phrase">PC.</span></h1><strong id="total"></strong></div>
             <div id="slots"></div>
+            <div class="choiceHead">
+              <div class="choiceHeading"><h2 id="choiceTitle">Processors</h2><span id="choiceCount" class="choiceCount" hidden></span></div>
+              <div class="builderSearch" role="search">
+                <svg width="15" height="15" aria-hidden="true"><use href="#search"/></svg>
+                <input id="builderSearch" type="search" placeholder="Search processors…" aria-label="Search components in selected category" autocomplete="off" spellcheck="false">
+                <button type="button" id="builderSearchClear" class="builderSearchClear" aria-label="Clear search" hidden>&times;</button>
+              </div>
+            </div>
             <div id="choices"></div>
             <div id="checks" role="status"></div>
             <div id="buildActions"></div>
@@ -853,7 +861,8 @@
 const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
 <script src="home.js"></script>
-<script src="shop.js"></script>
+<script src="/home/search.js?v=elastic1"></script>
+<script src="shop.js?v=elastic1"></script>
 <script src="/home/assembly.js"></script>
-<script src="/home/compat.js?v=scroll1"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=scroll1"></script>
+<script src="/home/compat.js?v=elastic1"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=elastic1"></script>
 <script src="v2.js?v=studioGlow1"></script></body></html>

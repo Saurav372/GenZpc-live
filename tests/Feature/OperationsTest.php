@@ -253,6 +253,28 @@ class OperationsTest extends TestCase
         $this->assertFalse($desktopRam['hiddenFromBuilder']);
     }
 
+    public function test_fuzzy_elastic_search_matches_typos_compounds_and_specs(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="builderSearch"', false)
+            ->assertSee('/home/search.js', false);
+
+        // Typo tolerance: "ryzn 7800" finds "Ryzen 7 7800X3D"
+        $res1 = $this->getJson('/api/v1/products?category=Processors&q=ryzn+7800')->assertOk()->json('data');
+        $this->assertNotEmpty($res1);
+        $this->assertSame('DEMO-1002', $res1[0]['sku']);
+
+        // Compound token without space: "rtx5070" finds "GeForce RTX 5070 Solid OC"
+        $res2 = $this->getJson('/api/v1/products?category=Graphics+cards&q=rtx5070')->assertOk()->json('data');
+        $this->assertNotEmpty($res2);
+        $this->assertSame('DEMO-1001', $res2[0]['sku']);
+
+        // Spec & synonym matching: "am5 ddr5" finds AM5 DDR5 motherboards
+        $res3 = $this->getJson('/api/v1/products?category=Motherboards&q=am5+ddr5')->assertOk()->json('data');
+        $this->assertCount(2, $res3);
+    }
+
     public function test_shared_demand_and_allocations(): void
     {
         $this->operator();

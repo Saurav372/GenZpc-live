@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Commerce;
 use App\Gateway;
 use App\Models\User;
+use App\Search;
 use App\Shop;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -59,7 +60,8 @@ class StoreController extends Controller
     public function catalog(Request $r)
     {
         $r->validate(['q' => 'nullable|string|max:100', 'category' => 'nullable|string|max:100', 'limit' => 'sometimes|integer|min:1|max:60']);
-        $items = collect(Shop::catalog()['items'])->filter(fn ($p) => (! $r->category || $p['category'] === $r->category) && (! $r->q || Str::contains(implode(' ', [$p['name'], $p['sku'], $p['brand']]), $r->q, true)))->values();
+        $pool = collect(Shop::catalog()['items'])->filter(fn ($p) => ! $r->category || $p['category'] === $r->category)->values();
+        $items = collect(Search::query($pool, $r->q));
         $limit = $r->integer('limit', 20);
 
         return ['data' => $items->forPage(max(1, $r->integer('page', 1)), $limit)->values(), 'total' => $items->count(), 'currency' => 'INR', 'unit' => 'paise'];
@@ -99,6 +101,6 @@ class StoreController extends Controller
         $xml->endElement();
         $xml->endDocument();
 
-        return response($xml->outputMemory(),200,['Content-Type' => 'application/xml']);
+        return response($xml->outputMemory(), 200, ['Content-Type' => 'application/xml']);
     }
 }
