@@ -486,6 +486,51 @@
         });
       }
 
+      // TOP ANNOUNCEMENT 1-LINE SLIDER
+      const announceBar = document.getElementById('announceBar');
+      const announceTrack = document.getElementById('announceTrack');
+      if (announceBar && announceTrack) {
+        const slides = Array.from(announceTrack.querySelectorAll('.announce-slide'));
+        if (slides.length > 1) {
+          let announceIdx = 0;
+          let announcePaused = false;
+          let announceTimer = null;
+
+          function goAnnounce(nextIdx) {
+            announceIdx = (nextIdx + slides.length) % slides.length;
+            announceTrack.style.transform = 'translate3d(-' + (announceIdx * 100) + '%, 0, 0)';
+            slides.forEach(function (s, idx) {
+              const active = idx === announceIdx;
+              s.classList.toggle('is-active', active);
+              if (active) s.removeAttribute('aria-hidden');
+              else s.setAttribute('aria-hidden', 'true');
+            });
+          }
+
+          function restartAnnounceTimer() {
+            clearInterval(announceTimer);
+            if (reducedMotion) return;
+            announceTimer = setInterval(function () {
+              if (!announcePaused && !document.hidden && !announceBar.hidden) {
+                goAnnounce(announceIdx + 1);
+              }
+            }, 4200);
+          }
+
+          announceBar.querySelectorAll('[data-announce-dir]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              goAnnounce(announceIdx + Number(btn.getAttribute('data-announce-dir') || 1));
+              restartAnnounceTimer();
+            });
+          });
+          announceBar.addEventListener('mouseenter', function () { announcePaused = true; });
+          announceBar.addEventListener('mouseleave', function () { announcePaused = false; });
+          announceBar.addEventListener('focusin', function () { announcePaused = true; });
+          announceBar.addEventListener('focusout', function () { announcePaused = false; });
+          restartAnnounceTimer();
+        }
+      }
+
       // HOMEPAGE BRAND-FLOW VIDEO PLAYBACK MANAGEMENT
       const brandFlowVideo = document.getElementById('homeBrandFlowVideo');
       function syncBrandFlowPlayback() {

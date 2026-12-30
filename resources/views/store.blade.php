@@ -41,24 +41,32 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=brandFlow2" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
+<link href="v2.css?v=announceSlider1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
   @php($announce = App\Shop::announcements())
   @if($announce['enabled'] && count($announce['items']))
   <div class="announce-bar" id="announceBar" role="region" aria-label="Store announcements">
-    <div class="announce-viewport">
-      <div class="announce-marquee">
-        @foreach([false, true] as $isClone)
-        <div class="announce-group" @if($isClone) aria-hidden="true" @endif>
-          @foreach($announce['items'] as $msg)
-          <span class="announce-item">
+    <div class="announce-slider">
+      @if(count($announce['items']) > 1)
+      <button type="button" class="announce-nav" data-announce-dir="-1" aria-label="Previous announcement">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      @endif
+      <div class="announce-viewport">
+        <div class="announce-track" id="announceTrack">
+          @foreach($announce['items'] as $idx => $msg)
+          <div class="announce-slide{{ $idx === 0 ? ' is-active' : '' }}" data-announce-slide="{{ $idx }}" @if($idx > 0) aria-hidden="true" @endif>
             <svg class="announce-bolt" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8z"/></svg>
-            <span>{{ $msg }}</span>
-          </span>
+            <span class="announce-text">{{ $msg }}</span>
+          </div>
           @endforeach
         </div>
-        @endforeach
       </div>
+      @if(count($announce['items']) > 1)
+      <button type="button" class="announce-nav" data-announce-dir="1" aria-label="Next announcement">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      @endif
     </div>
     <button type="button" class="announce-close" aria-label="Dismiss announcement" onclick="document.getElementById('announceBar').hidden=true;try{sessionStorage.setItem('genzpc-announce-closed','1')}catch(e){}">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -990,7 +998,7 @@
 <script>
 const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
-<script src="home.js?v=brandFlow1"></script>
+<script src="home.js?v=announceSlider1"></script>
 <script src="/home/search.js?v=elastic2"></script>
 <script src="shop.js?v=megaNav1"></script>
 <script src="/home/assembly.js"></script>
