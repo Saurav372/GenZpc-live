@@ -425,40 +425,136 @@
         go('builder');
         if (ids().length !== list.length) notify('Some parts are no longer available.');
     }
+    function quoteQuery() {
+        const name = ($('#quoteCustName')?.value || '').trim();
+        const contact = ($('#quoteCustContact')?.value || '').trim();
+        try {
+            if (name || contact) sessionStorage.setItem('genzpc_quote_cust', JSON.stringify({ name, contact }));
+        } catch {}
+        const params = new URLSearchParams();
+        if (name) params.set('name', name);
+        if (contact) params.set('contact', contact);
+        return params;
+    }
+    function printQuoteFrame(share) {
+        if (!share) {
+            window.print();
+            return;
+        }
+        const params = quoteQuery();
+        params.set('iframe', '1');
+        const url = '/quotes/' + share + '/print?' + params.toString();
+        let frame = document.getElementById('quotePrintFrame');
+        if (!frame) {
+            frame = document.createElement('iframe');
+            frame.id = 'quotePrintFrame';
+            frame.setAttribute('aria-hidden', 'true');
+            frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none';
+            document.body.appendChild(frame);
+        }
+        frame.onload = () => {
+            try {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+            } catch {
+                window.open('/quotes/' + share + '/print?autoprint=1', '_blank', 'noopener');
+            }
+        };
+        frame.src = url;
+    }
     function paper(b, own = true) {
         const expired = Date.parse(b.valid_until) <= Date.now();
         const link = location.origin + '/#quote-' + b.share;
+        const quoteNo = b.id ? 'GP-QT-' + String(b.id).padStart(3, '0') : 'GP-QT-EST';
+        const gross = Number(b.total) || 0;
+        const exclGst = Math.round((gross * 100) / 118);
+        const gstTax = gross - exclGst;
+        const advance = Math.round(gross * 0.1);
+        const balance = gross - advance;
+        let savedCust = { name: '', contact: '' };
+        try {
+            savedCust = JSON.parse(sessionStorage.getItem('genzpc_quote_cust') || 'null') || savedCust;
+        } catch {}
+        const initName = state.customer?.name || savedCust.name || '';
+        const initContact = state.customer?.contact || savedCust.contact || '';
+        const genTime = b.generated_at
+            ? new Date(b.generated_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST'
+            : new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
+        const linkLine = b.link_until
+            ? ' · Link expires ' + new Date(b.link_until).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST'
+            : '';
+
         show(
-            '<div id="printBuild"><h2>GENZPC / ' +
-                (demo ? 'Build estimate' : 'Quotation') +
-                '</h2><p>' +
+            '<div id="printBuild"><div class="quoteHeadRow"><div><h2>GENZ PC / ' +
+                (demo ? 'BUILD ESTIMATE' : 'QUOTATION') +
+                '</h2><p class="quoteSubMeta">' +
                 esc(b.status) +
-                (expired ? ' · Expired' : '') + '<br>Generated ' + esc(new Date(b.generated_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})) + ' IST · Link expires ' + esc(new Date(b.link_until).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})) + ' IST' +
-                '</p>' +
+                (expired ? ' · Expired' : '') +
+                '<br>Generated ' +
+                esc(genTime + linkLine) +
+                '</p></div><div class="quoteBadgeNo">' +
+                esc(quoteNo) +
+                '</div></div>' +
+                '<div class="quoteMetaInputs"><label><span>Customer Name <small>(optional, shown on PDF)</small></span><input id="quoteCustName" type="text" maxlength="120" placeholder="Enter your name" value="' +
+                esc(initName) +
+                '"></label><label><span>Contact <small>(phone / email)</small></span><input id="quoteCustContact" type="text" maxlength="160" placeholder="+91 98765 43210 or email" value="' +
+                esc(initContact) +
+                '"></label></div>' +
+                '<div class="quotePrintOnlyMeta"><span><strong>Customer:</strong> <em id="quotePrintName">' +
+                esc(initName || '—') +
+                '</em></span><span><strong>Contact:</strong> <em id="quotePrintContact">' +
+                esc(initContact || '—') +
+                '</em></span></div>' +
+                '<div class="quoteLinesWrap">' +
                 b.parts
                     .map(
-                        (p) =>
-                            '<div class="line">' +
+                        (p, idx) =>
+                            '<div class="line"><span><small class="quoteIdx">' +
+                            String(idx + 1).padStart(2, '0') +
+                            '</small> ' +
                             esc(p.name) +
-                            ' · ' +
-                            esc(p.option) +
-                            '<strong>' +
+                            (p.option && !String(p.name).toLowerCase().includes(String(p.option).toLowerCase()) ? ' · ' + esc(p.option) : '') +
+                            '</span><strong>' +
                             money(p.price) +
                             '</strong></div>',
                     )
                     .join('') +
-                '<h3>' +
-                money(b.total) +
-                '</h3><p>Indicative pricing through ' +
+                '</div>' +
+                '<div class="quoteTotalsGrid">' +
+                '<div class="quotePayBox"><div class="quoteBoxHead">PAYMENT BREAKDOWN (10% / 90%)</div>' +
+                '<div class="quoteStatRow"><span>Booking Advance (10%)</span><strong>' +
+                money(advance) +
+                '</strong></div>' +
+                '<div class="quoteStatRow"><span>Remaining Balance (90%)</span><strong>' +
+                money(balance) +
+                '</strong></div>' +
+                '<p class="quoteNoteBanner">Prices valid for same day only. 10% advance confirms your custom build order.</p></div>' +
+                '<div class="quoteTaxBox"><div class="quoteStatRow"><span>Subtotal (Excl. GST)</span><span>' +
+                money(exclGst) +
+                '</span></div>' +
+                '<div class="quoteStatRow"><span>GST Tax Amount (18%)</span><span>' +
+                money(gstTax) +
+                '</span></div>' +
+                '<div class="quoteStatRow quoteGrandRow"><span>GRAND TOTAL (Incl. GST)</span><strong>' +
+                money(gross) +
+                '</strong></div></div></div>' +
+                '<p class="quoteValidFoot">Indicative pricing through ' +
                 esc(new Date(b.valid_until).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })) +
                 ' IST. Stock is not reserved.</p></div><div class="bagActions">' +
-                action('pdf','Download PDF',b.share) + action('print','Print') +
-                (!demo && own ? action('share', 'Copy 24h link', link) : '') +
+                (b.share ? action('pdf', 'Download PDF', b.share) : '') +
+                action('print', 'Print', b.share || '') +
+                (!demo && own && b.share ? action('share', 'Copy 24h link', link) : '') +
                 (own && b.status === 'verified' && !expired && state.account
                     ? action('approve', 'Approve', b.id) + action('revise', 'Request revision', b.id)
                     : '') +
                 '</div>',
         );
+        const syncPrintMeta = () => {
+            if ($('#quotePrintName')) $('#quotePrintName').textContent = ($('#quoteCustName')?.value || '').trim() || '—';
+            if ($('#quotePrintContact')) $('#quotePrintContact').textContent = ($('#quoteCustContact')?.value || '').trim() || '—';
+        };
+        $('#quoteCustName')?.addEventListener('input', syncPrintMeta);
+        $('#quoteCustContact')?.addEventListener('input', syncPrintMeta);
     }
     async function commit(next) {
         if (!ready) throw Error('Shopping session unavailable. Refresh to retry.');
@@ -580,8 +676,11 @@
                 await navigator.clipboard.writeText(id);
                 btn.textContent = 'Copied';
             }
-            if (k === 'pdf') location.href = '/quotes/' + id + '/pdf';
-            if (k === 'print') window.print();
+            if (k === 'pdf') {
+                const qs = quoteQuery().toString();
+                location.href = '/quotes/' + id + '/pdf' + (qs ? '?' + qs : '');
+            }
+            if (k === 'print') printQuoteFrame(id);
             if (k === 'approve' || k === 'revise') {
                 await api('builds/' + n + '/decision', {
                     status: k === 'approve' ? 'approved' : 'revision requested',

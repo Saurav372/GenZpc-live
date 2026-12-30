@@ -180,11 +180,41 @@ class OperationsTest extends TestCase
         $this->post('/admin/rules', $form + ['action' => 'test'])->assertSessionHasNoErrors();
         $this->post('/admin/rules', $form + ['action' => 'publish'])->assertSessionHasNoErrors();
         $this->assertDatabaseCount('rule_history', 1);
-        $share = $this->postJson('/builds', ['kind' => 'quote', 'ids' => $ids])->assertOk()->json('share');
-        $pdf = $this->get("/quotes/$share/pdf")->assertOk()->assertHeader('Content-Type', 'application/pdf');
-        $this->assertStringStartsWith('%PDF', $pdf->streamedContent());
+        $quoteRes = $this->postJson('/builds', ['kind' => 'quote', 'ids' => $ids])->assertOk();
+        $share = $quoteRes->json('share');
+        $quoteId = $quoteRes->json('id');
+        $quoteCode = 'GP-QT-'.str_pad((string) $quoteId, 3, '0', STR_PAD_LEFT);
+
+        $this->get("/quotes/$share/print?name=Rahul+Sharma&contact=%2B91+9876543210")
+            ->assertOk()
+            ->assertSee($quoteCode)
+            ->assertSee('Rahul Sharma')
+            ->assertSee('+91 9876543210')
+            ->assertSee('Processor (CPU)')
+            ->assertSee('Insured Shipping / Same Day Delivery')
+            ->assertSee('Booking Advance (10%):')
+            ->assertSee('Remaining Balance (90%):')
+            ->assertSee('SUBTOTAL (EXCL. GST)')
+            ->assertSee('GST TAX AMOUNT (18%)')
+            ->assertSee('GRAND TOTAL')
+            ->assertSee('TERMS & CONDITIONS');
+
+        $pdf = $this->get("/quotes/$share/pdf?name=Rahul+Sharma")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $pdfBytes = $pdf->streamedContent();
+        $this->assertStringStartsWith('%PDF', $pdfBytes);
+        $this->assertSame(1, preg_match_all('/\/Type\s*\/Page\b/', $pdfBytes));
+
         $this->travel(25)->hours();
         $this->get("/quotes/$share/pdf")->assertNotFound();
+        $this->get("/quotes/$share/print")->assertNotFound();
+
+        $this->operator('sales');
+        $this->get("/admin/quotes/$quoteId/print")->assertOk()->assertSee($quoteCode);
+        $adminPdf = $this->get("/admin/quotes/$quoteId/pdf")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $adminPdf->streamedContent());
+
+        $this->operator('warehouse');
+        $this->get("/admin/quotes/$quoteId/pdf")->assertForbidden();
     }
 
     public function test_compatibility_engine_handles_numeric_strings_12v_connectors_and_builder_visibility(): void

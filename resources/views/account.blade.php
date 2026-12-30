@@ -46,7 +46,7 @@
 @if($q->kind==='quote')
 <p>₹{{ number_format($d->total/100,2) }} · {{ now()->gte($d->valid_until)?'Expired':'Valid today until midnight IST' }}</p>
 @foreach($d->parts as $p)<div>{{ $p->name }} · {{ $p->option }}</div>@endforeach
-@if(now()->lt(Illuminate\Support\Carbon::parse($q->created_at)->addDay()))<p><a href="/quotes/{{ $q->share }}/pdf">Download quotation</a></p>@endif
+@if(now()->lt(Illuminate\Support\Carbon::parse($q->created_at)->addDay()))<p><a href="/quotes/{{ $q->share }}/pdf">Download quotation PDF</a> · <a href="/quotes/{{ $q->share }}/print?autoprint=1" target="_blank" rel="noopener">Print quotation</a></p>@endif
 @if(now()->lt($d->valid_until))
 @if($q->status==='verified')
 <form method="post" action="/builds/{{ $q->id }}/decision">@csrf

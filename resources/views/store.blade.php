@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/home/fonts.css">
   <link rel="stylesheet" href="/home/home.css">
   <link rel="stylesheet" href="/shop.css">
-  <link rel="stylesheet" href="/home/build.css?v=elastic1">
+  <link rel="stylesheet" href="/home/build.css?v=quotePdf1">
 <style>.nav-logo .brand-emblem{width:clamp(148px,15vw,238px);height:auto;display:block}.nav-logo .brand-emblem-light{display:none;line-height:0}[data-theme="light"] .nav-logo .brand-emblem-dark{display:none!important}[data-theme="light"] .nav-logo .brand-emblem-light{display:block!important}@media(max-width:480px){.nav-logo .brand-emblem{width:clamp(128px,42vw,185px)!important}}</style><style>
   .key-phrase, #view-bag .bag h1 { color: var(--yellow); }
   [data-theme="light"] .key-phrase,
@@ -872,5 +872,5 @@ const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js
 <script src="/home/search.js?v=elastic2"></script>
 <script src="shop.js?v=elastic2"></script>
 <script src="/home/assembly.js"></script>
-<script src="/home/compat.js?v=elastic2"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=elastic2"></script>
+<script src="/home/compat.js?v=elastic2"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=quotePdf1"></script>
 <script src="v2.js?v=studioGlow1"></script></body></html>

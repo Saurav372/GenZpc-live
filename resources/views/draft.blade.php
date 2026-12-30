@@ -25,7 +25,7 @@
 @php($waText = 'Hi'.($share['label'] ? ' '.explode(' · ', $share['label'])[0] : '').', here is your '.($share['quote'] ? 'PC quotation' : 'order').' from GENZPC. Open this private link, sign in or create an account, and it will appear in your account (valid 24 hours, works once): '.$share['url'])
 <div class="share-box" role="status"><b>Private link ready</b>@if($share['label'])<small>For {{ $share['label'] }}</small>@endif
 <div class="share-row"><input readonly value="{{ $share['url'] }}" aria-label="Private link" onclick="this.select()"><button type="button" class="small" onclick="navigator.clipboard.writeText(this.previousElementSibling.value).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy link',1800)})">Copy link</button>
-<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/{{ $share['mobile'] ? '91'.$share['mobile'] : '' }}?text={{ rawurlencode($waText) }}">Open WhatsApp</a></div>
+<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/{{ $share['mobile'] ? '91'.$share['mobile'] : '' }}?text={{ rawurlencode($waText) }}">Open WhatsApp</a>@if(!empty($share['quote_id']))<a class="btn small" href="/admin/quotes/{{ $share['quote_id'] }}/pdf">Download PDF</a><a class="btn small" target="_blank" rel="noopener" href="/admin/quotes/{{ $share['quote_id'] }}/print?autoprint=1">Print</a>@endif</div>
 <small class="hint">The customer opens the link, signs in or creates an account, and the order moves into their account. It cannot be reused by anyone else.</small></div>
 @endif
 <section class="card draft-cta"><div><h2>Taking an order by phone or WhatsApp?</h2>

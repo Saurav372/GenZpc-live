@@ -134,16 +134,186 @@ class OperationsController extends Controller
         return back()->with('notice', 'Inventory updated.');
     }
 
-    public function quote(string $share)
+    public function quote(Request $r, string $share)
     {
         $q = DB::table('requests')->where(['share' => $share, 'kind' => 'quote'])->where('created_at', '>', now()->subDay())->first();
         abort_unless($q, 404);
+
+        return $this->renderQuote($q, $r, false);
+    }
+
+    public function quotePrint(Request $r, string $share)
+    {
+        $q = DB::table('requests')->where(['share' => $share, 'kind' => 'quote'])->where('created_at', '>', now()->subDay())->first();
+        abort_unless($q, 404);
+
+        return $this->renderQuote($q, $r, true);
+    }
+
+    public function adminQuote(Request $r, int $id)
+    {
+        $q = DB::table('requests')->where('kind', 'quote')->find($id);
+        abort_unless($q, 404);
+
+        return $this->renderQuote($q, $r, false);
+    }
+
+    public function adminQuotePrint(Request $r, int $id)
+    {
+        $q = DB::table('requests')->where('kind', 'quote')->find($id);
+        abort_unless($q, 404);
+
+        return $this->renderQuote($q, $r, true);
+    }
+
+    /**
+     * Prepare the 16-slot corporate quotation payload and render either a 1-page A4 landscape PDF or print view.
+     */
+    private function renderQuote(object $q, Request $r, bool $isPrint)
+    {
         $data = json_decode($q->details);
+        $user = $q->user_id ? DB::table('users')->find($q->user_id) : null;
+
+        $customerName = trim((string) $r->query('name', ''));
+        $customerContact = trim((string) $r->query('contact', ''));
+
+        if ($customerName === '' && $customerContact === '') {
+            if (! empty($data->prepared_for)) {
+                $segments = array_values(array_filter(array_map('trim', explode('·', (string) $data->prepared_for))));
+                $contactParts = [];
+                foreach ($segments as $seg) {
+                    if (str_contains($seg, '@') || preg_match('/^\+?\d[\d\s-]{7,}$/', $seg)) {
+                        $contactParts[] = $seg;
+                    } elseif ($customerName === '') {
+                        $customerName = $seg;
+                    } else {
+                        $contactParts[] = $seg;
+                    }
+                }
+                $customerContact = implode(' · ', $contactParts);
+            } elseif ($user) {
+                $customerName = (string) ($user->name ?? '');
+                $customerContact = implode(' · ', array_filter([$user->mobile ?? null, $user->email ?? null]));
+            }
+        }
+
+        $customerName = mb_substr($customerName, 0, 120);
+        $customerContact = mb_substr($customerContact, 0, 160);
+
+        $slots = [
+            1 => ['label' => 'Processor (CPU)', 'item' => null],
+            2 => ['label' => 'Motherboard', 'item' => null],
+            3 => ['label' => 'CPU Cooler (Air / AIO)', 'item' => null],
+            4 => ['label' => 'RAM (Memory)', 'item' => null],
+            5 => ['label' => 'Graphics Card (GPU)', 'item' => null],
+            6 => ['label' => 'Primary Storage (NVMe SSD)', 'item' => null],
+            7 => ['label' => 'Secondary Storage (SSD / HDD)', 'item' => null],
+            8 => ['label' => 'Power Supply (PSU)', 'item' => null],
+            9 => ['label' => 'Cabinet (PC Case)', 'item' => null],
+            10 => ['label' => 'Case Fans / RGB Accessories', 'item' => null],
+            11 => ['label' => 'Operating System', 'item' => null],
+            12 => ['label' => 'Monitor', 'item' => null],
+            13 => ['label' => 'Keyboard & Mouse / Peripherals', 'item' => null],
+            14 => ['label' => 'UPS / Power Backup', 'item' => null],
+            15 => ['label' => 'Insured Shipping / Same Day Delivery', 'item' => null],
+            16 => ['label' => 'EXTRA', 'item' => null],
+        ];
+
+        $categoryMap = [
+            'Processors' => 1,
+            'Motherboards' => 2,
+            'Cooling' => 3,
+            'Memory' => 4,
+            'Graphics cards' => 5,
+            'Storage' => 6,
+            'Power supplies' => 8,
+            'Cases' => 9,
+            'Monitors' => 12,
+            'Peripherals' => 13,
+        ];
+
+        $extras = [];
+        foreach ($data->parts ?? [] as $part) {
+            $cat = (string) ($part->category ?? '');
+            $nameLower = strtolower((string) ($part->name ?? ''));
+            $qty = max(1, (int) ($part->qty ?? 1));
+            $unit = (int) ($part->price ?? 0);
+            $label = trim((string) ($part->name ?? ''));
+            $opt = trim((string) ($part->option ?? ''));
+            if ($opt !== '' && stripos($label, $opt) === false) {
+                $label .= ' ('.$opt.')';
+            }
+            $entry = ['name' => $label, 'sku' => (string) ($part->sku ?? ''), 'qty' => $qty, 'unit' => $unit, 'amount' => $unit * $qty];
+
+            $target = $categoryMap[$cat] ?? null;
+            if ($target === 6 && $slots[6]['item'] !== null && $slots[7]['item'] === null) {
+                $target = 7;
+            }
+            if ($target === null && $cat === 'Accessories') {
+                if (str_contains($nameLower, 'monitor') || str_contains($nameLower, 'display')) {
+                    $target = 12;
+                } elseif (preg_match('/\b(keyboard|mouse|headset|headphone|mousepad)\b/', $nameLower)) {
+                    $target = 13;
+                } elseif (preg_match('/\b(ups|inverter)\b/', $nameLower)) {
+                    $target = 14;
+                } elseif (preg_match('/\b(fan|argb|rgb|strip|hub|splitter|cable)\b/', $nameLower)) {
+                    $target = 10;
+                }
+            }
+
+            if ($target !== null && $slots[$target]['item'] === null) {
+                $slots[$target]['item'] = $entry;
+            } else {
+                $extras[] = $entry;
+            }
+        }
+
+        foreach ($extras as $extra) {
+            if ($slots[16]['item'] === null) {
+                $slots[16]['item'] = $extra;
+            } else {
+                $slots[16]['item']['name'] .= ' + '.$extra['name'];
+                $slots[16]['item']['qty'] += $extra['qty'];
+                $slots[16]['item']['amount'] += $extra['amount'];
+                $slots[16]['item']['unit'] = (int) round($slots[16]['item']['amount'] / max(1, $slots[16]['item']['qty']));
+            }
+        }
+
+        $grossTotal = (int) ($data->total ?? array_sum(array_map(fn ($s) => $s['item']['amount'] ?? 0, $slots)));
+        $discount = max(0, (int) ($data->discount ?? 0));
+        $grandTotal = max(0, $grossTotal - $discount);
+        $exclGst = (int) round($grossTotal * 100 / 118);
+        $gstTax = $grossTotal - $exclGst;
+        $advance = (int) round($grandTotal * 0.10);
+        $balance = $grandTotal - $advance;
+
+        $quoteNo = 'GP-QT-'.str_pad((string) $q->id, 3, '0', STR_PAD_LEFT);
+        $quoteDate = Carbon::parse($q->created_at)->setTimezone('Asia/Kolkata')->format('d-M-Y');
+
+        $logoPath = public_path('brand/genzpc-logo-white.png');
+        $logoSrc = is_file($logoPath) ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath)) : '';
+
+        $pdfUrl = $r->is('admin/*') ? "/admin/quotes/$q->id/pdf" : "/quotes/$q->share/pdf";
+        if ($customerName !== '' || $customerContact !== '') {
+            $pdfUrl .= '?'.http_build_query(array_filter(['name' => $customerName, 'contact' => $customerContact]));
+        }
+
+        $viewData = compact(
+            'q', 'data', 'slots', 'customerName', 'customerContact',
+            'quoteNo', 'quoteDate', 'grossTotal', 'discount', 'grandTotal',
+            'exclGst', 'gstTax', 'advance', 'balance', 'logoSrc', 'isPrint', 'pdfUrl'
+        ) + ['autoPrint' => $r->boolean('autoprint'), 'inFrame' => $r->boolean('iframe')];
+
+        if ($isPrint) {
+            return response()->view('quote-pdf', $viewData)->header('Cache-Control', 'no-store');
+        }
+
         $pdf = new Dompdf;
-        $pdf->loadHtml(view('quote-pdf', compact('q', 'data'))->render());
+        $pdf->setPaper('A4', 'landscape');
+        $pdf->loadHtml(view('quote-pdf', $viewData)->render());
         $pdf->render();
 
-        return response()->streamDownload(fn () => print ($pdf->output()), "GENZPC-Q$q->id.pdf", ['Content-Type' => 'application/pdf', 'Cache-Control' => 'no-store']);
+        return response()->streamDownload(fn () => print ($pdf->output()), "$quoteNo.pdf", ['Content-Type' => 'application/pdf', 'Cache-Control' => 'no-store']);
     }
 
     public function report(Request $r)

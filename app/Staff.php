@@ -55,7 +55,7 @@ class Staff
             'tickets' => 'support.reply','draft' => 'sales.reply','parcel' => 'orders.ship','data' => 'Data','recovery' => 'Recovery','save' => 'catalog.edit','stock' => 'stock.edit','orders' => self::orderPermission((string) $r->input('action')),
             'requests','extend' => 'Dashboard','reviews' => 'reviews.edit','promotions','bundles' => 'promo.edit','assign' => 'sales.reply',
             'reports' => 'reports.export','rules' => 'rules.edit','invoice' => 'orders.invoice','retry' => 'outbox.retry',
-            'packing' => 'Orders',default => 'owner'
+            'packing' => 'Orders','quotes' => 'Quotes',default => 'owner'
         };
     }
 }

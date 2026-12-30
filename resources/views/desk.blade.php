@@ -257,7 +257,7 @@
 @if($requests->count())<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input type="search" data-filter="article.request" placeholder="Search {{ strtolower($label($tab)) }} by #ID, SKU, component, customer or status…" aria-label="Search {{ strtolower($label($tab)) }}"></div></article>@endif
 @forelse($requests as $row)
 @php($data = json_decode($row->details, true))
-<article class="request"><div class="row"><h2>{{ ucfirst($row->kind) }} #{{ $row->id }}</h2><span class="badge {{ $tone($row->status) }}">{{ ucfirst($row->status) }}</span></div><small>{{ $row->created_at }} UTC</small>
+<article class="request"><div class="row"><h2>{{ $row->kind === 'quote' ? 'Quotation GP-QT-'.str_pad((string) $row->id, 3, '0', STR_PAD_LEFT) : ucfirst($row->kind).' #'.$row->id }}</h2><div class="row" style="gap:8px">@if($row->kind === 'quote')<a class="btn small" href="/admin/quotes/{{ $row->id }}/pdf">Download PDF</a><a class="btn small" target="_blank" rel="noopener" href="/admin/quotes/{{ $row->id }}/print?autoprint=1">Print</a>@endif<span class="badge {{ $tone($row->status) }}">{{ ucfirst($row->status) }}</span></div></div><small>{{ $row->created_at }} UTC</small>
 @foreach($data as $key => $value)
 @if($key === 'parts')@foreach($value as $p)<div>{{ $p['sku'] }} · {{ $p['name'] }}</div>@endforeach
 @elseif(is_scalar($value))<p><b>{{ ucfirst(str_replace('_', ' ', $key)) }}</b> {{ $key === 'total' ? '₹'.number_format($value / 100, 2) : $value }}</p>@endif

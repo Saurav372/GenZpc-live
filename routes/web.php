@@ -91,6 +91,7 @@ Route::post('/account/recovery', [RecoveryController::class, 'enroll'])->middlew
 Route::post('/payu/callback', [GatewayController::class, 'callback'])->middleware('throttle:60,1');
 Route::post('/payu/{id}', [GatewayController::class, 'pay'])->whereNumber('id')->middleware(['auth', 'throttle:10,1']);
 Route::get('/quotes/{share}/pdf', [OperationsController::class, 'quote'])->whereUuid('share')->middleware('throttle:20,1');
+Route::get('/quotes/{share}/print', [OperationsController::class, 'quotePrint'])->whereUuid('share')->middleware('throttle:20,1');
 Route::middleware('auth')->group(function () {
     Route::match(['get', 'post'], '/staff/verify', [OperationsController::class, 'mfa'])->middleware('throttle:10,1');
     Route::post('/cart-reminders', function (Request $r) {
@@ -127,6 +128,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/reports', [OperationsController::class, 'report']);
         Route::post('/invoice/{id}', [OperationsController::class, 'invoice']);
         Route::get('/packing/{id}', [OperationsController::class, 'packing']);
+        Route::get('/quotes/{id}/pdf', [OperationsController::class, 'adminQuote'])->whereNumber('id');
+        Route::get('/quotes/{id}/print', [OperationsController::class, 'adminQuotePrint'])->whereNumber('id');
         Route::post('/rules', [OperationsController::class, 'rules']);
         Route::post('/retry/{id}', [OperationsController::class, 'retry']);
         Route::post('/bundles', [OperationsController::class, 'bundle']);

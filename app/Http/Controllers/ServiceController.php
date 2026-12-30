@@ -54,7 +54,7 @@ class ServiceController extends Controller
             Commerce::mail($r->email, 'Your GENZPC selection', 'Open this private link to review your selection from GENZPC Sales, then sign in or create an account. It works once and expires in 24 hours. '.$url);
         }
 
-        return back()->with('notice', 'Private link created. Send it to the customer; it works once and expires in 24 hours.')->with('share', ['url' => $url, 'label' => $label, 'mobile' => $r->mobile, 'quote' => $r->type === 'build']);
+        return back()->with('notice', 'Private link created. Send it to the customer; it works once and expires in 24 hours.')->with('share', ['url' => $url, 'label' => $label, 'mobile' => $r->mobile, 'quote' => $r->type === 'build', 'quote_id' => $r->type === 'build' ? $id : null]);
     }
 
     /**
