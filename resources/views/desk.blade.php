@@ -92,7 +92,7 @@
 <button type="button" id="theme" class="plain" aria-label="Switch theme"></button>
 @if(in_array('Inbox', $tabs))<a class="plain{{ $openRequests ? ' bell' : '' }}" href="/admin?tab=Inbox" title="{{ $openRequests }} open requests">@include('admin-icon', ['name' => 'bell', 'size' => 21])<span class="sr">Notifications</span></a>@endif
 @unless(App\Gateway::enabled())<span class="demo">Test payments</span>@endunless
-<form method="post" action="/logout" class="signout">@csrf<button class="plain" title="Sign out">@include('admin-icon', ['name' => 'logout', 'size' => 19])<span class="sr">Sign out</span></button></form>
+<form method="post" action="/admin/logout" class="signout">@csrf<button class="plain" title="Sign out">@include('admin-icon', ['name' => 'logout', 'size' => 19])<span class="sr">Sign out</span></button></form>
 </header>
 
 <main>

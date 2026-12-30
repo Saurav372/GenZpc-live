@@ -39,6 +39,7 @@ Route::get('/', function () {
     return view('store', $catalog + ['focus' => $focus]);
 });
 Route::get('/s/{token}', [ServiceController::class, 'claim'])->whereUuid('token')->middleware('throttle:30,1,selection-link');
+Route::get('/auth/google', fn () => redirect('/account')->with('notice', 'Google Sign-In will activate once Google OAuth credentials are configured. Use Email or WhatsApp OTP to sign in now.'));
 Route::get('/account', function () {
     Commerce::expire();
 
@@ -47,23 +48,39 @@ Route::get('/account', function () {
 Route::post('/account', function (Request $r) {
     $credentials = $r->validate(['email' => 'required|email|max:255', 'password' => 'required|string|max:128']);
     if ($r->has('register')) {
-        $r->validate(['name' => 'required|string|max:100', 'email' => 'unique:users', 'password' => 'min:10']);
-        Auth::login(User::create($credentials + ['name' => $r->name]));
-    } elseif (! Auth::attempt($credentials)) {
-        return back()->withErrors(['email' => 'Incorrect email or password.']);
+        $extra = $r->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'unique:users',
+            'password' => 'min:10',
+            'mobile' => 'nullable|regex:/^[6-9][0-9]{9}$/|unique:users,mobile',
+        ]);
+        $user = User::create($credentials + ['name' => $extra['name']]);
+        if (! empty($extra['mobile'])) {
+            $user->forceFill(['mobile' => $extra['mobile']])->save();
+        }
+        Auth::guard('web')->login($user);
+        if ($r->boolean('marketing_emails')) {
+            Commerce::subscribe('Newsletter', $user->email);
+        }
+    } else {
+        if (User::where('email', $credentials['email'])->where('admin', true)->exists()) {
+            return back()->withInput($r->only('email'))->withErrors(['email' => 'This is a staff account. Sign in at /admin/login instead.']);
+        }
+        if (! Auth::guard('web')->attempt($credentials + ['admin' => false])) {
+            return back()->withInput($r->only('email'))->withErrors(['email' => 'Incorrect email or password.']);
+        }
     }
     $r->session()->regenerate();
-    session()->forget('staff_verified');
-    Shop::mergeBag($r->user());
-    session(['staff_activity' => time()]);
-    DB::table('requests')->whereNull('user_id')->whereIn('id', session('records', []))->update(['user_id' => Auth::id()]);
+    $customer = Auth::guard('web')->user();
+    Shop::mergeBag($customer);
+    DB::table('requests')->whereNull('user_id')->where('kind', 'quote')->whereIn('id', session('records', []))->update(['user_id' => $customer->id]);
 
-    return $r->user()->admin ? redirect('/admin') : redirect()->intended('/');
+    return redirect()->intended('/account');
 })->middleware('throttle:8,1');
-Route::get('/admin/login', fn (Request $r) => Auth::check() ? redirect('/admin') : view('admin-login'));
+Route::get('/admin/login', fn () => Auth::guard('staff')->check() ? redirect('/admin') : view('admin-login'));
 Route::post('/admin/login', function (Request $r) {
     $credentials = $r->validate(['email' => 'required|email|max:255', 'password' => 'required|string|max:128']);
-    if (! Auth::attempt($credentials + ['admin' => true])) {
+    if (! Auth::guard('staff')->attempt($credentials + ['admin' => true])) {
         return back()->withInput($r->only('email'))->withErrors(['email' => 'Incorrect email or password, or this account has no staff access.']);
     }
     $r->session()->regenerate();
@@ -72,13 +89,25 @@ Route::post('/admin/login', function (Request $r) {
 
     return redirect('/admin');
 })->middleware('throttle:8,1');
-Route::post('/logout', function (Request $r) {
-    $wasStaff = (bool) $r->user()?->admin;
-    Auth::logout();
-    $r->session()->invalidate();
+Route::post('/admin/logout', function (Request $r) {
+    Auth::guard('staff')->logout();
+    $r->session()->forget(['staff_verified', 'staff_activity', 'timeout']);
     $r->session()->regenerateToken();
 
-    return redirect($wasStaff ? '/admin/login' : '/');
+    return redirect('/admin/login');
+});
+Route::post('/logout', function (Request $r) {
+    if ($r->input('guard') === 'staff' || (! Auth::guard('web')->check() && Auth::guard('staff')->check())) {
+        Auth::guard('staff')->logout();
+        $r->session()->forget(['staff_verified', 'staff_activity', 'timeout']);
+        $r->session()->regenerateToken();
+
+        return redirect('/admin/login');
+    }
+    Auth::guard('web')->logout();
+    $r->session()->regenerateToken();
+
+    return redirect('/');
 });
 Route::view('/support', 'support');
 Route::post('/support', [ServiceController::class, 'guest'])->middleware('throttle:6,5,guest-support')->block(10, 10);
@@ -92,8 +121,8 @@ Route::post('/payu/callback', [GatewayController::class, 'callback'])->middlewar
 Route::post('/payu/{id}', [GatewayController::class, 'pay'])->whereNumber('id')->middleware(['auth', 'throttle:10,1']);
 Route::get('/quotes/{share}/pdf', [OperationsController::class, 'quote'])->whereUuid('share')->middleware('throttle:20,1');
 Route::get('/quotes/{share}/print', [OperationsController::class, 'quotePrint'])->whereUuid('share')->middleware('throttle:20,1');
-Route::middleware('auth')->group(function () {
-    Route::match(['get', 'post'], '/staff/verify', [OperationsController::class, 'mfa'])->middleware('throttle:10,1');
+Route::match(['get', 'post'], '/staff/verify', [OperationsController::class, 'mfa'])->middleware(['auth:staff', 'throttle:10,1']);
+Route::middleware('auth:web')->group(function () {
     Route::post('/cart-reminders', function (Request $r) {
         $enabled = $r->boolean('enabled');
         $r->user()->forceFill(['cart_reminders' => $enabled, 'remind_at' => null])->save();
@@ -101,6 +130,95 @@ Route::middleware('auth')->group(function () {
 
         return back()->with('notice', 'Email preferences saved.');
     });
+    Route::post('/account/preferences', function (Request $r) {
+        $u = $r->user();
+        abort_if($u->admin, 403);
+        $d = $r->validate([
+            'name' => 'required|string|max:100',
+            'address' => 'nullable|string|max:500',
+            'city' => 'nullable|string|max:100',
+            'state' => 'nullable|string|max:100',
+            'pin' => 'nullable|regex:/^[1-9][0-9]{5}$/',
+            'gstin' => 'nullable|alpha_num:ascii|max:15',
+        ]);
+        $existing = json_decode($u->address ?? '{}', true) ?: [];
+        $addressPayload = array_merge($existing, [
+            'name' => $d['name'],
+            'email' => $u->email,
+            'mobile' => $u->mobile ?? '',
+            'address' => trim((string) ($d['address'] ?? '')),
+            'city' => trim((string) ($d['city'] ?? '')),
+            'state' => trim((string) ($d['state'] ?? '')),
+            'pin' => trim((string) ($d['pin'] ?? '')),
+            'gstin' => strtoupper(trim((string) ($d['gstin'] ?? ''))),
+        ]);
+        $cartReminders = $r->boolean('cart_reminders');
+        $u->forceFill([
+            'name' => $d['name'],
+            'address' => json_encode($addressPayload),
+            'cart_reminders' => $cartReminders,
+            'remind_at' => $cartReminders ? $u->remind_at : null,
+        ])->save();
+
+        $emailLower = strtolower($u->email);
+        if ($r->boolean('marketing_emails')) {
+            $unsubRow = DB::table('requests')->where('kind', 'Newsletter')->whereNull('subscription')->where('details', 'like', '%"'.$emailLower.'"%')->latest('id')->first();
+            if ($unsubRow) {
+                $key = hash('sha256', "Newsletter:$emailLower:");
+                DB::table('requests')->where('id', $unsubRow->id)->update(['subscription' => $key, 'status' => 'open', 'user_id' => $u->id]);
+            } else {
+                Commerce::subscribe('Newsletter', $emailLower);
+            }
+        } else {
+            $key = hash('sha256', "Newsletter:$emailLower:");
+            DB::table('requests')->where('kind', 'Newsletter')->where(fn ($q) => $q->where('subscription', $key)->orWhere('user_id', $u->id))->update(['subscription' => null, 'status' => 'unsubscribed']);
+        }
+        Commerce::log('Account preferences updated', 'Customer '.$u->id, ['cart_reminders' => $cartReminders, 'marketing_emails' => $r->boolean('marketing_emails')]);
+
+        return redirect('/account?section=preferences')->with('notice', 'Your account preferences and delivery defaults have been saved.');
+    });
+    Route::post('/account/contact', function (Request $r) {
+        $u = $r->user();
+        abort_if($u->admin, 403);
+        $d = $r->validate([
+            'password' => 'required|current_password',
+            'email' => 'required|email|max:191|unique:users,email,'.$u->id,
+            'mobile' => 'nullable|regex:/^[6-9][0-9]{9}$/|unique:users,mobile,'.$u->id,
+        ]);
+        $changed = [];
+        if (strcasecmp($d['email'], $u->email) !== 0) {
+            $u->email = strtolower($d['email']);
+            $u->email_verified_at = null;
+            $changed[] = 'email';
+        }
+        $nextMobile = $d['mobile'] ?: null;
+        if ($nextMobile !== $u->mobile) {
+            $u->mobile = $nextMobile;
+            $u->mobile_verified_at = null;
+            $changed[] = 'mobile';
+        }
+        if ($changed) {
+            $u->save();
+            Commerce::log('Contact details changed', 'Customer '.$u->id, ['changed' => $changed]);
+
+            return redirect('/account?section=preferences')->with('notice', 'Contact updated. Verify any changed contact before placing an order.');
+        }
+
+        return redirect('/account?section=preferences')->with('notice', 'No contact changes detected; existing verifications preserved.');
+    })->middleware('throttle:8,5');
+    Route::post('/account/builds/{id}/delete', function (int $id) {
+        DB::table('requests')->where(['id' => $id, 'user_id' => auth()->id(), 'kind' => 'build'])->delete();
+
+        return redirect('/account?section=builds')->with('notice', 'Saved configuration removed from your account.');
+    })->whereNumber('id');
+    Route::post('/account/restock/{id}/cancel', function (int $id) {
+        $u = auth()->user();
+        $row = DB::table('requests')->where(['id' => $id, 'kind' => 'Restock'])->first();
+        abort_unless($row && ($row->user_id === $u->id || strtolower(json_decode($row->details)->email ?? '') === strtolower($u->email)), 404);
+        DB::table('requests')->where('id', $id)->update(['subscription' => null, 'status' => 'unsubscribed']);
+
+        return redirect('/account?section=preferences')->with('notice', 'Restock alert cancelled.');
+    })->whereNumber('id');
     Route::post('/coupon', function (Request $r) {
         $r->validate(['code' => 'nullable|string|max:32']);
         session(['coupon' => strtoupper($r->code ?? '')]);
@@ -114,61 +232,61 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{id}/support', [CheckoutController::class, 'support'])->middleware('throttle:10,1');
     Route::post('/reviews/{product}', [CheckoutController::class, 'review'])->middleware('throttle:10,1');
     Route::post('/builds/{id}/decision', [CheckoutController::class, 'decide']);
-    Route::middleware(StaffAccess::class)->prefix('admin')->group(function () {
-        Route::get('/', [DeskController::class, 'index']);
-        Route::post('/recovery/{id}', [RecoveryController::class, 'decide']);
-        Route::post('/draft', [ServiceController::class, 'draft']);
-        Route::post('/tickets/{id}', [ServiceController::class, 'reply']);
-        Route::post('/parcel/{id}', [ServiceController::class, 'parcel']);
-        Route::post('/data/preview', [DataController::class, 'preview']);
-        Route::post('/data/apply/{id}', [DataController::class, 'apply']);
-        Route::post('/data/export', [DataController::class, 'export'])->middleware('throttle:6,5,data');
-        Route::get('/data/download/{id}', [DataController::class, 'download']);
-        Route::post('/freight', [OperationsController::class, 'freight']);
-        Route::post('/reports', [OperationsController::class, 'report']);
-        Route::post('/invoice/{id}', [OperationsController::class, 'invoice']);
-        Route::get('/packing/{id}', [OperationsController::class, 'packing']);
-        Route::get('/quotes/{id}/pdf', [OperationsController::class, 'adminQuote'])->whereNumber('id');
-        Route::get('/quotes/{id}/print', [OperationsController::class, 'adminQuotePrint'])->whereNumber('id');
-        Route::post('/rules', [OperationsController::class, 'rules']);
-        Route::post('/retry/{id}', [OperationsController::class, 'retry']);
-        Route::post('/bundles', [OperationsController::class, 'bundle']);
-        Route::post('/staff', [OperationsController::class, 'staff']);
-        Route::post('/stock/{id}', [OperationsController::class, 'stock']);
-        Route::post('/assign/{id}', [OperationsController::class, 'assign']);
-        Route::post('/save', [DeskController::class, 'save']);
-        Route::post('/promotions', function (Request $r) {
-            $d = $r->validate(['code' => 'required|alpha_dash:ascii|max:32', 'percent' => 'required|integer|min:1|max:90', 'minimum' => 'required|integer|min:0|max:10000000', 'capacity' => 'required|integer|min:1|max:1000000', 'per_customer' => 'required|integer|min:1|max:10000', 'ends' => 'required|date|after:today']);
-            $d['minimum'] *= 100;
-            $d['code'] = strtoupper($d['code']);
-            $d['automatic'] = $r->boolean('automatic');
-            $d['ends'] = Carbon::parse($d['ends'], 'Asia/Kolkata')->endOfDay()->utc();
-            Commerce::check(! DB::table('promotions')->where('code', $d['code'])->exists(), 'Code already used.');
-            DB::table('promotions')->insert($d);
-            Commerce::log('Created promotion', $d['code']);
+});
+Route::middleware(StaffAccess::class)->prefix('admin')->group(function () {
+    Route::get('/', [DeskController::class, 'index']);
+    Route::post('/recovery/{id}', [RecoveryController::class, 'decide']);
+    Route::post('/draft', [ServiceController::class, 'draft']);
+    Route::post('/tickets/{id}', [ServiceController::class, 'reply']);
+    Route::post('/parcel/{id}', [ServiceController::class, 'parcel']);
+    Route::post('/data/preview', [DataController::class, 'preview']);
+    Route::post('/data/apply/{id}', [DataController::class, 'apply']);
+    Route::post('/data/export', [DataController::class, 'export'])->middleware('throttle:6,5,data');
+    Route::get('/data/download/{id}', [DataController::class, 'download']);
+    Route::post('/freight', [OperationsController::class, 'freight']);
+    Route::post('/reports', [OperationsController::class, 'report']);
+    Route::post('/invoice/{id}', [OperationsController::class, 'invoice']);
+    Route::get('/packing/{id}', [OperationsController::class, 'packing']);
+    Route::get('/quotes/{id}/pdf', [OperationsController::class, 'adminQuote'])->whereNumber('id');
+    Route::get('/quotes/{id}/print', [OperationsController::class, 'adminQuotePrint'])->whereNumber('id');
+    Route::post('/rules', [OperationsController::class, 'rules']);
+    Route::post('/retry/{id}', [OperationsController::class, 'retry']);
+    Route::post('/bundles', [OperationsController::class, 'bundle']);
+    Route::post('/staff', [OperationsController::class, 'staff']);
+    Route::post('/stock/{id}', [OperationsController::class, 'stock']);
+    Route::post('/assign/{id}', [OperationsController::class, 'assign']);
+    Route::post('/save', [DeskController::class, 'save']);
+    Route::post('/promotions', function (Request $r) {
+        $d = $r->validate(['code' => 'required|alpha_dash:ascii|max:32', 'percent' => 'required|integer|min:1|max:90', 'minimum' => 'required|integer|min:0|max:10000000', 'capacity' => 'required|integer|min:1|max:1000000', 'per_customer' => 'required|integer|min:1|max:10000', 'ends' => 'required|date|after:today']);
+        $d['minimum'] *= 100;
+        $d['code'] = strtoupper($d['code']);
+        $d['automatic'] = $r->boolean('automatic');
+        $d['ends'] = Carbon::parse($d['ends'], 'Asia/Kolkata')->endOfDay()->utc();
+        Commerce::check(! DB::table('promotions')->where('code', $d['code'])->exists(), 'Code already used.');
+        DB::table('promotions')->insert($d);
+        Commerce::log('Created promotion', $d['code']);
 
-            return back();
-        });
-        Route::post('/promotions/{id}', function (int $id) {
-            $p = DB::table('promotions')->find($id);
-            abort_unless($p, 404);
-            DB::table('promotions')->where('id', $id)->update(['active' => ! $p->active]);
-            Commerce::log('Toggle promotion', $p->code);
+        return back();
+    });
+    Route::post('/promotions/{id}', function (int $id) {
+        $p = DB::table('promotions')->find($id);
+        abort_unless($p, 404);
+        DB::table('promotions')->where('id', $id)->update(['active' => ! $p->active]);
+        Commerce::log('Toggle promotion', $p->code);
 
-            return back();
-        });
-        Route::post('/settings', [DeskController::class, 'settings']);
-        Route::post('/orders/{id}', [CheckoutController::class, 'change']);
-        Route::post('/requests/{id}', [DeskController::class, 'respond']);
-        Route::post('/extend', fn () => response()->noContent());
-        Route::post('/reviews/{id}', function (int $id) {
-            $row = DB::table('reviews')->find($id);
-            abort_unless($row, 404);
-            DB::table('reviews')->where('id', $id)->update(['approved' => ! $row->approved]);
-            Commerce::log('Moderation', "Review $id");
+        return back();
+    });
+    Route::post('/settings', [DeskController::class, 'settings']);
+    Route::post('/orders/{id}', [CheckoutController::class, 'change']);
+    Route::post('/requests/{id}', [DeskController::class, 'respond']);
+    Route::post('/extend', fn () => response()->noContent());
+    Route::post('/reviews/{id}', function (int $id) {
+        $row = DB::table('reviews')->find($id);
+        abort_unless($row, 404);
+        DB::table('reviews')->where('id', $id)->update(['approved' => ! $row->approved]);
+        Commerce::log('Moderation', "Review $id");
 
-            return back();
-        });
+        return back();
     });
 });
 Route::get('/shopping', fn () => Shop::bag());

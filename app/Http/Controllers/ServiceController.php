@@ -75,6 +75,7 @@ class ServiceController extends Controller
             return redirect('/account')->withErrors(['link' => 'This link has expired or was already used. Ask GENZPC Sales for a new one.']);
         }
         if (! $user) {
+            abort_if(auth('staff')->check(), 403);
             session(['url.intended' => url('/s/'.$token)]);
 
             return redirect('/account')->with('notice', 'Sign in or create an account to receive your selection from GENZPC Sales.');

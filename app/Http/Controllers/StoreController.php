@@ -37,11 +37,10 @@ class StoreController extends Controller
         $data = session()->pull('login_code');
         Commerce::check($data && $data['expires'] > time() && $data['mobile'] === $r->mobile && Hash::check($r->otp, $data['hash']), 'Request another code and try again.');
         $u = User::where(['role' => 'customer', 'mobile' => $data['mobile']])->whereNotNull('mobile_verified_at')->findOrFail($data['user']);
-        Auth::login($u);
+        Auth::guard('web')->login($u);
         session()->regenerate();
-        session()->forget('staff_verified');
         Shop::mergeBag($u);
-        DB::table('requests')->whereNull('user_id')->whereIn('id', session('records', []))->update(['user_id' => $u->id]);
+        DB::table('requests')->whereNull('user_id')->where('kind', 'quote')->whereIn('id', session('records', []))->update(['user_id' => $u->id]);
 
         return redirect()->intended('/account');
     }

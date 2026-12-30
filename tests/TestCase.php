@@ -2,11 +2,19 @@
 
 namespace Tests;
 
+use Illuminate\Contracts\Auth\Authenticatable as UserContract;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    public function actingAs(UserContract $user, $guard = null): static
+    {
+        $guard ??= ! empty($user->admin) ? 'staff' : 'web';
+
+        return parent::actingAs($user, $guard);
+    }
+
     public function createApplication(): Application
     {
         $app = parent::createApplication();

@@ -627,7 +627,7 @@
                 if (state.account) {
                     await api('builds', { reference, ids: ids(), kind: 'build' });
                     state = await api('shopping');
-                } else await local('save', { reference, ids: ids() });
+                } else await local('save', { reference, ids: ids(), schema_version: 1, saved_at: new Date().toISOString() });
                 notify('Build saved.');
             }
             if (k === 'save' && !ids().length) notify('Select a part first.');

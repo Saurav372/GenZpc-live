@@ -145,12 +145,11 @@ class RecoveryController extends Controller
             DB::table('sessions')->where('user_id', $u->id)->delete();
             DB::table('recoveries')->where('user_id', $u->id)->whereIn('status', ['pending', 'approved'])->update(['status' => 'superseded']);
             Commerce::mail($old, 'GENZPC security', 'Your password was reset and previous sessions were signed out.');
-            Commerce::log('Password recovered',"Customer $u->id");
+            Commerce::log('Password recovered', "Customer $u->id");
         });
-        auth()->logout();
-        session()->invalidate();
+        auth('web')->logout();
         session()->regenerateToken();
 
-        return redirect('/account')->with('notice','Password changed. Sign in again.');
+        return redirect('/account')->with('notice', 'Password changed. Sign in again.');
     }
 }
