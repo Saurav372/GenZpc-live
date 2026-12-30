@@ -191,7 +191,7 @@ class OperationsController extends Controller
                     }
                 }
                 $customerContact = implode(' · ', $contactParts);
-            } elseif ($user) {
+            } elseif ($user && ! $user->admin) {
                 $customerName = (string) ($user->name ?? '');
                 $customerContact = implode(' · ', array_filter([$user->mobile ?? null, $user->email ?? null]));
             }

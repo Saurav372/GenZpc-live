@@ -137,7 +137,7 @@ class Shop
         $bag = json_decode($user?->bag ?? 'null', true) ?? session('bag', ['cart' => [], 'wish' => [], 'rigs' => [], 'version' => 0]);
         $records = DB::table('requests')->whereIn('kind', ['quote', 'build'])->when($user, fn ($q) => $q->where('user_id', $user->id), fn ($q) => $q->whereIn('id', session('records', [])))->latest('id')->get()->map(self::record(...));
 
-        return ['bundles' => [], ...$bag, 'account' => (bool) $user, 'customer' => $user ? ['name' => (string) $user->name, 'contact' => implode(' · ', array_filter([$user->mobile, $user->email]))] : null, 'records' => $records];
+        return ['bundles' => [], ...$bag, 'account' => (bool) $user, 'customer' => $user && ! $user->admin ? ['name' => (string) $user->name, 'contact' => implode(' · ', array_filter([$user->mobile, $user->email]))] : null, 'records' => $records];
     }
 
     public static function submit($kind, $details, $share = null)
