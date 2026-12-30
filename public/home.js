@@ -486,5 +486,22 @@
         });
       }
 
+      // HOMEPAGE BRAND-FLOW VIDEO PLAYBACK MANAGEMENT
+      const brandFlowVideo = document.getElementById('homeBrandFlowVideo');
+      function syncBrandFlowPlayback() {
+        if (!brandFlowVideo) return;
+        const onHome = document.getElementById('view-home')?.classList.contains('active');
+        const isDark = root.getAttribute('data-theme') !== 'light';
+        if (!reducedMotion && onHome && isDark && !document.hidden) {
+          brandFlowVideo.play().catch(function () {});
+        } else {
+          brandFlowVideo.pause();
+        }
+      }
+      document.addEventListener('page-change', syncBrandFlowPlayback);
+      document.addEventListener('visibilitychange', syncBrandFlowPlayback);
+      new MutationObserver(syncBrandFlowPlayback).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      syncBrandFlowPlayback();
+
       updateScrollRuler();
     })();

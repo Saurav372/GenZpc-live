@@ -4,6 +4,22 @@
 body{background:var(--bg)}
 .ambient-drift,[data-theme=light] .ambient-drift{background:radial-gradient(ellipse at 28% 25%,#ffd40016,transparent 36%),radial-gradient(ellipse at 72% 75%,#ffc60010,transparent 32%);animation:haze 24s ease-in-out infinite alternate;opacity:1}
 @keyframes haze{to{transform:translate(10%,12%)}}
+/* HOMEPAGE BRAND-COLOR FLUID BACKGROUND ANIMATION */
+.home-brand-flow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s ease;background:#050505 url("/home/brand-flow-poster.jpg") center/cover no-repeat}
+.home-brand-flow video{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.06);filter:blur(18px) saturate(1.1);will-change:transform}
+body:has(#view-home.active) .home-brand-flow{opacity:1;visibility:visible}
+body:has(#view-home.active) .ambient-drift{opacity:0}
+html:not([data-theme=light]) #view-home :is(.bento-strip,.arch-section){background:transparent}
+html:not([data-theme=light]) #view-home :is(.tile:not(.photo-stage):not(.prebuilt),.build-row,.bento-cell,.arch-card,.split-section,.asterisk-box),html:not([data-theme=light]) body:has(#view-home.active) .site-footer{background:linear-gradient(125deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(12,12,14,.56);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[data-theme=light] .home-brand-flow{background:transparent}
+[data-theme=light] .home-brand-flow video{opacity:0}
+[data-theme=light] .home-brand-flow::before,[data-theme=light] .home-brand-flow::after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(85px);will-change:transform}
+[data-theme=light] .home-brand-flow::before{width:58vmax;height:58vmax;top:16vh;right:-10vw;background:radial-gradient(circle,rgba(255,212,0,.22) 0%,rgba(255,196,0,.09) 46%,transparent 72%);animation:brandFlowLightA 15s ease-in-out infinite}
+[data-theme=light] .home-brand-flow::after{width:52vmax;height:52vmax;bottom:-12vh;left:-8vw;background:radial-gradient(circle,rgba(255,186,0,.17) 0%,rgba(255,212,0,.07) 48%,transparent 72%);animation:brandFlowLightB 15s ease-in-out infinite}
+@keyframes brandFlowLightA{0%,100%{transform:translate3d(0,0,0) scale(1)}22%{transform:translate3d(-8vw,-26vh,0) scale(1.05)}45%{transform:translate3d(-32vw,30vh,0) scale(1.08)}68%{transform:translate3d(-66vw,4vh,0) scale(.96)}85%{transform:translate3d(-38vw,-14vh,0) scale(1.04)}}
+@keyframes brandFlowLightB{0%,100%{transform:translate3d(0,0,0) scale(1)}28%{transform:translate3d(38vw,-8vh,0) scale(1.07)}55%{transform:translate3d(58vw,-42vh,0) scale(.95)}78%{transform:translate3d(20vw,-32vh,0) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.home-brand-flow video{display:none}[data-theme=light] .home-brand-flow::before,[data-theme=light] .home-brand-flow::after{animation:none}}
+@media print{.home-brand-flow{display:none!important}}
 .site-frame{width:min(89%,1680px);margin:auto;background:transparent;border:0}
 /* TOP ANNOUNCEMENT MARQUEE BAR */
 .announce-bar{position:relative;z-index:65;width:100%;height:34px;background:var(--yellow);color:#080808;border-bottom:1px solid rgba(0,0,0,.15);display:flex;align-items:center;overflow:hidden}
@@ -35,7 +51,7 @@ body{background:var(--bg)}
 .nav-links-group{display:flex;align-items:stretch;justify-content:center;gap:clamp(4px,.75vw,16px);flex:1;align-self:stretch}
 .nav-links-group .nav-link,.nav-mega-wrap{align-self:stretch;display:inline-flex;align-items:center}
 .nav-mega-wrap .nav-mega-trigger{height:100%}
-.nav-links-group .nav-link{position:relative;padding:0 clamp(8px,.75vw,13px);font:700 12.5px/1 var(--font-sans);letter-spacing:.05em;color:var(--ink);opacity:.9;background:transparent!important}
+.nav-links-group .nav-link{position:relative;padding:0 clamp(8px,.75vw,13px);font:700 12.5px/1 var(--font-sans);letter-spacing:.05em;color:var(--ink);opacity:.9;white-space:nowrap;background:transparent!important}
 .nav-links-group .nav-link:hover,.nav-links-group .nav-link.active,.nav-links-group .nav-mega-wrap.is-open .nav-mega-trigger{color:var(--yellow)!important;opacity:1;box-shadow:inset 0 -2.5px 0 var(--yellow)!important;background:transparent!important}
 [data-theme=light] .nav-links-group .nav-link:hover,[data-theme=light] .nav-links-group .nav-link.active,[data-theme=light] .nav-links-group .nav-mega-wrap.is-open .nav-mega-trigger{color:var(--ink)!important;background:transparent!important;box-shadow:inset 0 -3px 0 var(--yellow)!important}
 .nav-mega-trigger{gap:6px}
