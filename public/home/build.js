@@ -105,10 +105,17 @@
             const k = el.dataset.do;
             const inDrawer = el.closest('#mobileDrawer') !== null;
             const arrow = inDrawer ? ' <span>&#8599;</span>' : '';
-            if (k === 'cart') el.innerHTML = 'CART (' + cartCount + ')' + arrow;
-            if (k === 'wish') el.innerHTML = (inDrawer ? 'WISHLIST · ' : '♡ ') + wishCount + arrow;
+            const labelSpan = el.querySelector('.nav-util-label');
+            if (k === 'cart') {
+                if (labelSpan) labelSpan.textContent = 'CART (' + cartCount + ')';
+                else el.innerHTML = 'CART (' + cartCount + ')' + arrow;
+            }
+            if (k === 'wish') el.innerHTML = (inDrawer ? 'WISHLIST · ' : 'WISHLIST (') + wishCount + (inDrawer ? '' : ')') + arrow;
             if (k === 'saved') el.innerHTML = (inDrawer ? 'SAVED BUILDS' : 'SAVED') + arrow;
-            if (k === 'account') el.innerHTML = accountLabel.toUpperCase() + arrow;
+            if (k === 'account') {
+                if (labelSpan) labelSpan.textContent = accountLabel.toUpperCase();
+                else el.innerHTML = accountLabel.toUpperCase() + arrow;
+            }
             el.classList.toggle('active', Boolean(bagActive && view === k));
         });
 

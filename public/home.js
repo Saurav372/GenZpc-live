@@ -107,7 +107,13 @@
         document.dispatchEvent(new CustomEvent('page-change', { detail: route }));
 
         navLinks.forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-route') === route);
+          if (btn.hasAttribute('data-nav-deals')) {
+            btn.classList.remove('active');
+          } else if (btn.id === 'shopMegaTrigger') {
+            btn.classList.toggle('active', route === 'catalog');
+          } else {
+            btn.classList.toggle('active', btn.getAttribute('data-route') === route);
+          }
         });
 
         mobileDrawer.querySelectorAll('button').forEach(function (btn) {
@@ -116,11 +122,109 @@
           }
         });
 
+        closeMegaMenu();
         mobileDrawer.classList.remove('open');
         mobileMenuBtn.setAttribute('aria-expanded', 'false');
         window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
         requestAnimationFrame(updateScrollRuler);
       }
+
+      // SHOP MEGA MENU CONTROLLER (HOVER, CLICK, KEYBOARD & CATALOG FILTERING)
+      const megaWrap = document.getElementById('shopMegaWrap');
+      const megaTrigger = document.getElementById('shopMegaTrigger');
+      const megaMenu = document.getElementById('shopMegaMenu');
+      let megaCloseTimer = null;
+
+      function openMegaMenu() {
+        if (!megaWrap || !megaMenu || !megaTrigger) return;
+        clearTimeout(megaCloseTimer);
+        megaWrap.classList.add('is-open');
+        megaTrigger.setAttribute('aria-expanded', 'true');
+        megaMenu.hidden = false;
+        const tr = megaTrigger.getBoundingClientRect();
+        const mr = megaMenu.getBoundingClientRect();
+        if (mr.width > 0) {
+          megaMenu.style.setProperty('--notch-x', Math.round(tr.left + tr.width / 2 - mr.left - 6) + 'px');
+        }
+      }
+
+      function closeMegaMenu() {
+        if (!megaWrap || !megaMenu || !megaTrigger) return;
+        clearTimeout(megaCloseTimer);
+        megaWrap.classList.remove('is-open');
+        megaTrigger.setAttribute('aria-expanded', 'false');
+        megaMenu.hidden = true;
+      }
+
+      if (megaWrap && megaTrigger && megaMenu) {
+        megaWrap.addEventListener('mouseenter', function () {
+          if (window.innerWidth > 1150) openMegaMenu();
+        });
+        megaWrap.addEventListener('mouseleave', function () {
+          if (window.innerWidth > 1150) {
+            megaCloseTimer = setTimeout(closeMegaMenu, 150);
+          }
+        });
+        megaMenu.addEventListener('mouseenter', function () {
+          clearTimeout(megaCloseTimer);
+        });
+        megaMenu.addEventListener('mouseleave', function () {
+          if (window.innerWidth > 1150) {
+            megaCloseTimer = setTimeout(closeMegaMenu, 150);
+          }
+        });
+        megaTrigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (megaWrap.classList.contains('is-open')) {
+            closeMegaMenu();
+            navigateTo('catalog');
+            if (window.genzBrowseCatalog) window.genzBrowseCatalog({});
+          } else {
+            openMegaMenu();
+          }
+        });
+        document.addEventListener('click', function (e) {
+          if (megaWrap.classList.contains('is-open') && !e.target.closest('#shopMegaWrap, #shopMegaMenu')) {
+            closeMegaMenu();
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && megaWrap.classList.contains('is-open')) {
+            closeMegaMenu();
+            megaTrigger.focus();
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-mega-cat], [data-mega-all]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          closeMegaMenu();
+          navigateTo('catalog');
+          if (window.genzBrowseCatalog) {
+            if (el.hasAttribute('data-mega-all')) {
+              window.genzBrowseCatalog({});
+            } else {
+              window.genzBrowseCatalog({
+                categoryName: el.getAttribute('data-mega-cat') || '',
+                query: el.getAttribute('data-mega-q') || '',
+                fallbackCategory: el.getAttribute('data-mega-fallback') || ''
+              });
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-nav-deals]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          closeMegaMenu();
+          navigateTo('catalog');
+          navLinks.forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.top-nav [data-nav-deals]').forEach(function (b) { b.classList.add('active'); });
+          if (window.genzBrowseCatalog) {
+            window.genzBrowseCatalog({ deals: true });
+          }
+        });
+      });
 
       document.querySelectorAll('[data-route]').forEach(function (el) {
         el.addEventListener('click', function () {

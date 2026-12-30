@@ -53,9 +53,11 @@
    scheduleSlide()
  }).observe(studio)
  const menu=find('.shop-menu')
- document.addEventListener('click',e=>{if(!e.target.closest('.shop-menu summary'))menu.open=false})
- document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
- find('.quick-search').addEventListener('click',()=>requestAnimationFrame(()=>{find('#query').focus({preventScroll:true});find('#query').scrollIntoView({block:'center'})}))
+ if(menu){
+  document.addEventListener('click',e=>{if(!e.target.closest('.shop-menu summary'))menu.open=false})
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
+ }
+ find('.quick-search')?.addEventListener('click',()=>requestAnimationFrame(()=>{find('#query')?.focus({preventScroll:true});find('#query')?.scrollIntoView({block:'center'})}))
  const scale=document.createElement('div')
  scale.className='scale'
  scale.setAttribute('aria-hidden','true')
