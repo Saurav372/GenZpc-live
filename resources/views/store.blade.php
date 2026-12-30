@@ -41,7 +41,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=artcraftRuler1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
+<link href="v2.css?v=socialsLeft1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
   @php($announce = App\Shop::announcements())
   @if($announce['enabled'] && count($announce['items']))
@@ -119,12 +119,6 @@
             <img src="/brand/genzpc-logo-light.png" alt="" width="1789" height="327" decoding="async" class="brand-emblem" style="width:clamp(142px,13.5vw,216px)">
           </picture>
         </button>
-        <div class="nav-socials" aria-label="Social links">
-          <a href="https://www.instagram.com/genzpc26/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a>
-          <a href="https://www.youtube.com/@GenzPC-O4U" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a>
-          <a href="https://x.com/GenzPC26" aria-label="X" target="_blank" rel="noopener noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4.5l11.5 16h-4.5zM19.5 4 13 11.4M4.5 20l6.5-7.4"/></svg></a>
-          <a href="#contact" data-route="contact" aria-label="Community &amp; Discord"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12h.01M15 12h.01"/><path d="M7.5 7.2c3-.9 6-.9 9 0 1.9 2.6 2.6 5.6 2.3 8.8-1.5 1.1-3.1 1.8-4.7 2.1l-.9-1.7c-1.5.3-2.9.3-4.4 0l-.9 1.7c-1.6-.3-3.2-1-4.7-2.1-.3-3.2.4-6.2 2.3-8.8Z"/></svg></a>
-        </div>
       </div>
 
       <div class="nav-links-group">

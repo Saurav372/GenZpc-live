@@ -45,12 +45,8 @@ html:not([data-theme=light]) #view-home :is(.tile:not(.photo-stage):not(.prebuil
 .top-nav{position:sticky;top:0;border:0;background:transparent!important;padding:0;min-height:66px;margin-bottom:clamp(16px,2vw,36px);z-index:60}
 .top-nav::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:color-mix(in srgb,var(--bg) 38%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--rim);z-index:-1;pointer-events:none}
 [data-theme=light] .top-nav::before{background:color-mix(in srgb,var(--bg) 72%,transparent)}
-.nav-tagline,.scroll-ruler,.networks{display:none!important}
+.nav-tagline,.scroll-ruler{display:none!important}
 .nav-left-cluster{display:flex;align-items:center;gap:clamp(10px,1.2vw,20px);flex-shrink:0}
-.nav-socials{display:inline-flex;align-items:center;gap:11px;padding-left:4px}
-.nav-socials a{display:grid;place-items:center;color:var(--muted);opacity:.78;transition:color .18s ease,opacity .18s ease,transform .18s ease}
-.nav-socials a:hover{color:var(--yellow);opacity:1;transform:translateY(-1px)}
-[data-theme=light] .nav-socials a:hover{color:var(--ink)}
 .nav-links-group{display:flex;align-items:stretch;justify-content:center;gap:clamp(4px,.75vw,16px);flex:1;align-self:stretch}
 .nav-links-group .nav-link,.nav-mega-wrap{align-self:stretch;display:inline-flex;align-items:center}
 .nav-mega-wrap .nav-mega-trigger{height:100%}
@@ -117,7 +113,7 @@ html:not([data-theme=light]) #view-home :is(.tile:not(.photo-stage):not(.prebuil
 .theme-toggle:active .theme-switch-thumb{width:19px;transform:translateX(17px)}
 [data-theme=light] .theme-toggle:active .theme-switch-thumb{width:19px;transform:translateX(0)}
 .theme-toggle:is(:hover,:focus-visible) .theme-switch-track{border-color:var(--yellow)}
-.choices button:hover,.prebuilt:hover span,.slides button:hover,.band button:hover{background:var(--yellow);color:black}
+.choices button:hover,.prebuilt:hover span,.slides button:hover,.networks a:hover,.band button:hover{background:var(--yellow);color:black}
 .mobile-drawer.open{position:fixed;inset:64px 0 0;overflow:auto;z-index:51}
 .showcase{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto 1fr auto;gap:var(--gap);container-type:inline-size}
 .tile,.grid-cell,.build-row,.bento-cell,.arch-card,.site-footer,.page-hero,.contact-sidebar,.acc-item{background:var(--glass);border:1px solid var(--rim);backdrop-filter:blur(12px);box-shadow:inset 0 1px #ffffff08;transition:border-color .24s,box-shadow .24s}
@@ -170,7 +166,7 @@ html:not([data-theme=light]) #view-home :is(.tile:not(.photo-stage):not(.prebuil
 .networks{position:fixed;top:50%;transform:translateY(-50%);display:grid;gap:12px;z-index:8}
 .networks{left:12px}
 .networks a{width:36px;height:36px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--rim);border-radius:7px;background:var(--glass)}
-@media(max-width:1360px){.nav-socials,.nav-actions-group .theme-switch-label{display:none}}
+@media(max-width:1360px){.nav-actions-group .theme-switch-label{display:none}}
 @media(max-width:1150px){.nav-links-group,.shop-mega{display:none!important}.mobile-menu-btn{display:inline-flex;align-items:center;gap:6px}.nav-actions-group{display:flex;margin-left:auto}}
 @media(max-width:980px){.site-frame{width:94%}.networks,.positions{display:none}.choices button{font-size:11px;height:37px;padding:0 10px}.intro p,.proof{font-size:11px}.proof small{font-size:9px}}
 @media(max-width:760px){
@@ -219,7 +215,7 @@ html:not([data-theme=light]) #view-home :is(.tile:not(.photo-stage):not(.prebuil
 @media(min-width:981px){
  html.has-ruler-scroll,html.has-ruler-scroll body{scrollbar-width:none;-ms-overflow-style:none}
  html.has-ruler-scroll::-webkit-scrollbar,html.has-ruler-scroll body::-webkit-scrollbar{display:none;width:0;height:0}
- html.has-ruler-scroll .site-frame{width:min(89%,1680px,calc(100% - 116px));margin-right:max(calc((100% - min(89%,1680px))/2),92px);margin-left:auto}
+ html.has-ruler-scroll .site-frame{width:min(89%,1680px,calc(100% - 152px));margin-right:max(calc((100% - min(89%,1680px))/2),92px);margin-left:max(calc((100% - min(89%,1680px))/2),60px)}
 }
 .positions[hidden]{display:none!important}
 .positions:not([hidden]){
