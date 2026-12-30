@@ -20,11 +20,19 @@
     color: var(--yellow);
     -webkit-text-stroke: .85px #5a4300;
     paint-order: stroke fill;
-    text-shadow: 0 .5px .4px rgba(58, 43, 0, .24);
   }
-  [data-theme="light"] .key-phrase:not(:is(h1,h2,h3) *) {
+  /* Small and body text: brand-yellow highlighter with dark ink so it stays readable on light backgrounds. */
+  [data-theme="light"] .key-phrase:not(:is(h1,h2,h3):not(.featured-title) *) {
+    color: #080808;
+    background: var(--yellow);
+    -webkit-text-stroke: 0;
+    paint-order: normal;
+    text-shadow: none;
     font-weight: 700;
-    letter-spacing: .025em;
+    letter-spacing: .02em;
+    padding: .05em .32em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
   [data-theme="light"] :is(h1,h2,h3):not(.featured-title) .key-phrase,
   [data-theme="light"] #view-bag .bag h1 {
@@ -32,7 +40,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=yellowLight1" rel="stylesheet"></head>
+<link href="v2.css?v=yellowLight2" rel="stylesheet"></head>
 <body>
   <div class="ambient-drift" aria-hidden="true"></div>
 
