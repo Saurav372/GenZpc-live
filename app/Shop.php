@@ -31,6 +31,32 @@ class Shop
 
     public const CATEGORIES = ['Graphics cards', 'Processors', 'Motherboards', 'Memory', 'Storage', 'Cooling', 'Power supplies', 'Cases', 'Peripherals', 'Accessories'];
 
+    /**
+     * Load the top storefront announcement marquee lines and enabled flag.
+     *
+     * @return array{enabled: bool, items: list<string>}
+     */
+    public static function announcements(): array
+    {
+        $defaults = [
+            'Upgrade Now, Pay Later! Zero Gateway Surcharge on UPI, Cards & Net Banking — Flexible EMI Options Available',
+            '4–6 Hour Express Delivery in Delhi NCR & 100% Insured Pan-India Dispatch',
+            'Book Any Custom PC Build Online with Just 10% Advance — 100% Factory-Sealed Genuine Hardware',
+            'Special Offer: Flat 10% Off on Full PC Component Kits — Need Build Advice? WhatsApp +91 98736 55611',
+        ];
+        $raw = DB::table('preferences')->where('name', 'announcement_bar')->value('value');
+        if (! $raw) {
+            return ['enabled' => true, 'items' => $defaults];
+        }
+        $decoded = json_decode($raw, true);
+        $items = array_values(array_filter(array_map('trim', $decoded['items'] ?? [])));
+
+        return [
+            'enabled' => (bool) ($decoded['enabled'] ?? true),
+            'items' => $items ?: $defaults,
+        ];
+    }
+
     public static function rules(): array
     {
         return json_decode(DB::table('preferences')->where('name', 'rules')->value('value') ?? file_get_contents(resource_path('rules.json')), true);

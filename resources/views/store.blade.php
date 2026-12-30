@@ -41,8 +41,31 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=megaNav2" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
+<link href="v2.css?v=announce1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
+  @php($announce = App\Shop::announcements())
+  @if($announce['enabled'] && count($announce['items']))
+  <div class="announce-bar" id="announceBar" role="region" aria-label="Store announcements">
+    <div class="announce-viewport">
+      <div class="announce-marquee">
+        @foreach([false, true] as $isClone)
+        <div class="announce-group" @if($isClone) aria-hidden="true" @endif>
+          @foreach($announce['items'] as $msg)
+          <span class="announce-item">
+            <svg class="announce-bolt" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8z"/></svg>
+            <span>{{ $msg }}</span>
+          </span>
+          @endforeach
+        </div>
+        @endforeach
+      </div>
+    </div>
+    <button type="button" class="announce-close" aria-label="Dismiss announcement" onclick="document.getElementById('announceBar').hidden=true;try{sessionStorage.setItem('genzpc-announce-closed','1')}catch(e){}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <script>(function(){try{if(sessionStorage.getItem('genzpc-announce-closed')==='1'){var b=document.getElementById('announceBar');if(b)b.hidden=true;}}catch(e){}})();</script>
+  @endif
   <div class="ambient-drift" aria-hidden="true"></div>
 
   <nav class="networks" aria-label="Social media"><a href="https://www.instagram.com/genzpc26/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a><a href="https://www.youtube.com/@GenzPC-O4U" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a><a href="https://x.com/GenzPC26" aria-label="X" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4.5l11.5 16h-4.5zM19.5 4 13 11.4M4.5 20l6.5-7.4"/></svg></a></nav>

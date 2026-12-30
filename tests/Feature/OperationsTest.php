@@ -43,11 +43,17 @@ class OperationsTest extends TestCase
         $this->get('/admin?tab=Payments')->assertForbidden();
         $this->post('/admin/save')->assertForbidden();
         $this->post('/admin/settings')->assertForbidden();
+        $this->post('/admin/announcement')->assertForbidden();
         $this->post('/admin/reports')->assertForbidden();
         $this->operator();
-        foreach (['Staff', 'Inventory', 'Rules', 'Reports', 'Promotions'] as $name) {
+        foreach (['Staff', 'Inventory', 'Rules', 'Reports', 'Promotions', 'Settings'] as $name) {
             $this->get('/admin?tab='.$name)->assertOk();
         }
+        $this->get('/')->assertOk()->assertSee('id="announceBar"', false)->assertSee('Upgrade Now, Pay Later!');
+        $this->post('/admin/announcement', ['enabled' => '1', 'lines' => "Flash Deal: RTX 50-Series Ready\nSame-Day NCR Dispatch"])->assertSessionHasNoErrors();
+        $this->get('/')->assertOk()->assertSee('Flash Deal: RTX 50-Series Ready')->assertSee('Same-Day NCR Dispatch');
+        $this->post('/admin/announcement', ['lines' => 'Hidden line'])->assertSessionHasNoErrors();
+        $this->get('/')->assertOk()->assertDontSee('id="announceBar"', false);
     }
 
     public function test_staff_sign_in_page_has_no_public_registration_and_rejects_customers(): void

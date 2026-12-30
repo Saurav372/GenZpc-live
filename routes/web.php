@@ -277,6 +277,7 @@ Route::middleware(StaffAccess::class)->prefix('admin')->group(function () {
         return back();
     });
     Route::post('/settings', [DeskController::class, 'settings']);
+    Route::post('/announcement', [DeskController::class, 'announcement']);
     Route::post('/orders/{id}', [CheckoutController::class, 'change']);
     Route::post('/requests/{id}', [DeskController::class, 'respond']);
     Route::post('/extend', fn () => response()->noContent());

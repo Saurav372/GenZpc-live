@@ -226,4 +226,21 @@ class DeskController extends Controller
 
         return back()->with('notice', 'Settings saved.');
     }
+
+    public function announcement(Request $r)
+    {
+        abort_unless($r->user()->role === 'owner', 403);
+        $d = $r->validate([
+            'lines' => 'nullable|string|max:2000',
+        ]);
+        $items = array_values(array_filter(array_map('trim', preg_split('/\R+/', (string) ($d['lines'] ?? '')))));
+        $payload = [
+            'enabled' => $r->boolean('enabled'),
+            'items' => array_slice($items, 0, 12),
+        ];
+        DB::table('preferences')->updateOrInsert(['name' => 'announcement_bar'], ['value' => json_encode($payload)]);
+        Commerce::log('Updated announcement marquee', 'Shop', ['enabled' => $payload['enabled'], 'count' => count($payload['items'])]);
+
+        return back()->with('notice', 'Announcement bar updated.');
+    }
 }

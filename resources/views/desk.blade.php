@@ -329,6 +329,12 @@
 <label>{{ $fieldLabel }} ₹<input type="number" min="0" name="{{ $key }}" value="{{ isset($prefs[$key]) ? $prefs[$key] / 100 : '' }}"></label>
 @endforeach
 <div class="form-actions"><button>Save settings</button></div></form></article>
+@php($ann = App\Shop::announcements())
+<article class="card padded"><h2>Top announcement marquee</h2><p class="hint">Scrolling announcement strip shown at the top of the storefront. Enter one announcement message per line.</p>
+<form action="/admin/announcement" method="post">@csrf
+<label class="check"><input type="checkbox" name="enabled" value="1" @checked($ann['enabled'])> Show top announcement marquee on storefront</label>
+<label>Announcement lines<textarea name="lines" rows="5" maxlength="2000">{{ implode("\n", $ann['items']) }}</textarea></label>
+<div class="form-actions"><button>Save announcement bar</button></div></form></article>
 <article class="card padded"><h2>Delivery zones &amp; package rates</h2><p class="hint">List PIN prefixes in priority order. First matching class and prefix wins. Charges are GST inclusive in rupees. Set free_above to null to disable. The local flat rates apply only without rules and Shiprocket.</p>
 <form action="/admin/freight" method="post">@csrf<textarea name="rules" rows="12" placeholder='[{"class":"STANDARD","prefix":"11","divisor":5000,"max_kg":5,"rate":0,"handling":0,"insurance":0,"gst":0,"free_above":null}]'>{{ json_encode(json_decode($prefs['freight_rules'] ?? '[]'), JSON_PRETTY_PRINT) }}</textarea><div class="form-actions"><button>Save rates</button></div></form></article>
 </div>
