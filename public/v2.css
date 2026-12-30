@@ -110,7 +110,8 @@ body{background:var(--bg)}
 [data-theme=light] .proof svg{color:var(--yellow);filter:drop-shadow(0 0 .65px #3b2c00) drop-shadow(0 0 .65px #3b2c00)}
 [data-theme=light] .band i{background:var(--yellow);outline:1px solid #4a3700}
 [data-theme=light] .ambient-drift{opacity:.58}
-[data-theme=light] .featured-title .key-phrase{color:#080808;background:var(--yellow);-webkit-text-stroke:0;padding:.05em .3em;letter-spacing:.03em}
+[data-theme=light] h2.featured-title .key-phrase{color:inherit;text-decoration:none;font-weight:inherit;margin-left:.3em}
+[data-theme=light] h2.featured-title{border-left:.3em solid var(--yellow);padding-left:.55em;margin:0}
 [data-theme=light] .intro .key-phrase,[data-theme=light] .philosophy-headline .key-phrase{-webkit-text-stroke:max(1.5px,.025em) #5a4300;text-shadow:none}
 
 @media(max-width:480px){.featured-title{font-size:14px}.featured-sidebar .sidebar-link{font-size:11px}.featured-sidebar{gap:4px}}
@@ -149,7 +150,10 @@ body{background:var(--bg)}
 [data-theme=light] .photo-stage::before{background:linear-gradient(transparent 49%,#fffc 76%,#fffffff5)}
 [data-theme=light] .prebuilt::before{background:linear-gradient(transparent 65%,#ffffff51)}
 [data-theme=light] .photo-stage{background:#eee;color:#101010}
-[data-theme=light] .caption small{display:inline-block;color:#080808;background:var(--yellow);padding:3px 8px;letter-spacing:.13em}
+[data-theme=light] .caption small{color:var(--muted);background:none;padding:0;letter-spacing:.14em;-webkit-text-stroke:0;text-shadow:none}
+[data-theme=light] span.key-phrase.price{color:#080808;background:var(--yellow);text-decoration:none;font-weight:700;padding:.12em .4em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+[data-theme=light] .band .tile>small:before{content:"";display:inline-block;width:.75em;height:.75em;margin-right:.7em;border-radius:50%;background:var(--yellow);vertical-align:-.05em}
+[data-theme=light] .choices button:first-child,[data-theme=light] .nav-actions-group .nav-cta{border-bottom:.22em solid var(--yellow)}
 [data-theme=light] :is(.choices button,.prebuilt span,.slides button,.slides span){border-color:#1114}
 [data-theme=light] .choices button:first-child{border-bottom-color:var(--yellow)}
 [data-theme=light] .build-thumb img{filter:none}

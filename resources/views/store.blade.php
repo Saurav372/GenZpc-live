@@ -21,18 +21,19 @@
     -webkit-text-stroke: .85px #5a4300;
     paint-order: stroke fill;
   }
-  /* Small and body text: brand-yellow highlighter with dark ink so it stays readable on light backgrounds. */
+  /* Light Mode: important keywords use a thick yellow underline; large headlines keep the outlined yellow. */
   [data-theme="light"] .key-phrase:not(:is(h1,h2,h3):not(.featured-title) *) {
-    color: #080808;
-    background: var(--yellow);
+    color: var(--ink);
+    background: none;
     -webkit-text-stroke: 0;
     paint-order: normal;
     text-shadow: none;
     font-weight: 700;
-    letter-spacing: .02em;
-    padding: .05em .32em;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: .2em;
+    text-underline-offset: .1em;
+    text-decoration-skip-ink: none;
   }
   [data-theme="light"] :is(h1,h2,h3):not(.featured-title) .key-phrase,
   [data-theme="light"] #view-bag .bag h1 {
@@ -40,7 +41,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=yellowLight2" rel="stylesheet"></head>
+<link href="v2.css?v=yellowLight3" rel="stylesheet"></head>
 <body>
   <div class="ambient-drift" aria-hidden="true"></div>
 
@@ -190,7 +191,7 @@
               <div class="build-meta">
                 <div class="build-row-title">APEX GAMING<br>RIGS</div>
                 <div class="build-row-cat">HIGH-FPS / IMMERSIVE PLAY</div>
-                <p class="build-row-summary">Esports &amp; 1080p/1440p/4K builds starting from <span class="key-phrase">₹50,000+</span>.</p>
+                <p class="build-row-summary">Esports &amp; 1080p/1440p/4K builds starting from <span class="key-phrase price">₹50,000+</span>.</p>
               </div>
               <div class="build-thumb">
                 <img data-photo="apex" alt="Apex Gaming Rig" />
@@ -202,7 +203,7 @@
               <div class="build-meta">
                 <div class="build-row-title">CREATOR<br>WORKSTATIONS</div>
                 <div class="build-row-cat">RENDER / EDIT / STREAM</div>
-                <p class="build-row-summary">Multi-core editing, 3D &amp; streaming workstations starting from <span class="key-phrase">₹90,000+</span>.</p>
+                <p class="build-row-summary">Multi-core editing, 3D &amp; streaming workstations starting from <span class="key-phrase price">₹90,000+</span>.</p>
               </div>
               <div class="build-thumb">
                 <img data-photo="creator" alt="Creator Workstation Setup" />
@@ -508,7 +509,7 @@
             <div class="build-num">01</div>
             <div class="build-meta">
               <div class="build-row-title">TIER 01 · APEX GAMING RIGS</div>
-              <div class="build-row-cat">STARTING FROM <span class="key-phrase">₹50,000+</span> (ESPORTS &amp; 1080P/1440P/4K)</div>
+              <div class="build-row-cat">STARTING FROM <span class="key-phrase price">₹50,000+</span> (ESPORTS &amp; 1080P/1440P/4K)</div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
                 <button class="btn-brutal yellow" type="button" data-prefill="GAMING"><span>SPEC THIS TIER</span><span>&#8599;</span></button>
                 <button class="btn-brutal" type="button" data-route="builder"><span>OPEN 3D BUILDER</span><span>&gt;</span></button>
@@ -523,7 +524,7 @@
             <div class="build-num">02</div>
             <div class="build-meta">
               <div class="build-row-title">TIER 02 · CREATOR WORKSTATIONS</div>
-              <div class="build-row-cat">STARTING FROM <span class="key-phrase">₹90,000+</span> (EDITING, 3D &amp; STREAMING)</div>
+              <div class="build-row-cat">STARTING FROM <span class="key-phrase price">₹90,000+</span> (EDITING, 3D &amp; STREAMING)</div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
                 <button class="btn-brutal yellow" type="button" data-prefill="WORKSTATION"><span>SPEC THIS TIER</span><span>&#8599;</span></button>
                 <button class="btn-brutal" type="button" data-route="builder"><span>OPEN 3D BUILDER</span><span>&gt;</span></button>
@@ -538,7 +539,7 @@
             <div class="build-num">03</div>
             <div class="build-meta">
               <div class="build-row-title">TIER 03 · BESPOKE CUSTOM BUILDS</div>
-              <div class="build-row-cat">CUSTOM FROM <span class="key-phrase">₹45,000+</span> (OR QUOTE ON REQUEST)</div>
+              <div class="build-row-cat">CUSTOM FROM <span class="key-phrase price">₹45,000+</span> (OR QUOTE ON REQUEST)</div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
                 <button class="btn-brutal yellow" type="button" data-prefill="CONTENT CREATION"><span>SPEC THIS TIER</span><span>&#8599;</span></button>
                 <button class="btn-brutal" type="button" data-route="builder"><span>OPEN 3D BUILDER</span><span>&gt;</span></button>
