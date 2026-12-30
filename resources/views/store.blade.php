@@ -41,11 +41,11 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=yellowLight3" rel="stylesheet"></head>
+<link href="v2.css?v=themeSwitch1" rel="stylesheet"></head>
 <body>
   <div class="ambient-drift" aria-hidden="true"></div>
 
-  <nav class="networks" aria-label="Social media"><a href="https://www.instagram.com/genzpc26/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".65"/></svg></a><a href="https://www.youtube.com/@GenzPC-O4U" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></a><a href="https://x.com/GenzPC26" aria-label="X" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h5l13 18h-5zM21 3l-7 8M3 21l7-8"/></svg></a></nav>
+  <nav class="networks" aria-label="Social media"><a href="https://www.instagram.com/genzpc26/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a><a href="https://www.youtube.com/@GenzPC-O4U" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a><a href="https://x.com/GenzPC26" aria-label="X" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4.5l11.5 16h-4.5zM19.5 4 13 11.4M4.5 20l6.5-7.4"/></svg></a></nav>
 <nav class="positions" aria-label="Page sections"></nav>
 <div class="site-frame">
     <!-- GLOBAL TOP NAVIGATION BAR -->
@@ -91,18 +91,22 @@
         <button class="nav-cell nav-link" data-route="contact">CONTACT</button>
       </div>
       <div class="nav-actions-group">
-        <button class="nav-cell theme-toggle" type="button" data-theme-toggle aria-label="Toggle Dark and Light mode">&#9728; LIGHT</button>
-        <button class="quick-search" aria-label="Search catalog" data-route="catalog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
-<details class="shop-menu"><summary aria-label="Shopping menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l1 14H3zM9 10V5a3 3 0 0 1 6 0v5"/></svg></summary><div><button class="nav-cell nav-link nav-util" data-do="cart">CART (0)</button>
-        <button class="nav-cell nav-link nav-util" data-do="wish" aria-label="Wishlist">♡ 0</button>
+        <button class="nav-cell theme-toggle" type="button" role="switch" data-theme-toggle aria-label="Toggle Dark and Light mode">
+          <span class="theme-switch-label theme-label-light" aria-hidden="true">LIGHT</span>
+          <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
+          <span class="theme-switch-label theme-label-dark" aria-hidden="true">DARK</span>
+        </button>
+        <button class="quick-search" aria-label="Search catalog" data-route="catalog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+<details class="shop-menu"><summary aria-label="Shopping menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></summary><div><button class="nav-cell nav-link nav-util" data-do="cart">CART (0)</button>
+        <button class="nav-cell nav-link nav-util" data-do="wish" aria-label="Wishlist">WISHLIST (0)</button>
         <button class="nav-cell nav-link nav-util" data-do="saved">SAVED</button>
         <button class="nav-cell nav-link nav-util" data-do="account">SIGN IN</button>
         </div></details><button class="nav-cell nav-cta glow-target" data-route="builder">
           <span>BUILD YOUR PC</span>
-          <span>&#8594;</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </button>
       </div>
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">MENU &#9776;</button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false"><span>MENU</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
 
     <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
@@ -117,7 +121,13 @@
       <button data-do="wish">WISHLIST · 0 <span>&#8599;</span></button>
       <button data-do="saved">SAVED BUILDS <span>&#8599;</span></button>
       <button data-do="account">SIGN IN <span>&#8599;</span></button>
-      <button type="button" data-theme-toggle>&#9728; LIGHT</button>
+      <button class="theme-toggle" type="button" role="switch" data-theme-toggle aria-label="Toggle Dark and Light mode">
+        <span style="display:inline-flex;align-items:center;gap:10px">
+          <span class="theme-switch-label theme-label-light" aria-hidden="true">LIGHT</span>
+          <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
+          <span class="theme-switch-label theme-label-dark" aria-hidden="true">DARK</span>
+        </span>
+      </button>
       <button class="mobile-cta" data-route="builder">BUILD YOUR PC <span>&gt;</span></button>
     </nav>
 
@@ -169,8 +179,8 @@
  <h1 class="hero-headline">BUILT FOR <span class="key-phrase">GAMERS.</span><br>MADE FOR <span class="key-phrase">CREATORS.</span></h1>
  <p>YOUR COMPLETE PC &amp; GAMING TECHNOLOGY DESTINATION.<br>PLAY WITHOUT LIMITS.</p></div>
  <button class="prebuilt tile glow-target" data-route="builder"><img data-photo="bespoke" alt=""><span>CUSTOM PC &amp; PREBUILDS &nbsp; ↗</span></button>
- <div class="proof tile glow-target"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17V5h12v12H8m6-9h4l4 5v4h-2m-6 0h2M1 10h7m-6 3h4"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><div>4–6 HR DELHI/NCR DELIVERY<small>EXPRESS DISPATCH</small></div></div>
- <div class="proof tile glow-target"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6"/></svg><div>100% SEALED GENUINE PARTS<small>AUTHENTICITY GUARANTEED</small></div></div>
+ <div class="proof tile glow-target"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg><div>4–6 HR DELHI/NCR DELIVERY<small>EXPRESS DISPATCH</small></div></div>
+ <div class="proof tile glow-target"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><div>100% SEALED GENUINE PARTS<small>AUTHENTICITY GUARANTEED</small></div></div>
 </div>
 <div class="band"><div class="tile glow-target"><small>[ NOW ]</small><span>YOUR PASSION. YOUR <span class="key-phrase">PERFORMANCE.</span> YOUR TECHNOLOGY.</span></div><button class="tile glow-target" data-route="contact"><i></i>CUSTOM BUILDS OPEN &nbsp; ↗</button></div>
 <div class="featured-grid">
@@ -856,12 +866,12 @@
 
   <div class="toast-bar" id="toastBar" role="status"></div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
-<symbol id="compare" viewBox="0 0 24 24"><path d="M12 2v20M8 5H4q-2 0-2 2v10q0 2 2 2h4M16 5h4q2 0 2 2v10q0 2-2 2h-4"/></symbol>
-<symbol id="account" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1q0-6 8-6t8 6v1"/></symbol>
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-<symbol id="filters" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h11m4 0h3"/><circle cx="9" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+<symbol id="compare" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+<symbol id="account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="filters" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
 <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 <symbol id="gpu" viewBox="0 0 24 24"><path d="M1 3h2v18M3 5h17q2 0 2 2v9H3m3 0v3h9v-3"/><circle cx="8" cy="10.5" r="3"/><circle cx="17" cy="10.5" r="3"/></symbol>
 <symbol id="cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 1v3m4-3v3m4-3v3M8 20v3m4-3v3m4-3v3M1 8h3m-3 4h3m-3 4h3m16-8h3m-3 4h3m-3 4h3"/></symbol>
@@ -877,7 +887,7 @@
 <script>
 const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
-<script src="home.js?v=elastic2"></script>
+<script src="home.js?v=themeSwitch1"></script>
 <script src="/home/search.js?v=elastic2"></script>
 <script src="shop.js?v=elastic2"></script>
 <script src="/home/assembly.js"></script>

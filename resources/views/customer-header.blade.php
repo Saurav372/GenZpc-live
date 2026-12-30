@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/home/fonts.css">
-<link rel="stylesheet" href="/account.css?v=portal1">
+<link rel="stylesheet" href="/account.css?v=themeSwitch1">
 <script>
   (function () {
     try {
@@ -48,7 +48,11 @@
       @auth('web')
         <a href="/checkout" class="cta-outline {{ request()->is('checkout') ? 'is-active' : '' }}">Checkout →</a>
       @endauth
-      <button type="button" id="portalThemeBtn" aria-label="Toggle theme">☀ Light</button>
+      <button type="button" id="portalThemeBtn" class="portal-theme-switch" role="switch" aria-label="Toggle Dark and Light mode">
+        <span class="theme-switch-label theme-label-light" aria-hidden="true">LIGHT</span>
+        <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
+        <span class="theme-switch-label theme-label-dark" aria-hidden="true">DARK</span>
+      </button>
       @auth('web')
         <form method="post" action="/logout">@csrf<button type="submit">Sign out</button></form>
       @endauth
@@ -60,7 +64,7 @@
       var btn = document.getElementById('portalThemeBtn');
       function syncThemeBtn() {
         var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        if (btn) btn.textContent = cur === 'light' ? '☾ Dark' : '☀ Light';
+        if (btn) btn.setAttribute('aria-checked', cur === 'dark' ? 'true' : 'false');
         document.querySelectorAll('input[name="portal_theme_pref"]').forEach(function (r) {
           r.checked = r.value === cur;
         });

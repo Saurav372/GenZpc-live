@@ -35,7 +35,10 @@
         try { localStorage.setItem('genzpc-theme', next); } catch {}
         themeBtns.forEach(function (btn) {
           btn.setAttribute('aria-pressed', String(next === 'light'));
-          btn.innerHTML = next === 'light' ? '&#9790; DARK' : '&#9728; LIGHT';
+          btn.setAttribute('aria-checked', String(next === 'dark'));
+          if (!btn.querySelector('.theme-switch-track')) {
+            btn.textContent = next === 'light' ? 'DARK MODE' : 'LIGHT MODE';
+          }
         });
       }
       let savedTheme = 'dark';
