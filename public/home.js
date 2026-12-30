@@ -29,10 +29,13 @@
       // THEME TOGGLE (DEFAULT DARK MODE)
       const root = document.documentElement;
       const themeBtns = document.querySelectorAll('[data-theme-toggle]');
-      function applyTheme(mode) {
+      try { localStorage.removeItem('genzpc-theme'); } catch {}
+      function applyTheme(mode, persist = true) {
         const next = mode === 'light' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
-        try { localStorage.setItem('genzpc-theme', next); } catch {}
+        if (persist) {
+          try { sessionStorage.setItem('genzpc-theme', next); } catch {}
+        }
         themeBtns.forEach(function (btn) {
           btn.setAttribute('aria-pressed', String(next === 'light'));
           btn.setAttribute('aria-checked', String(next === 'dark'));
@@ -42,11 +45,11 @@
         });
       }
       let savedTheme = 'dark';
-      try { savedTheme = localStorage.getItem('genzpc-theme') || 'dark'; } catch {}
-      applyTheme(savedTheme);
+      try { savedTheme = sessionStorage.getItem('genzpc-theme') === 'light' ? 'light' : 'dark'; } catch {}
+      applyTheme(savedTheme, false);
       themeBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
-          applyTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+          applyTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true);
         });
       });
 

@@ -41,7 +41,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=themeSwitch1" rel="stylesheet"></head>
+<link href="v2.css?v=themeSwitch1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
   <div class="ambient-drift" aria-hidden="true"></div>
 
@@ -887,7 +887,7 @@
 <script>
 const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
-<script src="home.js?v=themeSwitch1"></script>
+<script src="home.js?v=themeDefaultDark1"></script>
 <script src="/home/search.js?v=elastic2"></script>
 <script src="shop.js?v=elastic2"></script>
 <script src="/home/assembly.js"></script>

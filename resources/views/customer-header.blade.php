@@ -13,10 +13,9 @@
 <script>
   (function () {
     try {
-      var saved = localStorage.getItem('genzpc-theme');
-      if (saved === 'light' || saved === 'dark') {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
+      localStorage.removeItem('genzpc-theme');
+      var saved = sessionStorage.getItem('genzpc-theme');
+      document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
     } catch (e) {}
   })();
 </script>
@@ -75,13 +74,13 @@
         btn.addEventListener('click', function () {
           var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', next);
-          try { localStorage.setItem('genzpc-theme', next); } catch (e) {}
+          try { sessionStorage.setItem('genzpc-theme', next); } catch (e) {}
           syncThemeBtn();
         });
       }
       window.__setGenzTheme = function (mode) {
         document.documentElement.setAttribute('data-theme', mode);
-        try { localStorage.setItem('genzpc-theme', mode); } catch (e) {}
+        try { sessionStorage.setItem('genzpc-theme', mode); } catch (e) {}
         syncThemeBtn();
       };
     })();
