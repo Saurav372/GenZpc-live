@@ -41,7 +41,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=announceSlider1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
+<link href="v2.css?v=artcraftRuler1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
   @php($announce = App\Shop::announcements())
   @if($announce['enabled'] && count($announce['items']))
@@ -82,7 +82,7 @@
   </div>
 
   <nav class="networks" aria-label="Social media"><a href="https://www.instagram.com/genzpc26/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a><a href="https://www.youtube.com/@GenzPC-O4U" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a><a href="https://x.com/GenzPC26" aria-label="X" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4.5l11.5 16h-4.5zM19.5 4 13 11.4M4.5 20l6.5-7.4"/></svg></a></nav>
-<nav class="positions" aria-label="Page sections"></nav>
+<nav class="positions" aria-label="Section navigation" hidden></nav>
 <div class="site-frame">
     <!-- GLOBAL TOP NAVIGATION BAR -->
     <header class="top-nav">
@@ -242,7 +242,7 @@
       <button class="mobile-cta" data-route="builder">BUILD YOUR PC <span>&gt;</span></button>
     </nav>
 
-    <main>
+    <main id="siteMain">
       <!-- PC BUILDER -->
       <section id="view-builder" class="view-section">
         <div class="bench">
@@ -1003,4 +1003,4 @@ const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js
 <script src="shop.js?v=megaNav1"></script>
 <script src="/home/assembly.js"></script>
 <script src="/home/compat.js?v=elastic2"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=megaNav1"></script>
-<script src="v2.js?v=megaNav1"></script></body></html>
+<script src="v2.js?v=artcraftRuler1"></script></body></html>
