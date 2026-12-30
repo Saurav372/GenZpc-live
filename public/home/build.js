@@ -26,6 +26,7 @@
         saved = [],
         parts = cats.map(() => null),
         slot = 0,
+        lastPaintedSlot = 0,
         view = 'cart',
         scene,
         prior = null,
@@ -203,12 +204,16 @@
                 ),
             )
             .join('');
+        const prevScroll = lastPaintedSlot === slot ? ($('#choices .choiceList')?.scrollTop || 0) : 0;
+        lastPaintedSlot = slot;
         const list = items.filter((p) => p.category === cats[slot] && !p.hiddenFromBuilder).sort((a, b) => a.price - b.price);
         const existing=validate(parts).concat(builderLink.check(parts).warnings);
         $('#choices').innerHTML =
             '<h2>' +
             cats[slot] +
-            '</h2>' +
+            '</h2><div class="choiceList" role="region" aria-label="' +
+            esc(cats[slot]) +
+            ' options">' +
             list
                 .map((p) => {
                     const chosen = parts[slot]?.id === p.id,
@@ -240,7 +245,10 @@
                     );
                 })
                 .join('') +
-            (!list.length ? '<p>No published options in this category.</p>' : '');
+            (!list.length ? '<p>No published options in this category.</p>' : '') +
+            '</div>';
+        const choiceListEl = $('#choices .choiceList');
+        if (choiceListEl && prevScroll) choiceListEl.scrollTop = prevScroll;
         const errors=validate(parts),missing=parts.indexOf(null),result=builderLink.check(parts);
         const blocked=errors.length||result.warnings.length&&acknowledged!==warningKey(result);
         $('#checks').innerHTML=(missing>=0?'Next up · '+cats[missing]:'')+

@@ -368,3 +368,51 @@
 #checks .pcAck input{appearance:auto;width:18px;height:18px;accent-color:#ffda00}
 #checks summary{cursor:pointer;padding:4px 0;font-weight:bold}
 #checks details{margin-top:6px}
+
+#choices .choiceList {
+    max-height: clamp(320px, 44vh, 460px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-right: 12px;
+    border-top: var(--border);
+}
+@supports not selector(::-webkit-scrollbar) {
+    #choices .choiceList {
+        scrollbar-width: thin;
+        scrollbar-color: #555863 transparent;
+    }
+    [data-theme='light'] #choices .choiceList {
+        scrollbar-color: #9ca0ab transparent;
+    }
+}
+#choices .choiceList::-webkit-scrollbar {
+    width: 6px;
+}
+#choices .choiceList::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.04);
+}
+[data-theme='light'] #choices .choiceList::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+}
+#choices .choiceList::-webkit-scrollbar-thumb {
+    background: #555863;
+}
+#choices .choiceList::-webkit-scrollbar-thumb:hover {
+    background: var(--yellow);
+}
+[data-theme='light'] #choices .choiceList::-webkit-scrollbar-thumb {
+    background: #8f94a0;
+}
+[data-theme='light'] #choices .choiceList::-webkit-scrollbar-thumb:hover {
+    background: #080808;
+}
+#choices .choiceList > .choice:first-child {
+    border-top: 0;
+}
+@media (max-width: 800px) {
+    #choices .choiceList {
+        max-height: min(52svh, 400px);
+        padding-right: 6px;
+    }
+}
