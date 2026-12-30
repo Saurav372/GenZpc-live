@@ -183,5 +183,41 @@ window.GenZSearch = (() => {
         return escapedHtmlText.replace(rx, '<mark>$1</mark>');
     }
 
-    return { search, highlight, tokenize };
+    function scoreText(rawText, rawQuery) {
+        const q = String(rawQuery || '').trim().toLowerCase();
+        if (!q) return 1;
+        const words = q.split(/\s+/).map(w => w.replace(/^[,.;:!?()"']+|[.,;:!?()"']+$/g, '')).filter(Boolean);
+        if (!words.length) return 1;
+
+        const low = String(rawText || '').toLowerCase();
+        const field = { text: low, tokens: tokenize(low) };
+        let score = low.includes(q) ? 16 : 0;
+
+        const groups = [];
+        for (const w of words) {
+            const parts = splitCompound(w);
+            if (parts.length > 1) {
+                for (const p of parts) groups.push([...new Set([p, ...(SYNONYMS[p] || [])])]);
+            } else {
+                groups.push([...new Set([w, ...(SYNONYMS[w] || [])])]);
+            }
+        }
+
+        for (const variants of groups) {
+            let bestGroup = 0;
+            for (let i = 0; i < variants.length; i++) {
+                const s = scoreTermOnField(variants[i], field) * (i === 0 ? 1 : 0.84);
+                if (s > bestGroup) bestGroup = s;
+            }
+            if (bestGroup <= 0) return 0;
+            score += bestGroup;
+        }
+        return score;
+    }
+
+    function matchText(rawText, rawQuery) {
+        return scoreText(rawText, rawQuery) > 0;
+    }
+
+    return { search, highlight, tokenize, scoreText, matchText };
 })();

@@ -473,8 +473,9 @@
 
         let visible = 0;
         tbody.innerHTML = draftRules.map((rule, idx) => {
-            const hay = `${rule.name} ${rule.left} ${rule.attr} ${rule.op} ${rule.right} ${rule.other} ${rule.severity} ${rule.type || ''}`.toLowerCase();
-            const hidden = (term && !hay.includes(term)) || (sevFilter && rule.severity !== sevFilter);
+            const hay = `${rule.name} ${rule.left} ${rule.attr} ${rule.op} ${rule.right} ${rule.other} ${rule.severity} ${rule.type || ''}`;
+            const matchesTerm = !term || (window.GenZSearch ? window.GenZSearch.matchText(hay, term) : hay.toLowerCase().includes(term));
+            const hidden = !matchesTerm || (sevFilter && rule.severity !== sevFilter);
             if (!hidden) visible++;
             const check = evaluateSingleRuleOnRig(rule, selectedMap);
             return `<tr ${hidden ? 'hidden' : ''}>
@@ -743,19 +744,23 @@
     let activePickerCat = 'Processors';
 
     function renderPickerItems() {
-        const list = partsByCat[activePickerCat] || [];
-        const term = pickerSearch.value.trim().toLowerCase();
+        const baseList = partsByCat[activePickerCat] || [];
+        const term = pickerSearch.value.trim();
+        const list = term && window.GenZSearch ? window.GenZSearch.search(baseList, term) : baseList;
         const onlyCompat = pickerOnlyCompat.checked;
         const selectedMap = getSelectedPartsMap();
         const currentId = selectedMap[activePickerCat]?.id;
         const others = Object.entries(selectedMap).filter(([c]) => c !== activePickerCat).map(([, p]) => p);
-        const baselineIssues = new Set([...PC.evaluate(others, draftRules, false).critical, ...PC.evaluate(others, draftRules, false).warnings]);
+        const baseEval = PC.evaluate(others, draftRules, false);
+        const baselineIssues = new Set([...baseEval.critical, ...baseEval.warnings]);
 
         const matches = [];
         for (const p of list) {
-            const specBlob = Object.values(p.specs || {}).join(' ');
-            const hay = `${p.name} ${p.sku} ${p.brand} ${p.option} ${specBlob}`.toLowerCase();
-            if (term && !hay.includes(term)) continue;
+            if (term && !window.GenZSearch) {
+                const specBlob = Object.values(p.specs || {}).join(' ');
+                const hay = `${p.name} ${p.sku} ${p.brand} ${p.option} ${specBlob}`.toLowerCase();
+                if (!hay.includes(term.toLowerCase())) continue;
+            }
 
             const trial = PC.evaluate([...others, p], draftRules, false);
             const newCrit = trial.critical.filter(x => !baselineIssues.has(x));
@@ -765,12 +770,16 @@
         }
 
         const shown = matches.slice(0, 80);
-        pickerList.innerHTML = shown.map(({ p, newCrit, newWarn, chosen }) => `
+        pickerList.innerHTML = shown.map(({ p, newCrit, newWarn, chosen }) => {
+            const nm = term && window.GenZSearch ? window.GenZSearch.highlight(esc(p.name), term) : esc(p.name);
+            const sub = `${p.brand} · ${p.sku} · ${keySpecSummary(p)}`;
+            const subHtml = term && window.GenZSearch ? window.GenZSearch.highlight(esc(sub), term) : esc(sub);
+            return `
             <li class="${chosen ? 'is-chosen' : ''}">
                 <div class="draft-thumb">${p.image ? `<img src="${esc(p.image)}" loading="lazy" alt="">` : ''}</div>
                 <div class="picker-info">
-                    <b>${esc(p.name)}</b>
-                    <small>${esc(p.brand)} · ${esc(p.sku)} · ${esc(keySpecSummary(p))}</small>
+                    <b>${nm}</b>
+                    <small>${subHtml}</small>
                     ${newCrit.length ? `<small class="picker-conflict bad">Conflict: ${esc(newCrit.join(' · '))}</small>` : (newWarn.length ? `<small class="picker-conflict warn">Warning: ${esc(newWarn.join(' · '))}</small>` : '<small class="picker-conflict ok">Compatible with selected parts</small>')}
                 </div>
                 <div class="draft-price">
@@ -779,7 +788,7 @@
                 </div>
                 <button type="button" class="small ${chosen ? 'ghost' : 'yellow'}" data-choose-part="${p.id}">${chosen ? 'Selected' : 'Select'}</button>
             </li>
-        `).join('') + (matches.length > 80 ? `<li class="more">Showing 80 of ${matches.length} matches — refine your search above to narrow down.</li>` : '');
+        `;}).join('') + (matches.length > 80 ? `<li class="more">Showing 80 of ${matches.length} matches — refine your search above to narrow down.</li>` : '');
 
         document.getElementById('rig-picker-empty').hidden = matches.length > 0;
     }

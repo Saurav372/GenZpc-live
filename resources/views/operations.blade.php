@@ -31,18 +31,20 @@
 </x-sheet>
 
 @elseif($tab==='Inventory')
-<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input type="search" data-filter="[data-inv-item]" placeholder="Search {{ $variants->count() }} items by SKU, product name or category" aria-label="Search inventory"></div>
+<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input type="search" data-filter="[data-inv-item]" placeholder="Search {{ $variants->count() }} items by SKU, product, brand or spec…" aria-label="Search inventory"></div>
 <div class="scroll"><table class="records"><thead><tr><th>Product</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Alert at</th><th></th></tr></thead><tbody>
 @foreach($variants as $v)
-@php($image = json_decode($v->data)->image ?? null)
+@php($meta = json_decode($v->data, true) ?: [])
+@php($image = $meta['image'] ?? null)
+@php($specBlob = implode(' ', array_map(fn ($x) => is_array($x) ? implode(' ', $x) : (string) $x, $meta['specs'] ?? [])))
 @php($isLow = $low->contains('id', $v->id))
-<tr data-inv-item data-search="{{ strtolower($v->sku.' '.$v->name.' '.$v->category) }}"><td data-heading="Product"><div class="product">@if($image)<img src="{{ $image }}" loading="lazy" alt="">@endif<span>{{ $v->name }}<small>{{ $v->sku }}</small></span></div></td>
+<tr data-inv-item data-search="{{ strtolower($v->sku.' '.$v->name.' '.$v->brand.' '.$v->category.' '.($meta['option'] ?? '').' '.$specBlob) }}"><td data-heading="Product"><div class="product">@if($image)<img src="{{ $image }}" loading="lazy" alt="">@endif<span>{{ $v->name }}<small>{{ $v->brand }} · {{ $v->sku }}</small></span></div></td>
 <td data-heading="On hand">{{ $v->stock }}</td><td data-heading="Reserved">{{ $v->reserved }}</td>
 <td data-heading="Available"><span class="badge {{ $isLow ? 'red' : 'green' }}">{{ $v->stock - $v->reserved }}{{ $isLow ? ' · Low' : '' }}</span></td>
 <td data-heading="Alert at">{{ $v->threshold < 0 ? 'Default' : $v->threshold }}</td>
 <td><button type="button" class="small ghost" data-open="stock-drawer" data-fill="{{ json_encode(['action' => '/admin/stock/'.$v->id, 'title' => 'Adjust stock', 'name' => $v->name, 'sku' => $v->sku, 'image' => $image, 'version' => $v->version, 'stock' => $v->stock, 'reserved' => $v->reserved, 'available' => $v->stock - $v->reserved, 'threshold' => $v->threshold < 0 ? '' : $v->threshold]) }}">@include('admin-icon', ['name' => 'edit', 'size' => 14]) Adjust</button></td></tr>
 @endforeach
-</tbody></table></div></article>
+</tbody></table><p class="empty" data-filter-empty="[data-inv-item]" hidden>No matching inventory items.</p></div></article>
 
 <x-sheet id="stock-drawer" title="Adjust stock" subtitle="Record a physical count or correction. Stock can't go below what customers have reserved." action="/admin/stock/0" submit="Save adjustment">
 <div class="sheet-summary"><img data-src="image" alt=""><span><b data-text="name"></b><small data-text="sku"></small></span></div>
@@ -54,16 +56,17 @@
 </x-sheet>
 
 @elseif($tab==='Catalogue')
-<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input type="search" data-filter="[data-cat-item]" placeholder="Search {{ $variants->count() }} items by SKU, product name or category" aria-label="Search catalogue"></div>
+<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input type="search" data-filter="[data-cat-item]" placeholder="Search {{ $variants->count() }} items by SKU, product, brand or spec…" aria-label="Search catalogue"></div>
 <div class="scroll"><table class="records"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Availability</th><th></th></tr></thead><tbody>
 @foreach($variants as $v)
-@php($meta = json_decode($v->data, true))
-<tr data-cat-item data-search="{{ strtolower($v->sku.' '.$v->name.' '.$v->category.' '.$v->brand) }}"><td data-heading="Product"><div class="product">@if(! empty($meta['image']))<img src="{{ $meta['image'] }}" loading="lazy" alt="">@endif<span>{{ $v->name }}<small>{{ $v->brand }} · {{ $v->sku }}</small></span></div></td>
+@php($meta = json_decode($v->data, true) ?: [])
+@php($specBlob = implode(' ', array_map(fn ($x) => is_array($x) ? implode(' ', $x) : (string) $x, $meta['specs'] ?? [])))
+<tr data-cat-item data-search="{{ strtolower($v->sku.' '.$v->name.' '.$v->category.' '.$v->brand.' '.($meta['option'] ?? '').' '.$specBlob) }}"><td data-heading="Product"><div class="product">@if(! empty($meta['image']))<img src="{{ $meta['image'] }}" loading="lazy" alt="">@endif<span>{{ $v->name }}<small>{{ $v->brand }} · {{ $v->sku }}</small></span></div></td>
 <td data-heading="Category">{{ $v->category }}</td><td data-heading="Price">₹{{ number_format($v->price / 100, 2) }}</td>
 <td data-heading="Availability"><span class="badge {{ $v->stock > $v->reserved ? 'green' : 'red' }}">{{ $v->stock > $v->reserved ? 'In stock' : 'Out of stock' }}</span></td>
 <td><button type="button" class="small ghost" data-open="specs-drawer" data-fill="{{ json_encode(['title' => $v->name, 'subtitle' => $v->brand.' · '.$v->sku.' · '.$v->category, 'image' => $meta['image'] ?? null, 'description' => $meta['description'] ?? '', 'specs' => $meta['specs'] ?? []]) }}">@include('admin-icon', ['name' => 'eye', 'size' => 14]) Specs</button></td></tr>
 @endforeach
-</tbody></table></div></article>
+</tbody></table><p class="empty" data-filter-empty="[data-cat-item]" hidden>No matching catalogue items.</p></div></article>
 
 <x-sheet id="specs-drawer" title="Specifications" subtitle=" ">
 <div class="sheet-summary"><img data-src="image" alt=""><span><small data-text="description"></small></span></div>

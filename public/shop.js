@@ -33,9 +33,11 @@ function render(){
  const shown=list.slice(0,pageLimit), remaining=list.length-shown.length;
  $('#cards').innerHTML=(shown.map(p=>{
  const discount=Math.round((1-p.price/p.regular)*100), chosen=selectedItems.includes(p.id);
+ const nm=q&&window.GenZSearch?window.GenZSearch.highlight(esc(p.name),q):esc(p.name);
+ const opt=q&&window.GenZSearch?window.GenZSearch.highlight(esc(p.option),q):esc(p.option);
  return '<article class="card">'+(discount?'<span class="discount">'+discount+'% off</span>':'')+
  '<button class="pin '+(chosen?'current':'')+'" aria-label="Compare '+esc(p.name)+'" aria-pressed="'+chosen+'" title="Compare" data-pin="'+p.id+'">'+icon(chosen?'check':'compare')+'</button>'+
- '<button class="pic" data-detail="'+p.id+'"><img loading="lazy" alt="'+esc(p.name)+'" src="'+esc(p.image)+'"></button><div class="copy"><span class="brand">'+esc(p.brand)+'</span><button class="name" data-detail="'+p.id+'">'+esc(p.name)+'</button><span class="option">'+esc(p.option)+(stars(p)?' · ★ '+stars(p).toFixed(1):'')+'</span>'+prices(p)+stock(p)+'<div class="buy" data-buy="'+p.id+'"></div></div></article>';
+ '<button class="pic" data-detail="'+p.id+'"><img loading="lazy" alt="'+esc(p.name)+'" src="'+esc(p.image)+'"></button><div class="copy"><span class="brand">'+esc(p.brand)+'</span><button class="name" data-detail="'+p.id+'">'+nm+'</button><span class="option">'+opt+(stars(p)?' · ★ '+stars(p).toFixed(1):'')+'</span>'+prices(p)+stock(p)+'<div class="buy" data-buy="'+p.id+'"></div></div></article>';
  }).join('')+(remaining>0?'<div class="empty" style="padding:28px;text-align:center"><button type="button" class="primary" data-load-more>Show more components ('+remaining+' remaining)</button></div>':''))||'<div class="empty"><h2>'+(items.length?'No matching components':'Catalogue coming soon')+'</h2><p>'+(items.length?'Try another keyword or remove a filter.':'Products will appear here when published.')+'</p>'+(items.length?'<button class="primary" data-reset>Clear filters</button>':'')+'</div>';
 }
 function toggle(id){
@@ -99,6 +101,7 @@ if(offers.length){
  $('#categories').before(list)
 }
 $('#query').oninput=()=>{pageLimit=48;render()};
+$('#query').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#query').value){e.preventDefault();$('#query').value='';pageLimit=48;render()}});
 $('#sort').onchange=()=>{pageLimit=48;render()};$('#compareBtn').onclick=compare;
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!modal.open&&$('#view-catalog').classList.contains('active')&&e.target!==$('#query')){e.preventDefault();$('#query').focus()}});
 document.addEventListener('product', e => detail(e.detail));

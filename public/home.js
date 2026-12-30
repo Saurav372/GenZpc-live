@@ -118,8 +118,33 @@
 
       document.querySelectorAll('[data-route]').forEach(function (el) {
         el.addEventListener('click', function () {
-          navigateTo(el.getAttribute('data-route'));
+          const r = el.getAttribute('data-route');
+          navigateTo(r);
+          if (el.classList.contains('quick-search')) {
+            setTimeout(function () {
+              const qEl = document.getElementById('query');
+              document.getElementById('shop')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
+              qEl?.focus();
+            }, 60);
+          }
         });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const inBuilder = document.getElementById('view-builder')?.classList.contains('active');
+          if (inBuilder) {
+            document.getElementById('builderSearch')?.focus();
+          } else {
+            navigateTo('catalog');
+            setTimeout(function () {
+              const qEl = document.getElementById('query');
+              document.getElementById('shop')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
+              qEl?.focus();
+            }, 60);
+          }
+        }
       });
 
       mobileMenuBtn.addEventListener('click', function () {

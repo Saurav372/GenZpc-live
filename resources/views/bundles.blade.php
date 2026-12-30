@@ -25,10 +25,12 @@
 <label>Value <small class="hint">(price in ₹, or % off)</small><input type="number" min="1" name="amount" required></label>
 </section>
 <section class="sheet-section"><h3>Components <small>Enter a quantity for each product in the bundle</small></h3>
-<label class="query-row"><input type="search" data-filter="#bundle-modal .pick-list li" placeholder="Search {{ $bundleProducts->count() }} products by name, SKU or category" aria-label="Search products"></label>
+<label class="query-row"><input type="search" data-filter="#bundle-modal .pick-list li" placeholder="Search {{ $bundleProducts->count() }} products by name, brand, SKU or spec…" aria-label="Search products"></label>
 <ul class="pick-list">
 @foreach($bundleProducts as $v)
-<li data-search="{{ strtolower($v->name.' '.$v->sku.' '.$v->category) }}"><span>{{ $v->name }}<small>{{ $v->sku }} · {{ $v->category }}</small></span><b>₹{{ number_format($v->price / 100) }}</b><input type="number" min="0" max="99" name="items[{{ $v->id }}]" placeholder="0" aria-label="Quantity of {{ $v->name }}"></li>
+@php($bMeta = json_decode($v->data ?? '{}', true) ?: [])
+@php($bSpecs = implode(' ', array_map(fn ($x) => is_array($x) ? implode(' ', $x) : (string) $x, $bMeta['specs'] ?? [])))
+<li data-search="{{ strtolower($v->name.' '.$v->brand.' '.$v->sku.' '.$v->category.' '.($bMeta['option'] ?? '').' '.$bSpecs) }}"><span>{{ $v->name }}<small>{{ $v->brand }} · {{ $v->sku }} · {{ $v->category }}</small></span><b>₹{{ number_format($v->price / 100) }}</b><input type="number" min="0" max="99" name="items[{{ $v->id }}]" placeholder="0" aria-label="Quantity of {{ $v->name }}"></li>
 @endforeach
 </ul>
 </section>

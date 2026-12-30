@@ -860,9 +860,9 @@
 <script>
 const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
-<script src="home.js"></script>
-<script src="/home/search.js?v=elastic1"></script>
-<script src="shop.js?v=elastic1"></script>
+<script src="home.js?v=elastic2"></script>
+<script src="/home/search.js?v=elastic2"></script>
+<script src="shop.js?v=elastic2"></script>
 <script src="/home/assembly.js"></script>
-<script src="/home/compat.js?v=elastic1"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=elastic1"></script>
+<script src="/home/compat.js?v=elastic2"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=elastic2"></script>
 <script src="v2.js?v=studioGlow1"></script></body></html>

@@ -17,6 +17,46 @@
     };
     $user = auth()->user();
     $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
+    $pageKeywords = [
+        'Dashboard' => 'overview metrics revenue chart queue alerts',
+        'Orders' => 'shipments tracking packing slip tally invoice fulfilment',
+        'Products' => 'add edit sku price gst hsn image specs catalog',
+        'Inventory' => 'stock reserved low threshold count warehouse',
+        'Customers' => 'buyers accounts email mobile verified users',
+        'Catalogue' => 'specifications hardware browse parts',
+        'Quotes' => 'pc quotations custom builds sales verify pdf',
+        'Inbox' => 'support tickets enquiries assign reply',
+        'Promotions' => 'coupons discount codes bundles offers campaigns',
+        'Payments' => 'transactions payu collections utr settlements',
+        'Reviews' => 'ratings moderation customer feedback stars',
+        'Reports' => 'accounting gst export tally csv excel',
+        'Outbox' => 'emails messages smtp notifications retry failed',
+        'Audit' => 'activity log journal staff history security',
+        'Staff' => 'team roles permissions mfa authenticator access',
+        'Data' => 'imports exports csv archive backup',
+        'Recovery' => 'account recovery backup email reset approval',
+        'Rules' => 'builder compatibility rules socket clearance wattage',
+        'Settings' => 'timeout thresholds delivery freight rates zones',
+    ];
+    $omniPages = array_map(fn (string $name): array => ['tab' => $name, 'label' => $label($name), 'keywords' => $pageKeywords[$name] ?? ''], $tabs);
+    $canSeeProducts = count(array_intersect(['Products', 'Catalogue', 'Inventory'], $tabs)) > 0;
+    $productTargetTab = in_array('Products', $tabs, true) ? 'Products' : (in_array('Catalogue', $tabs, true) ? 'Catalogue' : 'Inventory');
+    $omniProducts = $canSeeProducts ? $variants->map(function ($v) {
+        $d = json_decode($v->data ?? '{}', true) ?: [];
+
+        return [
+            'id' => (int) $v->id,
+            'sku' => $v->sku,
+            'name' => $v->name,
+            'brand' => $v->brand,
+            'category' => $v->category,
+            'price' => (int) $v->price,
+            'stock' => max(0, (int) $v->stock - (int) $v->reserved),
+            'purchasable' => $v->stock > $v->reserved,
+            'option' => $d['option'] ?? '',
+            'image' => $d['image'] ?? '',
+        ];
+    })->values()->all() : [];
 @endphp
 <title>{{ $label($tab) }} · GENZPC Admin</title>
 <script>document.documentElement.dataset.theme = localStorage.getItem('genzpc-admin-theme') === 'dark' ? 'dark' : 'light';</script>
@@ -46,8 +86,8 @@
 <header>
 <button type="button" class="plain mobile" data-act="menu">@include('admin-icon', ['name' => 'menu'])<span class="sr">Menu</span></button>
 <span class="crumb">Admin panel &nbsp; / &nbsp; <b>{{ $label($tab) }}</b></span>
-<form class="search" role="search" id="jump">@include('admin-icon', ['name' => 'search', 'size' => 17])<input name="find" list="admin-pages" placeholder="Search anything..." aria-label="Search admin" autocomplete="off"><kbd>Ctrl K</kbd>
-<datalist id="admin-pages">@foreach($tabs as $name)<option value="{{ $label($name) }}" data-tab="{{ $name }}"></option>@endforeach</datalist></form>
+<form class="search" role="search" id="jump">@include('admin-icon', ['name' => 'search', 'size' => 17])<input name="find" placeholder="Search pages, products, SKUs or specs…" aria-label="Search admin" autocomplete="off" spellcheck="false"><kbd>Ctrl K</kbd>
+<div id="omni-results" class="omni-results" role="listbox" hidden></div></form>
 <a class="store" href="{{ rtrim(config('app.url'), '/') }}/" target="_blank" rel="noopener">Storefront @include('admin-icon', ['name' => 'external', 'size' => 16])</a>
 <button type="button" id="theme" class="plain" aria-label="Switch theme"></button>
 @if(in_array('Inbox', $tabs))<a class="plain{{ $openRequests ? ' bell' : '' }}" href="/admin?tab=Inbox" title="{{ $openRequests }} open requests">@include('admin-icon', ['name' => 'bell', 'size' => 21])<span class="sr">Notifications</span></a>@endif
@@ -129,7 +169,9 @@
 
 @elseif($tab === 'Orders')
 @if(App\Staff::can('sales.reply')) @include('draft') @endif
+@if($orders->count())<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input type="search" data-filter=".orders article.order" placeholder="Search orders by #ID, customer, email, mobile, PIN, SKU, product or status…" aria-label="Search orders"></div></article>@endif
 <div class="orders">@include('orders', ['staff' => true])</div>
+<p class="card empty" data-filter-empty=".orders article.order" hidden>No matching orders on this page.</p>
 
 @elseif(in_array($tab, ['Catalogue', 'Inventory', 'Staff', 'Reports', 'Rules']))
 @include('operations')
@@ -198,18 +240,21 @@
 <x-sheet id="revision-drawer" title="Revision">
 <textarea name="snapshot" rows="28" readonly aria-label="Revision snapshot"></textarea>
 </x-sheet>
-<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input id="q" type="search" placeholder="Search by product, SKU or category" aria-label="Search products">
+<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input id="q" type="search" placeholder="Search {{ $variants->count() }} products by name, brand, SKU, category or spec…" aria-label="Search products"><span id="q-count" class="count" hidden></span>
 <select id="state" aria-label="Status"><option value="">All statuses</option><option>Published</option><option>Draft</option><option>Low stock</option></select></div>
 <div class="scroll"><table class="records"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Status</th><th></th></tr></thead><tbody>
 @foreach($variants as $v)
-@php($image = json_decode($v->data)->image ?? null)
+@php($vData = json_decode($v->data ?? '{}', true) ?: [])
+@php($image = $vData['image'] ?? null)
+@php($specText = implode(' ', array_map(fn ($x) => is_array($x) ? implode(' ', $x) : (string) $x, $vData['specs'] ?? [])))
 @php($isLow = $low->contains('id', $v->id))
-<tr data-state="{{ $v->published ? 'Published' : 'Draft' }}{{ $isLow ? ' Low stock' : '' }}"><td data-heading="Product"><div class="product">@if($image)<img src="{{ $image }}" loading="lazy" alt="">@endif<span>{{ $v->name }}<small>{{ $v->sku }}</small></span></div></td><td data-heading="Category">{{ $v->category }}</td><td data-heading="Price">₹{{ number_format($v->price / 100, 2) }}</td><td data-heading="On hand">{{ $v->stock }}</td><td data-heading="Reserved">{{ $v->reserved }}</td><td data-heading="Available"><span>{{ $v->stock - $v->reserved }} @if($isLow)<span class="badge red">Low</span>@endif</span></td><td data-heading="Status"><span class="badge {{ $v->published ? 'green' : 'orange' }}">{{ $v->published ? 'Published' : 'Draft' }}</span></td><td><a class="plain" href="/admin?tab=Products&edit={{ $v->id }}#product-form">@include('admin-icon', ['name' => 'next', 'size' => 16])<span class="sr">Edit {{ $v->name }}</span></a></td></tr>
+<tr data-state="{{ $v->published ? 'Published' : 'Draft' }}{{ $isLow ? ' Low stock' : '' }}" data-elastic="{{ strtolower($v->name.' '.$v->brand.' '.$v->sku.' '.$v->category.' '.($vData['option'] ?? '').' '.$specText) }}"><td data-heading="Product"><div class="product">@if($image)<img src="{{ $image }}" loading="lazy" alt="">@endif<span>{{ $v->name }}<small>{{ $v->brand }} · {{ $v->sku }}</small></span></div></td><td data-heading="Category">{{ $v->category }}</td><td data-heading="Price">₹{{ number_format($v->price / 100, 2) }}</td><td data-heading="On hand">{{ $v->stock }}</td><td data-heading="Reserved">{{ $v->reserved }}</td><td data-heading="Available"><span>{{ $v->stock - $v->reserved }} @if($isLow)<span class="badge red">Low</span>@endif</span></td><td data-heading="Status"><span class="badge {{ $v->published ? 'green' : 'orange' }}">{{ $v->published ? 'Published' : 'Draft' }}</span></td><td><a class="plain" href="/admin?tab=Products&edit={{ $v->id }}#product-form">@include('admin-icon', ['name' => 'next', 'size' => 16])<span class="sr">Edit {{ $v->name }}</span></a></td></tr>
 @endforeach
 </tbody></table><p class="empty" hidden>No matching products.</p></div></article>
 
 @elseif(in_array($tab, ['Inbox', 'Quotes']))
 @if($tab === 'Quotes' && App\Staff::can('sales.reply')) @include('draft') @endif
+@if($requests->count())<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input type="search" data-filter="article.request" placeholder="Search {{ strtolower($label($tab)) }} by #ID, SKU, component, customer or status…" aria-label="Search {{ strtolower($label($tab)) }}"></div></article>@endif
 @forelse($requests as $row)
 @php($data = json_decode($row->details, true))
 <article class="request"><div class="row"><h2>{{ ucfirst($row->kind) }} #{{ $row->id }}</h2><span class="badge {{ $tone($row->status) }}">{{ ucfirst($row->status) }}</span></div><small>{{ $row->created_at }} UTC</small>
@@ -233,6 +278,7 @@
 @endif
 </article>
 @empty<article class="card empty">No requests yet.</article>@endforelse
+<p class="card empty" data-filter-empty="article.request" hidden>No matching {{ strtolower($label($tab)) }} on this page.</p>
 <div class="pager">@include('pager', ['pages' => $requests])</div>
 
 @elseif($tab === 'Promotions')
@@ -300,7 +346,7 @@ $rows = DB::table($table)->when($tab === 'Customers', fn ($q) => $q->where('admi
 $stateOf = fn ($record) => match ($tab) { 'Outbox' => ucfirst($record->status), 'Reviews' => $record->approved ? 'Published' : 'Pending', 'Customers' => $record->email_verified_at ? 'Verified' : 'Not verified', default => null };
 $states = $rows->getCollection()->map($stateOf)->filter()->unique()->values();
 ?>
-<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input id="q" type="search" placeholder="Search records" aria-label="Search records">
+<article class="card"><div class="tools">@include('admin-icon', ['name' => 'search'])<input id="q" type="search" placeholder="Search {{ strtolower($label($tab)) }}…" aria-label="Search records"><span id="q-count" class="count" hidden></span>
 @if($states->count())<select id="state" aria-label="Status"><option value="">All statuses</option>@foreach($states as $state)<option>{{ $state }}</option>@endforeach</select>@endif</div>
 <div class="scroll"><table class="records"><thead><tr>@foreach($columns as $c)<th>{{ $headings[$c] ?? ucfirst(str_replace('_', ' ', $c)) }}</th>@endforeach @if(in_array($tab, ['Outbox', 'Reviews']))<th></th>@endif</tr></thead><tbody>
 @forelse($rows as $record)
@@ -325,6 +371,7 @@ $states = $rows->getCollection()->map($stateOf)->filter()->unique()->values();
 
 <dialog id="idle"><div class="row"><h2>Session expires in two minutes</h2></div><p>Stay signed in to keep working in the admin panel.</p><button id="extend" class="yellow">Extend session</button></dialog>
 <div id="toast" role="status"></div>
+<script src="/home/search.js?v=elastic2"></script>
 <script>
 const root = document.documentElement, themeButton = document.querySelector('#theme');
 const themeIcons = {sun: @json(view('admin-icon', ['name' => 'sun', 'size' => 20])->render()), moon: @json(view('admin-icon', ['name' => 'moon', 'size' => 20])->render())};
@@ -374,35 +421,167 @@ document.querySelectorAll('dialog.sheet').forEach(sheet => {
   sheet.addEventListener('close', () => sheet.removeAttribute('data-autoopen'));
 });
 document.querySelectorAll('dialog.sheet[data-autoopen]').forEach(sheet => sheet.showModal());
+function applyDataFilter(filter) {
+  const term = filter.value.trim();
+  const selector = filter.dataset.filter;
+  let shown = 0, total = 0;
+  document.querySelectorAll(selector).forEach(el => {
+    total++;
+    const hay = el.dataset.search || el.textContent;
+    const match = !term || (window.GenZSearch ? window.GenZSearch.matchText(hay, term) : hay.toLowerCase().includes(term.toLowerCase()));
+    el.hidden = !match;
+    if (match) shown++;
+  });
+  document.querySelectorAll('[data-filter-empty="' + selector + '"]').forEach(emptyEl => {
+    emptyEl.hidden = !(total > 0 && shown === 0);
+  });
+}
 document.addEventListener('input', e => {
   const filter = e.target.closest('[data-filter]');
-  if (filter) {
-    const term = filter.value.trim().toLowerCase();
-    document.querySelectorAll(filter.dataset.filter).forEach(el => { el.hidden = !!term && !el.dataset.search.includes(term); });
-  }
+  if (filter) applyDataFilter(filter);
   const qty = e.target.closest('.pick-list input');
   if (qty) qty.closest('li').classList.toggle('has-qty', +qty.value > 0);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const filter = e.target.closest('[data-filter]');
+    if (filter && filter.value) { e.preventDefault(); filter.value = ''; applyDataFilter(filter); }
+  }
 });
 document.addEventListener('submit', e => {
   if (e.target.closest('[data-trim-empty]')) e.target.querySelectorAll('.pick-list input').forEach(el => { if (!(+el.value > 0)) el.disabled = true; });
 });
 
-const jump = document.querySelector('#jump'), find = jump.elements.find, search = document.querySelector('#q'), state = document.querySelector('#state');
-document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); find.focus(); } });
-jump.onsubmit = e => {
-  e.preventDefault();
-  const term = find.value.trim().toLowerCase(), page = [...jump.querySelectorAll('option')].find(o => o.value.toLowerCase() === term || o.dataset.tab.toLowerCase() === term);
-  if (page) { location.href = '/admin?tab=' + encodeURIComponent(page.dataset.tab); return; }
-  if (search) { search.value = find.value; filterRows(); search.focus(); }
-};
-find.addEventListener('change', () => { const page = [...jump.querySelectorAll('option')].find(o => o.value === find.value); if (page) location.href = '/admin?tab=' + encodeURIComponent(page.dataset.tab); });
+const jump = document.querySelector('#jump'), find = jump.elements.find, omniBox = document.querySelector('#omni-results');
+const search = document.querySelector('#q'), qCount = document.querySelector('#q-count'), state = document.querySelector('#state');
+const pageFilterInput = search || document.querySelector('main [data-filter]');
+const OMNI_PAGES = @json($omniPages), OMNI_PRODUCTS = @json($omniProducts), PRODUCT_TAB = @json($productTargetTab);
+let omniLinks = [], omniActive = 0;
+
+function inrAdmin(paise) { return '₹' + Math.round((Number(paise) || 0) / 100).toLocaleString('en-IN'); }
+
 function filterRows() {
-  const card = search.closest('.card'), term = search.value.toLowerCase(), wanted = state ? state.value : '';
-  let shown = 0;
-  card.querySelectorAll('tbody tr[data-state]').forEach(row => { row.hidden = !(row.textContent.toLowerCase().includes(term) && (!wanted || row.dataset.state.includes(wanted))); shown += !row.hidden; });
-  const none = card.querySelector('p.empty'); if (none) none.hidden = shown > 0 || !card.querySelector('tbody tr[data-state]');
+  if (!search) return;
+  const card = search.closest('.card'), term = search.value.trim(), wanted = state ? state.value : '';
+  let shown = 0, total = 0;
+  card.querySelectorAll('tbody tr[data-state]').forEach(row => {
+    total++;
+    const hay = row.dataset.elastic || row.textContent;
+    const matchQ = !term || (window.GenZSearch ? window.GenZSearch.matchText(hay, term) : hay.toLowerCase().includes(term.toLowerCase()));
+    row.hidden = !(matchQ && (!wanted || row.dataset.state.includes(wanted)));
+    shown += !row.hidden;
+  });
+  if (qCount) { qCount.hidden = !term && !wanted; qCount.textContent = shown + ' / ' + total; }
+  const none = card.querySelector('p.empty'); if (none) none.hidden = shown > 0 || !total;
 }
-if (search) { search.addEventListener('input', filterRows); if (state) state.addEventListener('change', filterRows); }
+if (search) {
+  search.addEventListener('input', filterRows);
+  search.addEventListener('keydown', e => { if (e.key === 'Escape' && search.value) { e.preventDefault(); search.value = ''; filterRows(); } });
+  if (state) state.addEventListener('change', filterRows);
+}
+
+function closeOmni() { omniBox.hidden = true; omniLinks = []; omniActive = 0; }
+function highlightOmni() {
+  omniLinks.forEach((el, i) => el.classList.toggle('active', i === omniActive));
+  omniLinks[omniActive]?.scrollIntoView({ block: 'nearest' });
+}
+function renderOmni() {
+  const term = find.value.trim();
+  if (!term) {
+    const quick = OMNI_PAGES.slice(0, 7).map(p =>
+      `<a class="omni-item" href="/admin?tab=${encodeURIComponent(p.tab)}"><span class="omni-tag">Page</span><b>${escHtml(p.label)}</b></a>`
+    ).join('');
+    omniBox.innerHTML = `<div class="omni-group"><small>Quick jump</small>${quick}</div>`;
+    omniBox.hidden = false;
+    omniLinks = [...omniBox.querySelectorAll('.omni-item')];
+    omniActive = 0;
+    highlightOmni();
+    return;
+  }
+
+  const matchedPages = OMNI_PAGES
+    .map(p => ({ p, s: window.GenZSearch ? window.GenZSearch.scoreText(p.label + ' ' + p.tab + ' ' + p.keywords, term) : (p.label.toLowerCase().includes(term.toLowerCase()) ? 1 : 0) }))
+    .filter(x => x.s > 0)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 5)
+    .map(x => x.p);
+
+  const matchedProducts = (window.GenZSearch && OMNI_PRODUCTS.length)
+    ? window.GenZSearch.search(OMNI_PRODUCTS, term).slice(0, 6)
+    : [];
+
+  let html = '';
+  if (pageFilterInput) {
+    html += `<div class="omni-group"><button type="button" class="omni-item omni-filter-here" data-filter-here="${escHtml(term)}"><span class="omni-tag yellow">This tab</span><span>Filter current list for <b>“${escHtml(term)}”</b></span></button></div>`;
+  }
+  if (matchedPages.length) {
+    html += `<div class="omni-group"><small>Admin sections</small>` + matchedPages.map(p => {
+      const lbl = window.GenZSearch ? window.GenZSearch.highlight(escHtml(p.label), term) : escHtml(p.label);
+      return `<a class="omni-item" href="/admin?tab=${encodeURIComponent(p.tab)}"><span class="omni-tag">Page</span><b>${lbl}</b></a>`;
+    }).join('') + `</div>`;
+  }
+  if (matchedProducts.length) {
+    html += `<div class="omni-group"><small>Products (${matchedProducts.length}${matchedProducts.length === 6 ? '+' : ''})</small>` + matchedProducts.map(p => {
+      const href = PRODUCT_TAB === 'Products'
+        ? `/admin?tab=Products&edit=${p.id}#product-form`
+        : `/admin?tab=${encodeURIComponent(PRODUCT_TAB)}&q=${encodeURIComponent(p.sku)}`;
+      const nm = window.GenZSearch ? window.GenZSearch.highlight(escHtml(p.name), term) : escHtml(p.name);
+      const sub = window.GenZSearch ? window.GenZSearch.highlight(escHtml(`${p.brand} · ${p.sku} · ${p.category}`), term) : escHtml(`${p.brand} · ${p.sku} · ${p.category}`);
+      return `<a class="omni-item omni-prod" href="${href}">${p.image ? `<img src="${escHtml(p.image)}" alt="">` : '<span class="omni-noimg"></span>'}<span class="omni-meta"><b>${nm}</b><small>${sub}</small></span><span class="omni-price">${escHtml(inrAdmin(p.price))}<small class="${p.stock > 0 ? '' : 'bad'}">${p.stock > 0 ? p.stock + ' in stock' : 'Out'}</small></span></a>`;
+    }).join('') + `</div>`;
+  }
+  if (!html) {
+    html = `<div class="omni-empty">No matching admin sections or products for “${escHtml(term)}”.</div>`;
+  }
+  omniBox.innerHTML = html;
+  omniBox.hidden = false;
+  omniLinks = [...omniBox.querySelectorAll('.omni-item')];
+  omniActive = 0;
+  highlightOmni();
+}
+
+function applyFilterHere(val) {
+  closeOmni();
+  if (!pageFilterInput) return;
+  pageFilterInput.value = val;
+  if (pageFilterInput === search) filterRows();
+  else applyDataFilter(pageFilterInput);
+  pageFilterInput.focus();
+}
+
+find.addEventListener('focus', renderOmni);
+find.addEventListener('input', renderOmni);
+find.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); find.value = ''; closeOmni(); find.blur(); return; }
+  if (omniBox.hidden || !omniLinks.length) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); omniActive = (omniActive + 1) % omniLinks.length; highlightOmni(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); omniActive = (omniActive - 1 + omniLinks.length) % omniLinks.length; highlightOmni(); }
+});
+jump.addEventListener('submit', e => {
+  e.preventDefault();
+  const chosen = omniLinks[omniActive];
+  if (chosen) {
+    if (chosen.dataset.filterHere !== undefined) applyFilterHere(chosen.dataset.filterHere);
+    else if (chosen.href) location.href = chosen.href;
+    return;
+  }
+  if (pageFilterInput && find.value.trim()) applyFilterHere(find.value.trim());
+});
+omniBox.addEventListener('click', e => {
+  const btn = e.target.closest('[data-filter-here]');
+  if (btn) applyFilterHere(btn.dataset.filterHere);
+});
+document.addEventListener('click', e => { if (!jump.contains(e.target)) closeOmni(); });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); find.focus(); find.select(); renderOmni(); }
+});
+
+const urlQuery = new URLSearchParams(location.search).get('q');
+if (urlQuery && pageFilterInput) {
+  pageFilterInput.value = urlQuery;
+  if (pageFilterInput === search) filterRows();
+  else applyDataFilter(pageFilterInput);
+}
 
 const idle = document.querySelector('#idle'), limit = {{ session('timeout', 30) }} * 60000;
 let tick = Date.now();

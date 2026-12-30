@@ -273,6 +273,14 @@ class OperationsTest extends TestCase
         // Spec & synonym matching: "am5 ddr5" finds AM5 DDR5 motherboards
         $res3 = $this->getJson('/api/v1/products?category=Motherboards&q=am5+ddr5')->assertOk()->json('data');
         $this->assertCount(2, $res3);
+
+        // Admin panel includes GenZSearch and global Ctrl+K omnibox across tabs
+        $this->operator();
+        $this->get('/admin?tab=Products')
+            ->assertOk()
+            ->assertSee('id="omni-results"', false)
+            ->assertSee('/home/search.js', false)
+            ->assertSee('data-elastic=', false);
     }
 
     public function test_shared_demand_and_allocations(): void

@@ -6,8 +6,12 @@
 :is(#shop,#modal) :is(button:hover,a:hover,.current,.primary) {background:var(--yellow);color:#080808;border-color:#080808}
 #shop :is(.bar,.tools,.chips,.query),#modal .variants {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #shop .bar {padding:24px 3vw 14px}
-#shop .query {flex:1;min-width:min(280px,100%);border:var(--border);background:var(--surface);padding-left:14px}
+#shop .query {flex:1;min-width:min(280px,100%);border:var(--border);background:var(--surface);padding-left:14px;transition:border-color .15s,box-shadow .15s}
+#shop .query:focus-within {border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow)}
+[data-theme='light'] #shop .query:focus-within {border-color:#080808;box-shadow:inset 0 -2px 0 var(--yellow)}
 #shop #query {flex:1;border:none;padding-left:0;background:transparent;color:var(--ink);outline:none}
+#cards mark {background:rgba(255,212,0,.28);color:inherit;padding:0 2px}
+[data-theme='light'] #cards mark {background:rgba(255,212,0,.55);color:#080808}
 #shop .chips {padding:0 3vw 24px}
 #shop .chips button {font-size:13px;text-transform:uppercase}
 #summary {padding:0 3vw 16px}

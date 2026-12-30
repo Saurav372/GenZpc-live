@@ -1,8 +1,21 @@
 @php
     $pickerProducts = $variants->where('published', true)->map(function ($v) {
-        $data = json_decode($v->data);
+        $data = json_decode($v->data, true) ?: [];
 
-        return ['id' => $v->id, 'name' => $v->name, 'sku' => $v->sku, 'category' => $v->category, 'price' => (int) $v->price, 'available' => max(0, $v->stock - $v->reserved), 'image' => $data->image ?? null, 'option' => $data->option ?? ''];
+        return [
+            'id' => $v->id,
+            'name' => $v->name,
+            'brand' => $v->brand,
+            'sku' => $v->sku,
+            'model' => $v->model,
+            'category' => $v->category,
+            'price' => (int) $v->price,
+            'available' => max(0, $v->stock - $v->reserved),
+            'purchasable' => $v->stock > $v->reserved,
+            'image' => $data['image'] ?? null,
+            'option' => $data['option'] ?? '',
+            'specs' => $data['specs'] ?? [],
+        ];
     })->values();
     $pickerCustomers = App\Models\User::where('role', 'customer')->latest('id')->limit(500)->get(['name', 'email']);
 @endphp
@@ -75,11 +88,17 @@
   dialog.querySelectorAll('[data-draft-close]').forEach(b => b.addEventListener('click', () => dialog.close()));
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   function renderResults() {
-    const term = search.value.trim().toLowerCase(), cat = category.value;
-    const hits = products.filter(p => (!cat || p.category === cat) && (!term || (p.name + ' ' + p.sku + ' ' + p.category).toLowerCase().includes(term)));
+    const term = search.value.trim(), cat = category.value;
+    let pool = cat ? products.filter(p => p.category === cat) : products;
+    const hits = term && window.GenZSearch
+      ? window.GenZSearch.search(pool, term)
+      : (term ? pool.filter(p => (p.name + ' ' + p.sku + ' ' + p.category).toLowerCase().includes(term.toLowerCase())) : pool);
     results.innerHTML = hits.slice(0, 60).map(p => {
       const have = picked.get(String(p.id)) || 0, out = p.available < 1;
-      return '<li><span class="draft-thumb">' + thumb(p) + '</span><span class="draft-name">' + esc(p.name) + '<small>' + esc(p.sku) + ' · ' + esc(p.category) + '</small></span>'
+      const nm = term && window.GenZSearch ? window.GenZSearch.highlight(esc(p.name), term) : esc(p.name);
+      const sub = [p.brand, p.sku, p.option || p.category].filter(Boolean).join(' · ');
+      const subHtml = term && window.GenZSearch ? window.GenZSearch.highlight(esc(sub), term) : esc(sub);
+      return '<li><span class="draft-thumb">' + thumb(p) + '</span><span class="draft-name">' + nm + '<small>' + subHtml + '</small></span>'
         + '<span class="draft-price">' + rupees(p.price) + '<small class="' + (out ? 'bad' : '') + '">' + (out ? 'Out of stock' : p.available + ' available') + '</small></span>'
         + '<button type="button" class="small" data-add="' + p.id + '"' + (out || have >= Math.min(99, p.available) ? ' disabled' : '') + '>' + (have ? 'Add more' : 'Add') + '</button></li>';
     }).join('');
@@ -125,7 +144,9 @@
   });
   dialog.addEventListener('change', e => { if (e.target.dataset.qty) change(e.target.dataset.qty, +e.target.value); });
   form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-draft-search],[data-qty]')) e.preventDefault(); });
-  search.addEventListener('input', renderResults); category.addEventListener('change', renderResults);
+  search.addEventListener('input', renderResults);
+  search.addEventListener('keydown', e => { if (e.key === 'Escape' && search.value) { e.preventDefault(); e.stopPropagation(); search.value = ''; renderResults(); } });
+  category.addEventListener('change', renderResults);
   form.querySelectorAll('[name=type]').forEach(r => r.addEventListener('change', renderBasket));
   form.querySelectorAll('[name=audience]').forEach(r => r.addEventListener('change', audience));
   form.addEventListener('submit', () => { if (form.elements.audience.value === 'link') { form.elements.alt_email.name = 'email'; form.elements.email.disabled = true; } });
