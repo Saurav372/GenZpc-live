@@ -15,16 +15,24 @@
   <link rel="stylesheet" href="/home/build.css?v=elastic1">
 <style>.nav-logo .brand-emblem{width:clamp(148px,15vw,238px);height:auto;display:block}.nav-logo .brand-emblem-light{display:none;line-height:0}[data-theme="light"] .nav-logo .brand-emblem-dark{display:none!important}[data-theme="light"] .nav-logo .brand-emblem-light{display:block!important}@media(max-width:480px){.nav-logo .brand-emblem{width:clamp(128px,42vw,185px)!important}}</style><style>
   .key-phrase, #view-bag .bag h1 { color: var(--yellow); }
-  [data-theme="light"] .key-phrase { color: #886500; }
-  [data-theme="light"] :is(h1,h2,h3) .key-phrase,
+  [data-theme="light"] .key-phrase,
   [data-theme="light"] #view-bag .bag h1 {
     color: var(--yellow);
-    -webkit-text-stroke: max(1px, .018em) #765600;
+    -webkit-text-stroke: .85px #5a4300;
     paint-order: stroke fill;
+    text-shadow: 0 .5px .4px rgba(58, 43, 0, .24);
   }
-
+  [data-theme="light"] .key-phrase:not(:is(h1,h2,h3) *) {
+    font-weight: 700;
+    letter-spacing: .025em;
+  }
+  [data-theme="light"] :is(h1,h2,h3):not(.featured-title) .key-phrase,
+  [data-theme="light"] #view-bag .bag h1 {
+    -webkit-text-stroke: max(1.4px, .024em) #5a4300;
+    text-shadow: none;
+  }
 </style>
-<link href="v2.css?v=studioGlow1" rel="stylesheet"></head>
+<link href="v2.css?v=yellowLight1" rel="stylesheet"></head>
 <body>
   <div class="ambient-drift" aria-hidden="true"></div>
 
