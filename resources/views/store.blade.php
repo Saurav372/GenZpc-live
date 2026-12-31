@@ -41,7 +41,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=twoRowHeader2" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
+<link href="v2.css?v=mega3Sec4" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
   @php($announce = App\Shop::announcements())
   @if($announce['enabled'] && count($announce['items']))
@@ -213,60 +213,385 @@
         </div>
       </div>
 
-      <!-- SHOP 6-COLUMN MEGA MENU -->
+      <!-- 3-SECTION MEGA MENU (SIDEBAR + SUBCATEGORIES + FEATURED PC CARD) -->
       <div class="shop-mega" id="shopMegaMenu" role="region" aria-label="Shop categories" hidden>
-        <span class="shop-mega-notch" aria-hidden="true"></span>
-        <div class="shop-mega-grid">
-          <div class="shop-mega-col">
-            <button type="button" class="shop-mega-head" data-mega-cat="Processors">CPU / PROCESSORS</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Processors" data-mega-q="Intel Core">Intel Core (14th/13th Gen)</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Processors" data-mega-q="Ryzen">AMD Ryzen 9000 &amp; 7000</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Processors" data-mega-q="Threadripper">Workstation / Threadripper</button>
+        <div class="mega-layout">
+          <!-- LEFT SIDEBAR: MAIN CATEGORIES -->
+          <div class="mega-sidebar" role="tablist" aria-orientation="vertical" aria-label="Main product categories">
+            <button type="button" class="mega-tab is-active" role="tab" aria-selected="true" data-mega-tab="components" data-mega-all>
+              <span class="mega-tab-left">
+                <svg class="mega-tab-ico" width="20" height="20" aria-hidden="true"><use href="#mm-cpu"/></svg>
+                <span>Components</span>
+              </span>
+              <svg class="mega-tab-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="mega-tab" role="tab" aria-selected="false" data-mega-tab="prebuilts" data-route="builds">
+              <span class="mega-tab-left">
+                <svg class="mega-tab-ico" width="20" height="20" aria-hidden="true"><use href="#mm-monitor"/></svg>
+                <span>Prebuilt PCs</span>
+              </span>
+              <svg class="mega-tab-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="mega-tab" role="tab" aria-selected="false" data-mega-tab="peripherals" data-mega-cat="Peripherals">
+              <span class="mega-tab-left">
+                <svg class="mega-tab-ico" width="20" height="20" aria-hidden="true"><use href="#mm-headset"/></svg>
+                <span>Peripherals</span>
+              </span>
+              <svg class="mega-tab-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="mega-tab" role="tab" aria-selected="false" data-mega-tab="accessories" data-mega-cat="Accessories">
+              <span class="mega-tab-left">
+                <svg class="mega-tab-ico" width="20" height="20" aria-hidden="true"><use href="#mm-layers"/></svg>
+                <span>Accessories</span>
+              </span>
+              <svg class="mega-tab-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="mega-tab" role="tab" aria-selected="false" data-mega-tab="deals" data-nav-deals>
+              <span class="mega-tab-left">
+                <svg class="mega-tab-ico" width="20" height="20" aria-hidden="true"><use href="#mm-tag"/></svg>
+                <span>Deals</span>
+              </span>
+              <svg class="mega-tab-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
           </div>
-          <div class="shop-mega-col">
-            <button type="button" class="shop-mega-head" data-mega-cat="Motherboards">MOTHERBOARDS</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Motherboards" data-mega-q="ASUS">ASUS ROG &amp; TUF Series</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Motherboards" data-mega-q="MSI">MSI MAG / MPG</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Motherboards" data-mega-q="Gigabyte">Gigabyte AORUS</button>
-          </div>
-          <div class="shop-mega-col">
-            <button type="button" class="shop-mega-head" data-mega-cat="Graphics cards">GRAPHICS CARDS</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Graphics cards" data-mega-q="RTX">NVIDIA GeForce RTX 40-Series</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Graphics cards" data-mega-q="RX">AMD Radeon RX Series</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Graphics cards" data-mega-q="16GB">Workstation &amp; AI Accelerators</button>
-          </div>
-          <div class="shop-mega-col">
-            <button type="button" class="shop-mega-head" data-mega-cat="Memory">RAM &amp; STORAGE</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Memory" data-mega-q="DDR5">DDR5 High-Speed Memory</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Storage" data-mega-q="NVMe">PCIe Gen5 &amp; Gen4 NVMe SSDs</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Storage" data-mega-q="2TB">High-Capacity Storage</button>
-          </div>
-          <div class="shop-mega-col">
-            <button type="button" class="shop-mega-head" data-mega-cat="Cases">CASES &amp; COOLING</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Cooling" data-mega-q="Liquid">Custom Liquid AIO Coolers</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Cases">Premium High-Airflow Cases</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Cooling" data-mega-q="ARGB">ARGB Fans &amp; Modding Kits</button>
-          </div>
-          <div class="shop-mega-col">
-            <button type="button" class="shop-mega-head" data-mega-cat="Peripherals">PERIPHERALS &amp; GEAR</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Peripherals" data-mega-q="Keyboard" data-mega-fallback="Accessories">Mechanical Keyboards</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Peripherals" data-mega-q="Mouse" data-mega-fallback="Accessories">High-DPI Gaming Mice</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Peripherals" data-mega-q="Monitor" data-mega-fallback="Accessories">Pro Gaming Monitors</button>
-          </div>
-        </div>
 
-        <div class="shop-mega-promo">
-          <div class="shop-mega-promo-copy">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8-5.1-4.7 6.9-.8L12 2z"/></svg>
-            <span><strong>SPECIAL OFFER:</strong> FLAT 10% OFF ON FULL PC COMPONENT KITS</span>
+          <!-- MIDDLE SECTION: ORGANISED SUBCATEGORIES WITH YELLOW OUTLINE ICONS -->
+          <div class="mega-center">
+            <!-- PANEL 1: COMPONENTS -->
+            <div class="mega-panel is-active" role="tabpanel" data-mega-panel="components">
+              <div class="mega-subgrid">
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Processors">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-cpu"/></svg>
+                    <span>Processors</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Processors" data-mega-q="Intel Core">Intel Core</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Processors" data-mega-q="Ryzen">AMD Ryzen</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Motherboards">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-board"/></svg>
+                    <span>Motherboards</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Motherboards" data-mega-q="LGA" data-mega-fallback="Motherboards">Intel Boards</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Motherboards" data-mega-q="AM" data-mega-fallback="Motherboards">AMD Boards</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Graphics cards">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-gpu"/></svg>
+                    <span>Graphics Cards</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Graphics cards" data-mega-q="GeForce">NVIDIA GeForce</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Graphics cards" data-mega-q="Radeon">AMD Radeon</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Memory">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-ram"/></svg>
+                    <span>RAM</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Memory" data-mega-q="DDR4">DDR4 RAM</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Memory" data-mega-q="DDR5">DDR5 RAM</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Storage">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-ssd"/></svg>
+                    <span>SSDs</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Storage" data-mega-q="NVMe">NVMe SSDs</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Storage" data-mega-q="SATA" data-mega-fallback="Storage">SATA SSDs</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Cases">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-case"/></svg>
+                    <span>PC Cases</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Cases" data-mega-q="Mid" data-mega-fallback="Cases">Mid Tower</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Cases" data-mega-q="Full" data-mega-fallback="Cases">Full Tower</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Cooling">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-cooler"/></svg>
+                    <span>CPU Coolers</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Cooling" data-mega-q="Air" data-mega-fallback="Cooling">Air Coolers</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Cooling" data-mega-q="Liquid" data-mega-fallback="Cooling">Liquid Coolers</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Power supplies">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-psu"/></svg>
+                    <span>Power Supplies</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Power supplies" data-mega-q="Modular" data-mega-fallback="Power supplies">Fully Modular</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Power supplies" data-mega-q="Bronze" data-mega-fallback="Power supplies">Non-Modular</button>
+                  </div>
+                </div>
+              </div>
+              <div class="mega-panel-foot">
+                <button type="button" class="mega-view-all" data-mega-all>
+                  <span>View all components</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- PANEL 2: PREBUILT PCS -->
+            <div class="mega-panel" role="tabpanel" data-mega-panel="prebuilts">
+              <div class="mega-subgrid">
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-route="builds">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-gpu"/></svg>
+                    <span>Gaming Rigs</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-route="builds">Esports 1080p Builds</button>
+                    <button type="button" class="mega-sublink" data-route="builds">1440p &amp; 4K Ultra Rigs</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-route="builds">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-monitor"/></svg>
+                    <span>Creator PCs</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-route="builds">4K Editing &amp; VFX</button>
+                    <button type="button" class="mega-sublink" data-route="builds">3D &amp; Streaming Rigs</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-route="builds">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-cpu"/></svg>
+                    <span>AI &amp; Workstations</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-route="builds">Threadripper &amp; Xeon</button>
+                    <button type="button" class="mega-sublink" data-route="builds">Multi-GPU Local AI</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-route="builder">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-case"/></svg>
+                    <span>Custom Assembly</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-route="builder">3D Interactive Builder</button>
+                    <button type="button" class="mega-sublink" data-route="contact">Request Custom Quote</button>
+                  </div>
+                </div>
+              </div>
+              <div class="mega-panel-foot">
+                <button type="button" class="mega-view-all" data-route="builds">
+                  <span>View all prebuilt PCs</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- PANEL 3: PERIPHERALS -->
+            <div class="mega-panel" role="tabpanel" data-mega-panel="peripherals">
+              <div class="mega-subgrid">
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Peripherals" data-mega-q="Monitor" data-mega-fallback="Peripherals">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-monitor"/></svg>
+                    <span>Monitors</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Peripherals" data-mega-q="IPS" data-mega-fallback="Peripherals">High-Refresh IPS</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Peripherals" data-mega-q="Monitor" data-mega-fallback="Peripherals">QHD &amp; 4K Gaming</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Peripherals" data-mega-q="Keyboard" data-mega-fallback="Peripherals">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-keyboard"/></svg>
+                    <span>Keyboards</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Peripherals" data-mega-q="Mechanical" data-mega-fallback="Peripherals">Mechanical Switches</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Peripherals" data-mega-q="Wireless" data-mega-fallback="Peripherals">Wireless &amp; TKL</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Peripherals" data-mega-q="Mouse" data-mega-fallback="Peripherals">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-mouse"/></svg>
+                    <span>Gaming Mice</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Peripherals" data-mega-q="Mouse" data-mega-fallback="Peripherals">Ultra-Light Esports</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Peripherals" data-mega-q="Wireless Mouse" data-mega-fallback="Peripherals">Wireless Gaming</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Peripherals" data-mega-q="Headset" data-mega-fallback="Peripherals">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-headset"/></svg>
+                    <span>Audio &amp; Headsets</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Peripherals" data-mega-q="Headset" data-mega-fallback="Peripherals">Gaming Headsets</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Peripherals" data-mega-q="Mic" data-mega-fallback="Peripherals">Streaming Audio</button>
+                  </div>
+                </div>
+              </div>
+              <div class="mega-panel-foot">
+                <button type="button" class="mega-view-all" data-mega-cat="Peripherals">
+                  <span>View all peripherals</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- PANEL 4: ACCESSORIES -->
+            <div class="mega-panel" role="tabpanel" data-mega-panel="accessories">
+              <div class="mega-subgrid">
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Accessories" data-mega-q="Cable" data-mega-fallback="Accessories">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-cable"/></svg>
+                    <span>Cables &amp; Mods</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Accessories" data-mega-q="Cable" data-mega-fallback="Accessories">Sleeved Extensions</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Accessories" data-mega-q="HDMI" data-mega-fallback="Accessories">DisplayPort &amp; HDMI</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Cooling" data-mega-q="ARGB" data-mega-fallback="Accessories">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-cooler"/></svg>
+                    <span>ARGB Fans &amp; Hubs</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Cooling" data-mega-q="Fan" data-mega-fallback="Cooling">120mm / 140mm Fans</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Accessories" data-mega-q="Hub" data-mega-fallback="Accessories">PWM &amp; ARGB Hubs</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Accessories" data-mega-q="Thermal" data-mega-fallback="Accessories">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-layers"/></svg>
+                    <span>Thermal &amp; Mounts</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Accessories" data-mega-q="Thermal" data-mega-fallback="Accessories">Thermal Paste &amp; Pads</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Accessories" data-mega-q="Mount" data-mega-fallback="Accessories">GPU Brackets &amp; Stands</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Accessories" data-mega-q="UPS" data-mega-fallback="Accessories">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-psu"/></svg>
+                    <span>Power &amp; Connectivity</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Accessories" data-mega-q="UPS" data-mega-fallback="Accessories">UPS &amp; Surge Backup</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Accessories" data-mega-q="USB" data-mega-fallback="Accessories">Adapters &amp; Wi-Fi</button>
+                  </div>
+                </div>
+              </div>
+              <div class="mega-panel-foot">
+                <button type="button" class="mega-view-all" data-mega-cat="Accessories">
+                  <span>View all accessories</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- PANEL 5: DEALS -->
+            <div class="mega-panel" role="tabpanel" data-mega-panel="deals">
+              <div class="mega-subgrid">
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Graphics cards" data-mega-deals="1">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-gpu"/></svg>
+                    <span>GPU Markdowns</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Graphics cards" data-mega-q="RTX" data-mega-deals="1">GeForce RTX Offers</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Graphics cards" data-mega-q="Radeon" data-mega-deals="1">Radeon RX Offers</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Processors" data-mega-deals="1">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-cpu"/></svg>
+                    <span>CPU &amp; Board Deals</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Processors" data-mega-deals="1">Processor Discounts</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Motherboards" data-mega-deals="1">Motherboard Deals</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Storage" data-mega-deals="1">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-ssd"/></svg>
+                    <span>RAM &amp; SSD Drops</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Memory" data-mega-deals="1">DDR4 &amp; DDR5 Deals</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Storage" data-mega-deals="1">NVMe SSD Offers</button>
+                  </div>
+                </div>
+
+                <div class="mega-group">
+                  <button type="button" class="mega-group-head" data-mega-cat="Cooling" data-mega-deals="1">
+                    <svg class="mega-sub-ico" width="24" height="24" aria-hidden="true"><use href="#mm-cooler"/></svg>
+                    <span>Cases &amp; Cooling</span>
+                  </button>
+                  <div class="mega-sublinks">
+                    <button type="button" class="mega-sublink" data-mega-cat="Cooling" data-mega-deals="1">AIO &amp; Air Coolers</button>
+                    <button type="button" class="mega-sublink" data-mega-cat="Cases" data-mega-deals="1">Airflow Cabinets</button>
+                  </div>
+                </div>
+              </div>
+              <div class="mega-panel-foot">
+                <button type="button" class="mega-view-all" data-nav-deals>
+                  <span>View all hardware deals</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
-          <button type="button" class="mega-view-all" data-mega-all>
-            <span>VIEW ALL PRODUCTS</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-          </button>
+
+          <!-- RIGHT SECTION: FEATURED PC CARD -->
+          <div class="mega-featured">
+            <img src="/studio.webp" alt="Custom Gaming PC with illuminated yellow RGB fans" decoding="async">
+            <div class="mega-featured-overlay">
+              <div class="mega-featured-title">Build your own PC</div>
+              <button type="button" class="mega-featured-cta" data-route="builder">
+                <span>Start building</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
+    <div class="mega-backdrop" id="megaBackdrop" aria-hidden="true"></div>
 
     <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
       <button data-route="home">HOME <span>&#8599;</span></button>
@@ -1046,13 +1371,28 @@
 <symbol id="fan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/><path d="M12 10Q8 2 16 6Q19 9 14 12Q22 9 18 16Q15 19 12 14Q15 22 8 18Q5 15 10 12Q2 15 6 8Q9 5 12 10"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="mm-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3"/></symbol>
+<symbol id="mm-board" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6.5" y="6.5" width="6.5" height="6.5" rx="1"/><path d="M16.5 6.5v6.5M6.5 16.5h7M16.5 16.5h1"/></symbol>
+<symbol id="mm-gpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v15M2 6h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2M6 18v2h8v-2"/><circle cx="8.5" cy="12" r="2.7"/><circle cx="16" cy="12" r="2.7"/></symbol>
+<symbol id="mm-ram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="9" rx="1.8"/><path d="M6 10.5v2.5M10 10.5v2.5M14 10.5v2.5M18 10.5v2.5M5 16v2.5M9.5 16v2.5M14.5 16v2.5M19 16v2.5"/></symbol>
+<symbol id="mm-ssd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4M7 14h2M17 10h.01M17 14h.01"/></symbol>
+<symbol id="mm-case" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 6.5h7M8.5 9.5h4"/><circle cx="12" cy="16" r="2"/></symbol>
+<symbol id="mm-cooler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 6.5v4M12 13.5v4M6.5 12h4M13.5 12h4"/></symbol>
+<symbol id="mm-psu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="9" cy="12" r="3.5"/><path d="M16 9.5h2.5M16 12.5h2.5M16 15.5h1.5"/></symbol>
+<symbol id="mm-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></symbol>
+<symbol id="mm-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></symbol>
+<symbol id="mm-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></symbol>
+<symbol id="mm-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3H6a3 3 0 0 0-3 3v6.6a2 2 0 0 0 .6 1.4l7.4 7.4a2.2 2.2 0 0 0 3.1 0l6.3-6.3a2.2 2.2 0 0 0 0-3.1L14 3.6a2 2 0 0 0-1.4-.6Z"/><circle cx="8" cy="8" r="1.2"/></symbol>
+<symbol id="mm-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></symbol>
+<symbol id="mm-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 7v3.5"/></symbol>
+<symbol id="mm-cable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v4M10 3v4M6 7h5v3a2.5 2.5 0 0 1-5 0V7ZM8.5 12.5v3a4 4 0 0 0 8 0v-4"/><rect x="14.5" y="7.5" width="4" height="4" rx="1"/></symbol>
 </svg>
 <dialog id="modal"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
-<script src="home.js?v=twoRowHeader1"></script>
+<script src="home.js?v=mega3Sec2"></script>
 <script src="/home/search.js?v=elastic2"></script>
 <script src="shop.js?v=twoRowHeader1"></script>
 <script src="/home/assembly.js"></script>

@@ -88,11 +88,25 @@
         }, 3000);
       }
 
-      // ROUTING
+      // ROUTING & HEADER OVERLAY REFS (HOISTED TO AVOID TDZ ON INITIAL ROUTE)
       const views = document.querySelectorAll('.view-section');
       const navLinks = document.querySelectorAll('.nav-link');
       const mobileDrawer = document.getElementById('mobileDrawer');
       const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const megaBackdrop = document.getElementById('megaBackdrop');
+      const subWraps = Array.from(document.querySelectorAll('[data-sub-wrap]'));
+      const megaWrap = document.getElementById('shopMegaWrap');
+      const megaTrigger = document.getElementById('shopMegaTrigger');
+      const megaMenu = document.getElementById('shopMegaMenu');
+      const megaTabs = megaMenu ? Array.from(megaMenu.querySelectorAll('[data-mega-tab]')) : [];
+      const megaPanels = megaMenu ? Array.from(megaMenu.querySelectorAll('[data-mega-panel]')) : [];
+      let megaCloseTimer = null;
+      let megaHoverOpenedAt = 0;
+      const hSearchInput = document.getElementById('headerSearchInput');
+      const hSearchClear = document.getElementById('headerSearchClear');
+      const hSearchDrop = document.getElementById('headerSearchDropdown');
+      let hSearchActiveIdx = -1;
+      let hSearchMatches = [];
 
       function navigateTo(route, push = true) {
         const targetId = 'view-' + route;
@@ -131,8 +145,17 @@
         requestAnimationFrame(updateScrollRuler);
       }
 
+      function syncMegaBackdrop() {
+        if (!megaBackdrop) return;
+        const isMegaOpen = Boolean(megaWrap && megaWrap.classList.contains('is-open'));
+        megaBackdrop.classList.toggle('is-visible', isMegaOpen);
+      }
+      megaBackdrop?.addEventListener('click', function () {
+        closeMegaMenu();
+        closeAllSubMenus();
+      });
+
       // ROW 2 SUB-MENU DROPDOWNS (COMPONENTS & PERIPHERALS)
-      const subWraps = Array.from(document.querySelectorAll('[data-sub-wrap]'));
       function closeAllSubMenus(exceptWrap = null) {
         subWraps.forEach(function (wrap) {
           if (wrap === exceptWrap) return;
@@ -143,6 +166,7 @@
           if (menu) menu.hidden = true;
           clearTimeout(wrap._closeTimer);
         });
+        syncMegaBackdrop();
       }
       function openSubMenu(wrap) {
         closeMegaMenu();
@@ -153,6 +177,7 @@
         const menu = wrap.querySelector('.nav-sub-menu');
         if (trig) trig.setAttribute('aria-expanded', 'true');
         if (menu) menu.hidden = false;
+        syncMegaBackdrop();
       }
       subWraps.forEach(function (wrap) {
         const trig = wrap.querySelector('.nav-sub-trigger');
@@ -179,12 +204,35 @@
         });
       });
 
-      // SHOP MEGA MENU CONTROLLER (HOVER, CLICK, KEYBOARD & CATALOG FILTERING)
-      const megaWrap = document.getElementById('shopMegaWrap');
-      const megaTrigger = document.getElementById('shopMegaTrigger');
-      const megaMenu = document.getElementById('shopMegaMenu');
-      let megaCloseTimer = null;
-      let megaHoverOpenedAt = 0;
+      // 3-SECTION SHOP MEGA MENU CONTROLLER (HOVER SIDEBAR TABS, CLICK, KEYBOARD & DIMMING)
+      function activateMegaTab(tabId) {
+        megaTabs.forEach(function (btn) {
+          const on = btn.getAttribute('data-mega-tab') === tabId;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        megaPanels.forEach(function (panel) {
+          panel.classList.toggle('is-active', panel.getAttribute('data-mega-panel') === tabId);
+        });
+      }
+
+      megaTabs.forEach(function (btn) {
+        const tabId = btn.getAttribute('data-mega-tab');
+        btn.addEventListener('mouseenter', function () {
+          activateMegaTab(tabId);
+        });
+        btn.addEventListener('focus', function () {
+          activateMegaTab(tabId);
+        });
+        btn.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const idx = megaTabs.indexOf(btn);
+            const next = megaTabs[(idx + (e.key === 'ArrowDown' ? 1 : -1) + megaTabs.length) % megaTabs.length];
+            next?.focus();
+          }
+        });
+      });
 
       function openMegaMenu(byHover = false) {
         if (!megaWrap || !megaMenu || !megaTrigger) return;
@@ -197,11 +245,7 @@
         megaWrap.classList.add('is-open');
         megaTrigger.setAttribute('aria-expanded', 'true');
         megaMenu.hidden = false;
-        const tr = megaTrigger.getBoundingClientRect();
-        const mr = megaMenu.getBoundingClientRect();
-        if (mr.width > 0) {
-          megaMenu.style.setProperty('--notch-x', Math.max(18, Math.round(tr.left + tr.width / 2 - mr.left - 6)) + 'px');
-        }
+        syncMegaBackdrop();
       }
 
       function closeMegaMenu() {
@@ -210,6 +254,7 @@
         megaWrap.classList.remove('is-open');
         megaTrigger.setAttribute('aria-expanded', 'false');
         megaMenu.hidden = true;
+        syncMegaBackdrop();
       }
 
       if (megaWrap && megaTrigger && megaMenu) {
@@ -264,12 +309,6 @@
       }
 
       // PERMANENT HEADER SEARCH BAR WITH LIVE PRODUCT SUGGESTIONS
-      const hSearchInput = document.getElementById('headerSearchInput');
-      const hSearchClear = document.getElementById('headerSearchClear');
-      const hSearchDrop = document.getElementById('headerSearchDropdown');
-      let hSearchActiveIdx = -1;
-      let hSearchMatches = [];
-
       function formatInr(paise) {
         return '₹' + Math.round(Number(paise || 0) / 100).toLocaleString('en-IN');
       }
@@ -432,7 +471,8 @@
               window.genzBrowseCatalog({
                 categoryName: el.getAttribute('data-mega-cat') || '',
                 query: el.getAttribute('data-mega-q') || '',
-                fallbackCategory: el.getAttribute('data-mega-fallback') || ''
+                fallbackCategory: el.getAttribute('data-mega-fallback') || '',
+                deals: el.getAttribute('data-mega-deals') === '1'
               });
             }
           }
