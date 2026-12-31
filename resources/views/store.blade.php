@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/home/fonts.css">
   <link rel="stylesheet" href="/home/home.css">
   <link rel="stylesheet" href="/shop.css">
-  <link rel="stylesheet" href="/home/build.css?v=quotePdf1">
+  <link rel="stylesheet" href="/home/build.css?v=qaFix1">
 <style>.nav-logo .brand-emblem{width:clamp(148px,15vw,238px);height:auto;display:block}.nav-logo .brand-emblem-light{display:none;line-height:0}[data-theme="light"] .nav-logo .brand-emblem-dark{display:none!important}[data-theme="light"] .nav-logo .brand-emblem-light{display:block!important}@media(max-width:480px){.nav-logo .brand-emblem{width:clamp(128px,42vw,185px)!important}}</style><style>
   .key-phrase, #view-bag .bag h1 { color: var(--yellow); }
   [data-theme="light"] .key-phrase,
@@ -41,7 +41,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=socialsLeft1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
+<link href="v2.css?v=qaFix2" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
   @php($announce = App\Shop::announcements())
   @if($announce['enabled'] && count($announce['items']))
@@ -76,9 +76,7 @@
   @endif
   <div class="ambient-drift" aria-hidden="true"></div>
   <div class="home-brand-flow" aria-hidden="true">
-    <video id="homeBrandFlowVideo" autoplay muted loop playsinline preload="auto" poster="/home/brand-flow-poster.jpg">
-      <source src="/home/brand-flow.mp4" type="video/mp4">
-    </video>
+    <video id="homeBrandFlowVideo" muted loop playsinline preload="none" poster="/home/brand-flow-poster.jpg" data-src="/home/brand-flow.mp4" data-save-data="{{ strtolower((string) request()->header('Save-Data', '')) === 'on' ? '1' : '0' }}"></video>
   </div>
 
   <nav class="networks" aria-label="Social media"><a href="{{ App\Shop::CONTACT['facebook'] }}" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a><a href="{{ App\Shop::CONTACT['instagram'] }}" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a><a href="{{ App\Shop::CONTACT['youtube'] }}" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a></nav>
@@ -993,7 +991,7 @@
 <script>
 const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
-<script src="home.js?v=announceSlider1"></script>
+<script src="home.js?v=qaFix1"></script>
 <script src="/home/search.js?v=elastic2"></script>
 <script src="shop.js?v=megaNav1"></script>
 <script src="/home/assembly.js"></script>

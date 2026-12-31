@@ -134,10 +134,14 @@
       const megaTrigger = document.getElementById('shopMegaTrigger');
       const megaMenu = document.getElementById('shopMegaMenu');
       let megaCloseTimer = null;
+      let megaHoverOpenedAt = 0;
 
-      function openMegaMenu() {
+      function openMegaMenu(byHover = false) {
         if (!megaWrap || !megaMenu || !megaTrigger) return;
         clearTimeout(megaCloseTimer);
+        if (byHover && !megaWrap.classList.contains('is-open')) {
+          megaHoverOpenedAt = Date.now();
+        }
         megaWrap.classList.add('is-open');
         megaTrigger.setAttribute('aria-expanded', 'true');
         megaMenu.hidden = false;
@@ -158,10 +162,10 @@
 
       if (megaWrap && megaTrigger && megaMenu) {
         megaWrap.addEventListener('mouseenter', function () {
-          if (window.innerWidth > 1150) openMegaMenu();
+          if (window.innerWidth > 1260) openMegaMenu(true);
         });
         megaWrap.addEventListener('mouseleave', function () {
-          if (window.innerWidth > 1150) {
+          if (window.innerWidth > 1260) {
             megaCloseTimer = setTimeout(closeMegaMenu, 150);
           }
         });
@@ -169,18 +173,20 @@
           clearTimeout(megaCloseTimer);
         });
         megaMenu.addEventListener('mouseleave', function () {
-          if (window.innerWidth > 1150) {
+          if (window.innerWidth > 1260) {
             megaCloseTimer = setTimeout(closeMegaMenu, 150);
           }
         });
         megaTrigger.addEventListener('click', function (e) {
           e.stopPropagation();
           if (megaWrap.classList.contains('is-open')) {
+            // Avoid immediately collapsing a mega menu just opened by pointer hover
+            if (Date.now() - megaHoverOpenedAt < 350) return;
             closeMegaMenu();
             navigateTo('catalog');
             if (window.genzBrowseCatalog) window.genzBrowseCatalog({});
           } else {
-            openMegaMenu();
+            openMegaMenu(false);
           }
         });
         document.addEventListener('click', function (e) {
@@ -257,7 +263,21 @@
         }
       });
 
+      const topNavEl = document.querySelector('.top-nav');
+      function syncDrawerTop() {
+        if (!topNavEl) return;
+        const bottom = Math.max(56, Math.round(topNavEl.getBoundingClientRect().bottom));
+        root.style.setProperty('--drawer-top', bottom + 'px');
+      }
+      window.addEventListener('resize', syncDrawerTop, { passive: true });
+      window.addEventListener('scroll', syncDrawerTop, { passive: true });
+      document.querySelector('.announce-close')?.addEventListener('click', function () {
+        requestAnimationFrame(syncDrawerTop);
+      });
+      syncDrawerTop();
+
       mobileMenuBtn.addEventListener('click', function () {
+        syncDrawerTop();
         const isOpen = mobileDrawer.classList.toggle('open');
         mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
       });
@@ -531,13 +551,23 @@
         }
       }
 
-      // HOMEPAGE BRAND-FLOW VIDEO PLAYBACK MANAGEMENT
+      // HOMEPAGE BRAND-FLOW VIDEO PLAYBACK MANAGEMENT (Save-Data & slow-network aware)
       const brandFlowVideo = document.getElementById('homeBrandFlowVideo');
+      function shouldSkipBackgroundVideo() {
+        if (reducedMotion) return true;
+        if (brandFlowVideo?.getAttribute('data-save-data') === '1') return true;
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn && (conn.saveData || /^(slow-2g|2g|3g)$/.test(conn.effectiveType || ''))) return true;
+        return false;
+      }
       function syncBrandFlowPlayback() {
         if (!brandFlowVideo) return;
         const onHome = document.getElementById('view-home')?.classList.contains('active');
         const isDark = root.getAttribute('data-theme') !== 'light';
-        if (!reducedMotion && onHome && isDark && !document.hidden) {
+        if (!shouldSkipBackgroundVideo() && onHome && isDark && !document.hidden) {
+          if (!brandFlowVideo.getAttribute('src') && brandFlowVideo.dataset.src) {
+            brandFlowVideo.setAttribute('src', brandFlowVideo.dataset.src);
+          }
           brandFlowVideo.play().catch(function () {});
         } else {
           brandFlowVideo.pause();

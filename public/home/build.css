@@ -309,6 +309,25 @@
         gap: 2px;
     }
 }
+@media (max-width: 520px) {
+    .choice {
+        align-items: flex-start;
+        gap: 8px 10px;
+    }
+    .choice .info {
+        flex: 1 1 calc(100% - 56px);
+        min-width: 0;
+    }
+    .choice .price {
+        margin-left: 52px;
+        margin-right: auto;
+        align-self: center;
+    }
+    .choice button {
+        min-height: 36px;
+        padding: 8px 12px;
+    }
+}
 @media print {
     @page {
         size: A4 landscape;

@@ -145,3 +145,12 @@ Before relying on a package's API, confirm its installed version:
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+<responsive-ui-gate>
+# Mandatory Responsive UI/UX Gate
+
+For any UI, UX, layout, navigation, Blade view (`resources/views/*.blade.php`), CSS (`public/**/*.css`), or storefront JS (`public/**/*.js`) change:
+- Before committing, pushing, or reporting the task complete, you MUST follow the `responsive-ui-qa` skill (`.agents/skills/responsive-ui-qa/SKILL.md`) and run `.agents/skills/responsive-ui-qa/scripts/check_responsiveness.py` with Playwright.
+- Every UI/UX update must exit `0` with: `0 px` horizontal overflow across mobile (`320px`–`440px`), foldables (`344px` cover / unfolded), tablets (`768px`–`1032px`), smart displays (`1280px`), desktops (`1366px`–`2560px`), and zoom levels (`125%` / `1152px`, `150%` / `960px`, `200%` / `720px`); `0 px` header clipping; `0 px` mobile drawer top obstruction; `0 px` ruler/social overlap with `.site-frame` or `.readout`; `>= 32px` mobile touch targets; `Save-Data: on` background-video skip; and `0` console/page/broken-image errors.
+- If any check fails, fix the issue and re-run the script until all checks pass, then visually inspect any captured failure/verification screenshots before finishing.
+</responsive-ui-gate>
