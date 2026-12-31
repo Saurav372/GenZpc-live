@@ -208,8 +208,8 @@
             <span>DEALS</span>
           </button>
 
-          <button class="nav-cell nav-link" type="button" data-route="about">ABOUT US</button>
           <button class="nav-cell nav-link" type="button" data-route="contact">CONTACT</button>
+          <button class="nav-cell nav-link" type="button" data-route="about">ABOUT US</button>
         </div>
       </div>
 
@@ -602,8 +602,8 @@
       <button type="button" data-mega-cat="Peripherals">PERIPHERALS <span>&#8599;</span></button>
       <button type="button" data-mega-cat="Accessories">ACCESSORIES <span>&#8599;</span></button>
       <button type="button" data-nav-deals>DEALS <span>&#8599;</span></button>
-      <button data-route="about">ABOUT US <span>&#8599;</span></button>
       <button data-route="contact">CONTACT <span>&#8599;</span></button>
+      <button data-route="about">ABOUT US <span>&#8599;</span></button>
       <button data-route="guides">GUIDES <span>&#8599;</span></button>
       <button data-route="faqs">FAQS <span>&#8599;</span></button>
       <button data-do="cart">CART (0) <span>&#8599;</span></button>
