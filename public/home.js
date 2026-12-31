@@ -123,11 +123,61 @@
         });
 
         closeMegaMenu();
+        closeAllSubMenus();
+        closeHeaderSearch();
         mobileDrawer.classList.remove('open');
         mobileMenuBtn.setAttribute('aria-expanded', 'false');
         window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
         requestAnimationFrame(updateScrollRuler);
       }
+
+      // ROW 2 SUB-MENU DROPDOWNS (COMPONENTS & PERIPHERALS)
+      const subWraps = Array.from(document.querySelectorAll('[data-sub-wrap]'));
+      function closeAllSubMenus(exceptWrap = null) {
+        subWraps.forEach(function (wrap) {
+          if (wrap === exceptWrap) return;
+          wrap.classList.remove('is-open');
+          const trig = wrap.querySelector('.nav-sub-trigger');
+          const menu = wrap.querySelector('.nav-sub-menu');
+          if (trig) trig.setAttribute('aria-expanded', 'false');
+          if (menu) menu.hidden = true;
+          clearTimeout(wrap._closeTimer);
+        });
+      }
+      function openSubMenu(wrap) {
+        closeMegaMenu();
+        closeAllSubMenus(wrap);
+        clearTimeout(wrap._closeTimer);
+        wrap.classList.add('is-open');
+        const trig = wrap.querySelector('.nav-sub-trigger');
+        const menu = wrap.querySelector('.nav-sub-menu');
+        if (trig) trig.setAttribute('aria-expanded', 'true');
+        if (menu) menu.hidden = false;
+      }
+      subWraps.forEach(function (wrap) {
+        const trig = wrap.querySelector('.nav-sub-trigger');
+        let hoverAt = 0;
+        wrap.addEventListener('mouseenter', function () {
+          if (window.innerWidth > 1080) {
+            if (!wrap.classList.contains('is-open')) hoverAt = Date.now();
+            openSubMenu(wrap);
+          }
+        });
+        wrap.addEventListener('mouseleave', function () {
+          if (window.innerWidth > 1080) {
+            wrap._closeTimer = setTimeout(function () { closeAllSubMenus(); }, 140);
+          }
+        });
+        trig?.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (wrap.classList.contains('is-open')) {
+            if (Date.now() - hoverAt < 350) return;
+            closeAllSubMenus();
+          } else {
+            openSubMenu(wrap);
+          }
+        });
+      });
 
       // SHOP MEGA MENU CONTROLLER (HOVER, CLICK, KEYBOARD & CATALOG FILTERING)
       const megaWrap = document.getElementById('shopMegaWrap');
@@ -138,6 +188,8 @@
 
       function openMegaMenu(byHover = false) {
         if (!megaWrap || !megaMenu || !megaTrigger) return;
+        closeAllSubMenus();
+        closeHeaderSearch();
         clearTimeout(megaCloseTimer);
         if (byHover && !megaWrap.classList.contains('is-open')) {
           megaHoverOpenedAt = Date.now();
@@ -148,7 +200,7 @@
         const tr = megaTrigger.getBoundingClientRect();
         const mr = megaMenu.getBoundingClientRect();
         if (mr.width > 0) {
-          megaMenu.style.setProperty('--notch-x', Math.round(tr.left + tr.width / 2 - mr.left - 6) + 'px');
+          megaMenu.style.setProperty('--notch-x', Math.max(18, Math.round(tr.left + tr.width / 2 - mr.left - 6)) + 'px');
         }
       }
 
@@ -162,10 +214,10 @@
 
       if (megaWrap && megaTrigger && megaMenu) {
         megaWrap.addEventListener('mouseenter', function () {
-          if (window.innerWidth > 1260) openMegaMenu(true);
+          if (window.innerWidth > 1080) openMegaMenu(true);
         });
         megaWrap.addEventListener('mouseleave', function () {
-          if (window.innerWidth > 1260) {
+          if (window.innerWidth > 1080) {
             megaCloseTimer = setTimeout(closeMegaMenu, 150);
           }
         });
@@ -173,14 +225,13 @@
           clearTimeout(megaCloseTimer);
         });
         megaMenu.addEventListener('mouseleave', function () {
-          if (window.innerWidth > 1260) {
+          if (window.innerWidth > 1080) {
             megaCloseTimer = setTimeout(closeMegaMenu, 150);
           }
         });
         megaTrigger.addEventListener('click', function (e) {
           e.stopPropagation();
           if (megaWrap.classList.contains('is-open')) {
-            // Avoid immediately collapsing a mega menu just opened by pointer hover
             if (Date.now() - megaHoverOpenedAt < 350) return;
             closeMegaMenu();
             navigateTo('catalog');
@@ -193,11 +244,178 @@
           if (megaWrap.classList.contains('is-open') && !e.target.closest('#shopMegaWrap, #shopMegaMenu')) {
             closeMegaMenu();
           }
+          if (!e.target.closest('[data-sub-wrap]')) {
+            closeAllSubMenus();
+          }
+          if (!e.target.closest('#headerSearchWrap')) {
+            closeHeaderSearch();
+          }
         });
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && megaWrap.classList.contains('is-open')) {
-            closeMegaMenu();
-            megaTrigger.focus();
+          if (e.key === 'Escape') {
+            if (megaWrap.classList.contains('is-open')) {
+              closeMegaMenu();
+              megaTrigger.focus();
+            }
+            closeAllSubMenus();
+            closeHeaderSearch();
+          }
+        });
+      }
+
+      // PERMANENT HEADER SEARCH BAR WITH LIVE PRODUCT SUGGESTIONS
+      const hSearchInput = document.getElementById('headerSearchInput');
+      const hSearchClear = document.getElementById('headerSearchClear');
+      const hSearchDrop = document.getElementById('headerSearchDropdown');
+      let hSearchActiveIdx = -1;
+      let hSearchMatches = [];
+
+      function formatInr(paise) {
+        return '₹' + Math.round(Number(paise || 0) / 100).toLocaleString('en-IN');
+      }
+
+      function closeHeaderSearch() {
+        if (!hSearchDrop || !hSearchInput) return;
+        hSearchDrop.hidden = true;
+        hSearchInput.setAttribute('aria-expanded', 'false');
+        hSearchActiveIdx = -1;
+      }
+
+      function commitHeaderSearchQuery(rawQ) {
+        const q = String(rawQ || '').trim();
+        closeHeaderSearch();
+        navigateTo('catalog');
+        if (window.genzBrowseCatalog) {
+          window.genzBrowseCatalog({ query: q });
+        }
+      }
+
+      function renderHeaderSuggestions() {
+        if (!hSearchInput || !hSearchDrop) return;
+        const q = hSearchInput.value.trim();
+        if (hSearchClear) hSearchClear.hidden = q.length === 0;
+        const catalogList = typeof items !== 'undefined' && Array.isArray(items) ? items : [];
+
+        if (!q) {
+          hSearchMatches = [];
+          hSearchActiveIdx = -1;
+          const quickTerms = ['RTX 4070', 'Ryzen 7', 'DDR5 RAM', '1TB NVMe', 'Liquid Cooler', 'B650 Motherboard', 'Gaming Monitor'];
+          hSearchDrop.innerHTML =
+            '<div class="hsearch-head"><span>POPULAR HARDWARE SEARCHES</span><span>CTRL + K</span></div>' +
+            '<div class="hsearch-chips">' +
+            quickTerms.map(function (term) {
+              return '<button type="button" class="hsearch-chip" data-hsearch-chip="' + escapeHtml(term) + '">' + escapeHtml(term) + '</button>';
+            }).join('') +
+            '</div>';
+          hSearchDrop.hidden = false;
+          hSearchInput.setAttribute('aria-expanded', 'true');
+          return;
+        }
+
+        const matched = window.GenZSearch
+          ? window.GenZSearch.search(catalogList, q)
+          : catalogList.filter(function (p) { return String(p.name || '').toLowerCase().includes(q.toLowerCase()); });
+
+        hSearchMatches = matched.slice(0, 6);
+        hSearchActiveIdx = -1;
+
+        if (!hSearchMatches.length) {
+          hSearchDrop.innerHTML =
+            '<div class="hsearch-head"><span>LIVE SUGGESTIONS</span><span>0 MATCHES</span></div>' +
+            '<div class="hsearch-empty">No components matched "<strong>' + escapeHtml(q) + '</strong>". Try brand, model, socket, or category.</div>';
+          hSearchDrop.hidden = false;
+          hSearchInput.setAttribute('aria-expanded', 'true');
+          return;
+        }
+
+        const rowsHtml = hSearchMatches.map(function (p, idx) {
+          const hlName = window.GenZSearch ? window.GenZSearch.highlight(escapeHtml(p.name), q) : escapeHtml(p.name);
+          const stockCls = p.purchasable ? '' : ' is-out';
+          return (
+            '<button type="button" class="hsearch-item" role="option" data-hsearch-id="' + p.id + '" data-hsearch-idx="' + idx + '">' +
+              '<img class="hsearch-thumb" src="' + escapeHtml(p.image || '') + '" alt="" loading="lazy">' +
+              '<span class="hsearch-copy">' +
+                '<span class="hsearch-meta">' + escapeHtml((p.brand || 'GENZPC') + ' · ' + (p.category || 'Hardware')) + '</span>' +
+                '<span class="hsearch-name">' + hlName + '</span>' +
+              '</span>' +
+              '<span class="hsearch-price">' +
+                formatInr(p.price) +
+                '<small class="' + stockCls.trim() + '">' + escapeHtml(p.label || '') + '</small>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        hSearchDrop.innerHTML =
+          '<div class="hsearch-head"><span>LIVE PRODUCT SUGGESTIONS</span><span>' + matched.length + ' FOUND</span></div>' +
+          '<div class="hsearch-list">' + rowsHtml + '</div>' +
+          '<button type="button" class="hsearch-foot" data-hsearch-all>' +
+            '<span>View all ' + matched.length + ' results for "' + escapeHtml(q) + '"</span>' +
+            '<span>&#8594;</span>' +
+          '</button>';
+        hSearchDrop.hidden = false;
+        hSearchInput.setAttribute('aria-expanded', 'true');
+      }
+
+      if (hSearchInput && hSearchDrop) {
+        hSearchInput.addEventListener('focus', function () {
+          closeMegaMenu();
+          closeAllSubMenus();
+          renderHeaderSuggestions();
+        });
+        hSearchInput.addEventListener('input', renderHeaderSuggestions);
+        hSearchInput.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowDown' && hSearchMatches.length) {
+            e.preventDefault();
+            hSearchActiveIdx = (hSearchActiveIdx + 1) % hSearchMatches.length;
+          } else if (e.key === 'ArrowUp' && hSearchMatches.length) {
+            e.preventDefault();
+            hSearchActiveIdx = (hSearchActiveIdx - 1 + hSearchMatches.length) % hSearchMatches.length;
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (hSearchActiveIdx >= 0 && hSearchMatches[hSearchActiveIdx]) {
+              const chosen = hSearchMatches[hSearchActiveIdx];
+              closeHeaderSearch();
+              if (window.genzOpenProduct) window.genzOpenProduct(chosen.id);
+              else commitHeaderSearchQuery(chosen.name);
+            } else if (hSearchInput.value.trim()) {
+              commitHeaderSearchQuery(hSearchInput.value);
+            }
+            return;
+          } else {
+            return;
+          }
+          hSearchDrop.querySelectorAll('.hsearch-item').forEach(function (btn, idx) {
+            const on = idx === hSearchActiveIdx;
+            btn.classList.toggle('is-active', on);
+            if (on) btn.scrollIntoView({ block: 'nearest' });
+          });
+        });
+
+        hSearchClear?.addEventListener('click', function () {
+          hSearchInput.value = '';
+          hSearchClear.hidden = true;
+          renderHeaderSuggestions();
+          hSearchInput.focus();
+        });
+
+        hSearchDrop.addEventListener('click', function (e) {
+          const chip = e.target.closest('[data-hsearch-chip]');
+          if (chip) {
+            hSearchInput.value = chip.getAttribute('data-hsearch-chip') || '';
+            renderHeaderSuggestions();
+            hSearchInput.focus();
+            return;
+          }
+          const itemBtn = e.target.closest('[data-hsearch-id]');
+          if (itemBtn) {
+            const pid = Number(itemBtn.getAttribute('data-hsearch-id'));
+            closeHeaderSearch();
+            if (window.genzOpenProduct) window.genzOpenProduct(pid);
+            return;
+          }
+          if (e.target.closest('[data-hsearch-all]')) {
+            commitHeaderSearchQuery(hSearchInput.value);
           }
         });
       }
@@ -205,6 +423,7 @@
       document.querySelectorAll('[data-mega-cat], [data-mega-all]').forEach(function (el) {
         el.addEventListener('click', function () {
           closeMegaMenu();
+          closeAllSubMenus();
           navigateTo('catalog');
           if (window.genzBrowseCatalog) {
             if (el.hasAttribute('data-mega-all')) {
@@ -252,13 +471,9 @@
           const inBuilder = document.getElementById('view-builder')?.classList.contains('active');
           if (inBuilder) {
             document.getElementById('builderSearch')?.focus();
-          } else {
-            navigateTo('catalog');
-            setTimeout(function () {
-              const qEl = document.getElementById('query');
-              document.getElementById('shop')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
-              qEl?.focus();
-            }, 60);
+          } else if (hSearchInput) {
+            hSearchInput.focus();
+            hSearchInput.select();
           }
         }
       });

@@ -86,6 +86,7 @@ content.onsubmit=async e=>{
  }catch{out.textContent='Connection unavailable. Try again later.'}finally{button.disabled=false}
 };
 function browse(id=0){category=id;filters={};pageLimit=48;$('#query').value='';if($('#sort').value==='deals')$('#sort').value='low';modal.close();render();$('#shop').scrollIntoView()}
+window.genzOpenProduct=detail;
 window.genzBrowseCatalog=function(opts={}){
  const grp=opts.categoryName?groups.find(g=>g.name.toLowerCase()===String(opts.categoryName).toLowerCase()):null;
  category=grp?grp.id:0;

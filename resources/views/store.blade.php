@@ -41,7 +41,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=sunMoon1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
+<link href="v2.css?v=twoRowHeader2" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
   @php($announce = App\Shop::announcements())
   @if($announce['enabled'] && count($announce['items']))
@@ -82,78 +82,136 @@
   <nav class="networks" aria-label="Social media"><a href="{{ App\Shop::CONTACT['facebook'] }}" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a><a href="{{ App\Shop::CONTACT['instagram'] }}" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a><a href="{{ App\Shop::CONTACT['youtube'] }}" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a></nav>
 <nav class="positions" aria-label="Section navigation" hidden></nav>
 <div class="site-frame">
-    <!-- GLOBAL TOP NAVIGATION BAR -->
+    <!-- GLOBAL 2-ROW TOP NAVIGATION BAR -->
     <header class="top-nav">
-      <div class="nav-left-cluster">
-        <button class="nav-cell nav-logo" data-route="home" aria-label="GENZPC Home">
-          <span class="sr-only-brand">GENZPC.</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="brand-emblem brand-emblem-dark" viewBox="128 290 1365 244" aria-hidden="true" style="width:clamp(142px,13.5vw,216px);color:var(--ink,#fff)">
-            <path fill="none" stroke="currentColor" stroke-width="6.5" d="M412 511H135V390L243 309H1485V448L1405 511H1244"/>
-            <path fill="currentColor" d="M377 375H310C259 375 259 449 310 449H367Q378 449 378 438V405H323L328 418H362V435H310C281 435 281 388 310 388H369ZM482 375H569L563 388H482ZM482 405H557L549 418H482ZM482 426H498V435H569V449H482ZM666 449V383Q666 368 683 376L753 430V375H768V442Q768 456 751 448L682 394V449Z"/>
-            <path fill="var(--logo-accent,#ffec00)" fill-rule="evenodd" d="M132 496H323L308 519H132ZM1289 318L1306 295H1488V318ZM869 375H945Q958 375 952 388L883 435H954L945 449H865Q851 449 858 436L925 388H861ZM1087 375H1162C1196 375 1196 423 1162 423H1103V449H1087ZM1103 388V410H1161C1176 410 1176 388 1161 388ZM1375 375H1308C1258 375 1258 449 1308 449H1374V435H1308C1279 435 1279 388 1308 388H1368Z"/>
-            <g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="square">
-              <path transform="translate(447 499)" d="M0 0H16M8 0V28"/>
-              <path transform="translate(484 499)" d="M1 0V28M15 0V28M1 14H15"/>
-              <path transform="translate(521 499)" d="M15 0H1V28H15M1 14H13"/>
-              <path transform="translate(596 499)" d="M1 28V0L15 28V0"/>
-              <path transform="translate(633 499)" d="M15 0H1V28H15M1 14H13"/>
-              <path transform="translate(671 499)" d="M0 0L16 28M16 0L0 28"/>
-              <path transform="translate(708 499)" d="M0 0H16M8 0V28"/>
-              <path transform="translate(783 499)" d="M15 7Q15 0 8 0T1 7V21Q1 28 8 28T15 21V15H9"/>
-              <path transform="translate(820 499)" d="M15 0H1V28H15M1 14H13"/>
-              <path transform="translate(857 499)" d="M1 28V0L15 28V0"/>
-              <path transform="translate(932 499)" d="M15 7Q15 0 8 0T1 7Q1 11 8 14T15 21Q15 28 8 28T1 21"/>
-              <path transform="translate(969 499)" d="M0 0H16M8 0V28"/>
-              <path transform="translate(1007 499)" d="M0 28L8 0L16 28M3 19H13"/>
-              <path transform="translate(1044 499)" d="M1 28V0L15 28V0"/>
-              <path transform="translate(1081 499)" d="M1 0V28H8Q15 28 15 21V7Q15 0 8 0Z"/>
-              <path transform="translate(1119 499)" d="M0 28L8 0L16 28M3 19H13"/>
-              <path transform="translate(1156 499)" d="M1 28V0H8Q15 0 15 7T8 14H1M8 14L16 28"/>
-              <path transform="translate(1194 499)" d="M1 0V28H8Q15 28 15 21V7Q15 0 8 0Z"/>
-            </g>
-          </svg>
-          <picture class="brand-emblem-light" aria-hidden="true">
-            <source srcset="/brand/genzpc-logo-light.webp" type="image/webp">
-            <img src="/brand/genzpc-logo-light.png" alt="" width="1789" height="327" decoding="async" class="brand-emblem" style="width:clamp(142px,13.5vw,216px)">
-          </picture>
+      <div class="header-row-1">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
         </button>
-      </div>
 
-      <div class="nav-links-group">
-        <div class="nav-mega-wrap" id="shopMegaWrap">
-          <button type="button" class="nav-cell nav-link nav-mega-trigger" id="shopMegaTrigger" aria-expanded="false" aria-haspopup="true" aria-controls="shopMegaMenu">
-            <span>SHOP</span>
-            <svg class="nav-mega-caret" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="1.5,3 8.5,3 5,7.6"/></svg>
+        <div class="nav-left-cluster">
+          <button class="nav-cell nav-logo" type="button" data-route="home" aria-label="GENZPC Home">
+            <span class="sr-only-brand">GENZPC.</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="brand-emblem brand-emblem-dark" viewBox="128 290 1365 244" aria-hidden="true" style="width:clamp(138px,12.8vw,204px);color:var(--ink,#fff)">
+              <path fill="none" stroke="currentColor" stroke-width="6.5" d="M412 511H135V390L243 309H1485V448L1405 511H1244"/>
+              <path fill="currentColor" d="M377 375H310C259 375 259 449 310 449H367Q378 449 378 438V405H323L328 418H362V435H310C281 435 281 388 310 388H369ZM482 375H569L563 388H482ZM482 405H557L549 418H482ZM482 426H498V435H569V449H482ZM666 449V383Q666 368 683 376L753 430V375H768V442Q768 456 751 448L682 394V449Z"/>
+              <path fill="var(--logo-accent,#ffec00)" fill-rule="evenodd" d="M132 496H323L308 519H132ZM1289 318L1306 295H1488V318ZM869 375H945Q958 375 952 388L883 435H954L945 449H865Q851 449 858 436L925 388H861ZM1087 375H1162C1196 375 1196 423 1162 423H1103V449H1087ZM1103 388V410H1161C1176 410 1176 388 1161 388ZM1375 375H1308C1258 375 1258 449 1308 449H1374V435H1308C1279 435 1279 388 1308 388H1368Z"/>
+              <g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="square">
+                <path transform="translate(447 499)" d="M0 0H16M8 0V28"/>
+                <path transform="translate(484 499)" d="M1 0V28M15 0V28M1 14H15"/>
+                <path transform="translate(521 499)" d="M15 0H1V28H15M1 14H13"/>
+                <path transform="translate(596 499)" d="M1 28V0L15 28V0"/>
+                <path transform="translate(633 499)" d="M15 0H1V28H15M1 14H13"/>
+                <path transform="translate(671 499)" d="M0 0L16 28M16 0L0 28"/>
+                <path transform="translate(708 499)" d="M0 0H16M8 0V28"/>
+                <path transform="translate(783 499)" d="M15 7Q15 0 8 0T1 7V21Q1 28 8 28T15 21V15H9"/>
+                <path transform="translate(820 499)" d="M15 0H1V28H15M1 14H13"/>
+                <path transform="translate(857 499)" d="M1 28V0L15 28V0"/>
+                <path transform="translate(932 499)" d="M15 7Q15 0 8 0T1 7Q1 11 8 14T15 21Q15 28 8 28T1 21"/>
+                <path transform="translate(969 499)" d="M0 0H16M8 0V28"/>
+                <path transform="translate(1007 499)" d="M0 28L8 0L16 28M3 19H13"/>
+                <path transform="translate(1044 499)" d="M1 28V0L15 28V0"/>
+                <path transform="translate(1081 499)" d="M1 0V28H8Q15 28 15 21V7Q15 0 8 0Z"/>
+                <path transform="translate(1119 499)" d="M0 28L8 0L16 28M3 19H13"/>
+                <path transform="translate(1156 499)" d="M1 28V0H8Q15 0 15 7T8 14H1M8 14L16 28"/>
+                <path transform="translate(1194 499)" d="M1 0V28H8Q15 28 15 21V7Q15 0 8 0Z"/>
+              </g>
+            </svg>
+            <picture class="brand-emblem-light" aria-hidden="true">
+              <source srcset="/brand/genzpc-logo-light.webp" type="image/webp">
+              <img src="/brand/genzpc-logo-light.png" alt="" width="1789" height="327" decoding="async" class="brand-emblem" style="width:clamp(138px,12.8vw,204px)">
+            </picture>
           </button>
         </div>
-        <button class="nav-cell nav-link" data-route="builder">CUSTOM PC</button>
-        <button class="nav-cell nav-link" data-route="builds">PREBUILDS</button>
-        <button class="nav-cell nav-link" type="button" data-nav-deals>DEALS</button>
-        <button class="nav-cell nav-link" data-route="about">ABOUT</button>
-        <button class="nav-cell nav-link" data-route="contact">CONTACT</button>
+
+        <div class="header-search" id="headerSearchWrap" role="search">
+          <div class="header-search-box">
+            <svg class="header-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input id="headerSearchInput" type="search" placeholder="Search products, brands and components..." aria-label="Search products, brands and components" autocomplete="off" spellcheck="false" aria-controls="headerSearchDropdown" aria-expanded="false">
+            <button type="button" id="headerSearchClear" class="header-search-clear" aria-label="Clear search" hidden>&times;</button>
+          </div>
+          <div class="header-search-dropdown" id="headerSearchDropdown" role="listbox" aria-label="Live product suggestions" hidden></div>
+        </div>
+
+        <div class="nav-actions-group">
+          <button class="nav-cell theme-toggle" type="button" role="switch" data-theme-toggle aria-label="Toggle Dark and Light mode">
+            <svg class="theme-switch-icon theme-label-light" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
+            <svg class="theme-switch-icon theme-label-dark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <span class="nav-util-sep" aria-hidden="true"></span>
+          <button class="nav-cell nav-util-inline" type="button" data-do="account" aria-label="Sign in">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+            <span class="nav-util-label">SIGN IN</span>
+          </button>
+          <span class="nav-util-sep" aria-hidden="true"></span>
+          <button class="nav-cell nav-util-inline" type="button" data-do="cart" aria-label="Cart">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3h2.6l2.2 11.2a1.8 1.8 0 0 0 1.8 1.4h8.7a1.8 1.8 0 0 0 1.7-1.3L21 7H6"/></svg>
+            <span class="nav-util-label">CART (0)</span>
+            <span class="nav-cart-badge" id="navCartBadge" hidden>0</span>
+          </button>
+          <button class="nav-cell nav-cta glow-target" type="button" data-route="builder">
+            <span>BUILD YOUR PC</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="nav-actions-group">
-        <button class="nav-cell theme-toggle" type="button" role="switch" data-theme-toggle aria-label="Toggle Dark and Light mode">
-          <svg class="theme-switch-icon theme-label-light" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
-          <svg class="theme-switch-icon theme-label-dark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
-        <button class="quick-search" aria-label="Search catalog" data-route="catalog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
-        <button class="nav-cell nav-util-inline" type="button" data-do="cart" aria-label="Cart">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3h2.6l2.2 11.2a1.8 1.8 0 0 0 1.8 1.4h8.7a1.8 1.8 0 0 0 1.7-1.3L21 7H6"/></svg>
-          <span class="nav-util-label">CART (0)</span>
-        </button>
-        <button class="nav-cell nav-util-inline" type="button" data-do="account" aria-label="Sign in">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
-          <span class="nav-util-label">SIGN IN</span>
-        </button>
-        <button class="nav-cell nav-cta glow-target" data-route="builder">
-          <span>BUILD YOUR PC</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </button>
+      <div class="header-row-2">
+        <div class="nav-links-group">
+          <div class="nav-mega-wrap" id="shopMegaWrap">
+            <button type="button" class="nav-cell nav-link nav-mega-trigger nav-all-cats" id="shopMegaTrigger" aria-expanded="false" aria-haspopup="true" aria-controls="shopMegaMenu">
+              <svg class="all-cats-bars" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+              <span>ALL CATEGORIES</span>
+              <svg class="nav-mega-caret" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="1.5,3 8.5,3 5,7.6"/></svg>
+            </button>
+          </div>
+
+          <button class="nav-cell nav-link" type="button" data-route="builder">CUSTOM PC</button>
+          <button class="nav-cell nav-link" type="button" data-route="builds">PREBUILT PCS</button>
+
+          <div class="nav-sub-wrap" data-sub-wrap>
+            <button type="button" class="nav-cell nav-link nav-sub-trigger" aria-expanded="false" aria-haspopup="true">
+              <span>COMPONENTS</span>
+              <svg class="nav-mega-caret" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="1.5,3 8.5,3 5,7.6"/></svg>
+            </button>
+            <div class="nav-sub-menu" role="menu" hidden>
+              <button type="button" class="nav-sub-item" data-mega-cat="Processors">Processors (CPU)</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Motherboards">Motherboards</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Graphics cards">Graphics Cards (GPU)</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Memory">RAM / Memory</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Storage">NVMe SSD &amp; Storage</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Cooling">CPU Coolers &amp; Fans</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Power supplies">Power Supplies (PSU)</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Cases">PC Cases &amp; Cabinets</button>
+            </div>
+          </div>
+
+          <div class="nav-sub-wrap" data-sub-wrap>
+            <button type="button" class="nav-cell nav-link nav-sub-trigger" aria-expanded="false" aria-haspopup="true">
+              <span>PERIPHERALS</span>
+              <svg class="nav-mega-caret" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="1.5,3 8.5,3 5,7.6"/></svg>
+            </button>
+            <div class="nav-sub-menu" role="menu" hidden>
+              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals" data-mega-q="Monitor" data-mega-fallback="Peripherals">Gaming Monitors</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals" data-mega-q="Keyboard" data-mega-fallback="Peripherals">Mechanical Keyboards</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals" data-mega-q="Mouse" data-mega-fallback="Peripherals">Gaming Mice</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals" data-mega-q="Headset" data-mega-fallback="Peripherals">Headsets &amp; Audio</button>
+              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals">All Peripherals</button>
+            </div>
+          </div>
+
+          <button type="button" class="nav-cell nav-link" data-mega-cat="Accessories">ACCESSORIES</button>
+
+          <button class="nav-cell nav-link nav-link-deals" type="button" data-nav-deals>
+            <svg class="deals-flame" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2.2c.3 2.5-.7 4.4-2.2 5.9-1.6 1.6-2.8 3.2-2.8 5.4 0 1.8 1.2 3.3 3 3.5-.7-.9-.9-2.2-.2-3.3.7-1.1 2.1-1.6 2.5-3 1.9 1.3 3.2 3.4 3.2 5.7 0 3.2-2.4 5.6-5.5 5.6C7.7 22 5 19 5 15.1c0-3.4 1.9-6.1 4.4-8.5 1.5-1.4 3.1-2.7 4.1-4.4Z"/></svg>
+            <span>DEALS</span>
+          </button>
+
+          <button class="nav-cell nav-link" type="button" data-route="about">ABOUT US</button>
+          <button class="nav-cell nav-link" type="button" data-route="contact">CONTACT</button>
+        </div>
       </div>
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false"><span>MENU</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
       <!-- SHOP 6-COLUMN MEGA MENU -->
       <div class="shop-mega" id="shopMegaMenu" role="region" aria-label="Shop categories" hidden>
@@ -190,10 +248,10 @@
             <button type="button" class="shop-mega-item" data-mega-cat="Cooling" data-mega-q="ARGB">ARGB Fans &amp; Modding Kits</button>
           </div>
           <div class="shop-mega-col">
-            <button type="button" class="shop-mega-head" data-mega-cat="Accessories">PERIPHERALS &amp; GEAR</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Accessories" data-mega-q="Keyboard" data-mega-fallback="Accessories">Mechanical Keyboards</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Accessories" data-mega-q="Mouse" data-mega-fallback="Accessories">High-DPI Gaming Mice</button>
-            <button type="button" class="shop-mega-item" data-mega-cat="Accessories" data-mega-q="Monitor" data-mega-fallback="Accessories">Pro Gaming Monitors</button>
+            <button type="button" class="shop-mega-head" data-mega-cat="Peripherals">PERIPHERALS &amp; GEAR</button>
+            <button type="button" class="shop-mega-item" data-mega-cat="Peripherals" data-mega-q="Keyboard" data-mega-fallback="Accessories">Mechanical Keyboards</button>
+            <button type="button" class="shop-mega-item" data-mega-cat="Peripherals" data-mega-q="Mouse" data-mega-fallback="Accessories">High-DPI Gaming Mice</button>
+            <button type="button" class="shop-mega-item" data-mega-cat="Peripherals" data-mega-q="Monitor" data-mega-fallback="Accessories">Pro Gaming Monitors</button>
           </div>
         </div>
 
@@ -212,11 +270,14 @@
 
     <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
       <button data-route="home">HOME <span>&#8599;</span></button>
-      <button data-route="catalog">SHOP ALL HARDWARE <span>&#8599;</span></button>
+      <button data-route="catalog">ALL CATEGORIES <span>&#8599;</span></button>
       <button data-route="builder">CUSTOM PC <span>&#8599;</span></button>
-      <button data-route="builds">PREBUILDS <span>&#8599;</span></button>
+      <button data-route="builds">PREBUILT PCS <span>&#8599;</span></button>
+      <button type="button" data-mega-cat="Graphics cards">COMPONENTS (CPU / GPU / RAM) <span>&#8599;</span></button>
+      <button type="button" data-mega-cat="Peripherals">PERIPHERALS <span>&#8599;</span></button>
+      <button type="button" data-mega-cat="Accessories">ACCESSORIES <span>&#8599;</span></button>
       <button type="button" data-nav-deals>DEALS <span>&#8599;</span></button>
-      <button data-route="about">ABOUT <span>&#8599;</span></button>
+      <button data-route="about">ABOUT US <span>&#8599;</span></button>
       <button data-route="contact">CONTACT <span>&#8599;</span></button>
       <button data-route="guides">GUIDES <span>&#8599;</span></button>
       <button data-route="faqs">FAQS <span>&#8599;</span></button>
@@ -991,9 +1052,9 @@
 <script>
 const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
-<script src="home.js?v=qaFix1"></script>
+<script src="home.js?v=twoRowHeader1"></script>
 <script src="/home/search.js?v=elastic2"></script>
-<script src="shop.js?v=megaNav1"></script>
+<script src="shop.js?v=twoRowHeader1"></script>
 <script src="/home/assembly.js"></script>
-<script src="/home/compat.js?v=elastic2"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=megaNav1"></script>
-<script src="v2.js?v=artcraftRuler1"></script></body></html>
+<script src="/home/compat.js?v=elastic2"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=twoRowHeader1"></script>
+<script src="v2.js?v=twoRowHeader2"></script></body></html>

@@ -109,6 +109,11 @@
             if (k === 'cart') {
                 if (labelSpan) labelSpan.textContent = 'CART (' + cartCount + ')';
                 else el.innerHTML = 'CART (' + cartCount + ')' + arrow;
+                const badge = el.querySelector('.nav-cart-badge');
+                if (badge) {
+                    badge.textContent = String(cartCount);
+                    badge.hidden = cartCount < 1;
+                }
             }
             if (k === 'wish') el.innerHTML = (inDrawer ? 'WISHLIST · ' : 'WISHLIST (') + wishCount + (inDrawer ? '' : ')') + arrow;
             if (k === 'saved') el.innerHTML = (inDrawer ? 'SAVED BUILDS' : 'SAVED') + arrow;

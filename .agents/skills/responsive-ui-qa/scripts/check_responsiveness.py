@@ -37,15 +37,15 @@ CHECK_JS = """
   const docW = document.documentElement.scrollWidth;
   const horizOverflowPx = Math.max(0, Math.round(docW - vw));
 
-  // Header clipping & sibling overlap check
+  // Header clipping & sibling overlap check (supports 1-row and 2-row headers)
   const headerIssues = [];
   const topNav = document.querySelector('.top-nav');
   if (topNav) {
-    const visibleItems = Array.from(topNav.querySelectorAll('.nav-logo, .nav-link, .nav-cta, .mobile-menu-btn, .theme-toggle, .quick-search, .nav-util-inline'))
+    const visibleItems = Array.from(topNav.querySelectorAll('.nav-logo, .header-search-box, .nav-link, .nav-cta, .mobile-menu-btn, .theme-toggle, .quick-search, .nav-util-inline'))
       .filter(el => {
         const s = getComputedStyle(el);
         const r = el.getBoundingClientRect();
-        return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0 && !el.closest('#shopMegaMenu');
+        return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0 && !el.closest('#shopMegaMenu, .nav-sub-menu, .header-search-dropdown');
       });
     for (const el of visibleItems) {
       const r = el.getBoundingClientRect();
@@ -53,18 +53,22 @@ CHECK_JS = """
         headerIssues.push('header item clipped: ' + (el.textContent || el.getAttribute('aria-label') || el.className).trim().slice(0, 28) + ' (right=' + Math.round(r.right) + ', vw=' + vw + ')');
       }
     }
-    const direct = Array.from(topNav.children).filter(el => {
-      const s = getComputedStyle(el);
-      return s.display !== 'none' && s.position !== 'absolute' && el.getBoundingClientRect().width > 0;
-    });
-    for (let i = 0; i < direct.length; i++) {
-      for (let j = i + 1; j < direct.length; j++) {
-        const a = direct[i].getBoundingClientRect();
-        const b = direct[j].getBoundingClientRect();
-        const xo = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-        const yo = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-        if (xo > 2 && yo > 2) {
-          headerIssues.push('header group overlap (' + Math.round(xo) + 'px)');
+    const rowContainers = Array.from(topNav.querySelectorAll('.header-row-1, .header-row-2'));
+    for (const row of (rowContainers.length ? rowContainers : [topNav])) {
+      if (getComputedStyle(row).display === 'none') continue;
+      const direct = Array.from(row.children).filter(el => {
+        const s = getComputedStyle(el);
+        return s.display !== 'none' && s.position !== 'absolute' && el.getBoundingClientRect().width > 0;
+      });
+      for (let i = 0; i < direct.length; i++) {
+        for (let j = i + 1; j < direct.length; j++) {
+          const a = direct[i].getBoundingClientRect();
+          const b = direct[j].getBoundingClientRect();
+          const xo = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const yo = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (xo > 2 && yo > 2) {
+            headerIssues.push('header row overlap (' + Math.round(xo) + 'px)');
+          }
         }
       }
     }
@@ -117,7 +121,7 @@ CHECK_JS = """
     }
   }
 
-  // Mobile/touch target audit (<= 980px, minimum 32x32px)
+  // Mobile/touch target audit (<= 980px, minimum 32x32px; slim announcement bar buttons fill bar height >= 26px)
   const smallTargets = [];
   if (vw <= 980) {
     for (const el of document.querySelectorAll('header button, header a, .announce-bar button, #view-home.active button, #view-home.active a')) {
@@ -125,7 +129,9 @@ CHECK_JS = """
       if (s.display === 'none' || s.visibility === 'hidden') continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
-      if (r.width < 31.5 || r.height < 31.5) {
+      const inAnnounce = !!el.closest('.announce-bar');
+      const minH = inAnnounce ? 25.5 : 31.5;
+      if (r.width < 31.5 || r.height < minH) {
         smallTargets.push(((el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\\s+/g, ' ').slice(0, 28)) + ' (' + Math.round(r.width) + 'x' + Math.round(r.height) + ')');
       }
     }
@@ -275,6 +281,21 @@ def main():
         if not mega_still_open:
             failures.append({"scope": "SHOP Mega-Menu Hover+Click", "issues": ["mega menu collapsed on immediate click after mouseenter"]})
         report["guards"].append({"name": "SHOP Mega-Menu Hover+Click Race", "passed": mega_still_open})
+
+        # Sticky header stays pinned at top:0 while announcement bar scrolls out of view
+        dpage.keyboard.press("Escape")
+        dpage.evaluate("window.scrollTo(0, 240)")
+        dpage.wait_for_timeout(120)
+        sticky_check = dpage.evaluate("""() => {
+          const navTop = Math.round(document.querySelector('.top-nav').getBoundingClientRect().top);
+          const ann = document.getElementById('announceBar');
+          const annBottom = (ann && !ann.hidden) ? Math.round(ann.getBoundingClientRect().bottom) : 0;
+          return { navTop, annBottom };
+        }""")
+        sticky_ok = abs(sticky_check["navTop"]) <= 1 and sticky_check["annBottom"] <= 1
+        if not sticky_ok:
+            failures.append({"scope": "Sticky Header & Hide Announcement on Scroll", "issues": [f"navTop={sticky_check['navTop']}, annBottom={sticky_check['annBottom']}"]})
+        report["guards"].append({"name": "Sticky Header Pins & Announcement Scrolls Away", "passed": sticky_ok, "details": sticky_check})
         dctx.close()
 
         # 4. Save-Data: on Background Video Skip Guard

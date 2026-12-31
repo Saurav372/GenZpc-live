@@ -122,9 +122,9 @@
  marker.setAttribute('aria-hidden','true')
  const odoWrap=document.createElement('span')
  odoWrap.className='odo-wrap'
- const reels=[0,1,2].map(()=>{
+ const reels=[0,1,2].map(idx=>{
    const col=document.createElement('span')
-   col.className='odo-col'
+   col.className=idx<2?'odo-col is-hidden':'odo-col'
    const strip=document.createElement('span')
    strip.className='odo-strip'
    for(let d=0;d<=9;d++){
@@ -134,7 +134,7 @@
    }
    col.append(strip)
    odoWrap.append(col)
-   return {col,strip,digit:-1,hidden:false}
+   return {col,strip,digit:-1,hidden:idx<2}
  })
  const pctSign=document.createElement('span')
  pctSign.className='odo-pct'
@@ -217,9 +217,7 @@
  let hoverActive=false
 
  function syncRulerTop(){
-   const annH=(announce && !announce.hidden)?announce.offsetHeight:0
-   const navH=header?header.offsetHeight:66
-   const topPx=Math.max(56,annH+navH)
+   const topPx=header?Math.max(56,Math.round(header.getBoundingClientRect().bottom)):96
    dots.style.setProperty('--ruler-top',topPx+'px')
  }
 
@@ -314,6 +312,7 @@
  function renderFrame(){
    rafId=0
    if(dirtyLayout)measureStops()
+   else syncRulerTop()
    if(dots.hidden || maxScroll<4)return
    const h=dots.clientHeight
    if(!h)return
