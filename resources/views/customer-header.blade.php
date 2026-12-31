@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/home/fonts.css">
-<link rel="stylesheet" href="/account.css?v=contactSync1">
+<link rel="stylesheet" href="/account.css?v=sunMoon1">
 <script>
   (function () {
     try {
@@ -48,9 +48,9 @@
         <a href="/checkout" class="cta-outline {{ request()->is('checkout') ? 'is-active' : '' }}">Checkout →</a>
       @endauth
       <button type="button" id="portalThemeBtn" class="portal-theme-switch" role="switch" aria-label="Toggle Dark and Light mode">
-        <span class="theme-switch-label theme-label-light" aria-hidden="true">LIGHT</span>
+        <svg class="theme-switch-icon theme-label-light" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
-        <span class="theme-switch-label theme-label-dark" aria-hidden="true">DARK</span>
+        <svg class="theme-switch-icon theme-label-dark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
       </button>
       @auth('web')
         <form method="post" action="/logout">@csrf<button type="submit">Sign out</button></form>

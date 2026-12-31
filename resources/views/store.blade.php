@@ -41,7 +41,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=qaFix2" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
+<link href="v2.css?v=sunMoon1" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
   @php($announce = App\Shop::announcements())
   @if($announce['enabled'] && count($announce['items']))
@@ -135,9 +135,9 @@
 
       <div class="nav-actions-group">
         <button class="nav-cell theme-toggle" type="button" role="switch" data-theme-toggle aria-label="Toggle Dark and Light mode">
-          <span class="theme-switch-label theme-label-light" aria-hidden="true">LIGHT</span>
+          <svg class="theme-switch-icon theme-label-light" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
-          <span class="theme-switch-label theme-label-dark" aria-hidden="true">DARK</span>
+          <svg class="theme-switch-icon theme-label-dark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
         <button class="quick-search" aria-label="Search catalog" data-route="catalog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
         <button class="nav-cell nav-util-inline" type="button" data-do="cart" aria-label="Cart">
@@ -225,10 +225,10 @@
       <button data-do="saved">SAVED BUILDS <span>&#8599;</span></button>
       <button data-do="account">SIGN IN <span>&#8599;</span></button>
       <button class="theme-toggle" type="button" role="switch" data-theme-toggle aria-label="Toggle Dark and Light mode">
-        <span style="display:inline-flex;align-items:center;gap:10px">
-          <span class="theme-switch-label theme-label-light" aria-hidden="true">LIGHT</span>
+        <span style="display:inline-flex;align-items:center;gap:8px">
+          <svg class="theme-switch-icon theme-label-light" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
-          <span class="theme-switch-label theme-label-dark" aria-hidden="true">DARK</span>
+          <svg class="theme-switch-icon theme-label-dark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </span>
       </button>
       <button class="mobile-cta" data-route="builder">BUILD YOUR PC <span>&gt;</span></button>

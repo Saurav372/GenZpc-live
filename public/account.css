@@ -177,21 +177,20 @@ body {
 .portal-links button.portal-theme-switch {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
+  gap: 6px;
+  padding: 4px 6px;
   background: transparent !important;
   border-color: transparent !important;
   color: var(--ink) !important;
 }
-.theme-switch-label {
-  font: 700 10.5px/1 var(--font-sans);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+.theme-switch-icon {
+  display: block;
+  flex: none;
   transition: opacity 0.28s ease, color 0.28s ease;
   user-select: none;
 }
 .theme-label-light {
-  opacity: 0.38;
+  opacity: 0.4;
   color: var(--muted);
 }
 .theme-label-dark {
@@ -200,7 +199,7 @@ body {
 }
 [data-theme="light"] .theme-label-light {
   opacity: 1;
-  color: #3e4046;
+  color: #121316;
 }
 [data-theme="light"] .theme-label-dark {
   opacity: 0.36;
