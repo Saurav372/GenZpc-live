@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/home/fonts.css">
-<link rel="stylesheet" href="/account.css?v=themeSwitch1">
+<link rel="stylesheet" href="/account.css?v=contactSync1">
 <script>
   (function () {
     try {

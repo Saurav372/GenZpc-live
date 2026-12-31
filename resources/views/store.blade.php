@@ -81,7 +81,7 @@
     </video>
   </div>
 
-  <nav class="networks" aria-label="Social media"><a href="https://www.instagram.com/genzpc26/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a><a href="https://www.youtube.com/@GenzPC-O4U" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a><a href="https://x.com/GenzPC26" aria-label="X" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4.5l11.5 16h-4.5zM19.5 4 13 11.4M4.5 20l6.5-7.4"/></svg></a></nav>
+  <nav class="networks" aria-label="Social media"><a href="{{ App\Shop::CONTACT['facebook'] }}" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a><a href="{{ App\Shop::CONTACT['instagram'] }}" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a><a href="{{ App\Shop::CONTACT['youtube'] }}" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a></nav>
 <nav class="positions" aria-label="Section navigation" hidden></nav>
 <div class="site-frame">
     <!-- GLOBAL TOP NAVIGATION BAR -->
@@ -763,7 +763,7 @@
 
               <div class="form-field">
                 <label class="form-label" for="fieldContact">02 / EMAIL / PHONE</label>
-                <input class="form-input" id="fieldContact" type="text" placeholder="genzpc26@gmail.com OR +91 98736 55611" required />
+                <input class="form-input" id="fieldContact" type="text" placeholder="{{ App\Shop::CONTACT['email'] }} OR {{ App\Shop::CONTACT['phone_display'] }}" required />
               </div>
 
               <div class="form-field">
@@ -805,9 +805,10 @@
                 EVERY CONSULTATION INCLUDES A LINE-BY-LINE PART BREAKDOWN, THERMAL &amp; BOTTLENECK CHECK, AND <span class="key-phrase">TRANSPARENT PRICING</span>.
               </p>
               <div style="margin-top:20px; padding-top:18px; border-top:var(--border); font-size:13px; line-height:1.65;">
-                <div><strong>EMAIL:</strong> genzpc26@gmail.com</div>
-                <div><strong>WHATSAPP / PHONE:</strong> +91 98736 55611</div>
-                <div><strong>STORE:</strong> 307, 3rd Floor, 93 Ashok Bhawan, Nehru Place, New Delhi - 110019</div>
+                <div><strong>EMAIL:</strong> <a href="mailto:{{ App\Shop::CONTACT['email'] }}" style="color:inherit;text-decoration:none">{{ App\Shop::CONTACT['email'] }}</a></div>
+                <div><strong>WHATSAPP / PHONE:</strong> <a href="{{ App\Shop::CONTACT['phone_href'] }}" style="color:inherit;text-decoration:none">{{ App\Shop::CONTACT['phone_display'] }}</a> · <a href="{{ App\Shop::CONTACT['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" style="color:var(--yellow);text-decoration:none">WhatsApp &#8599;</a></div>
+                <div><strong>STORE:</strong> {{ App\Shop::CONTACT['address'] }}</div>
+                <div><strong>SOCIAL:</strong> <a href="{{ App\Shop::CONTACT['facebook'] }}" target="_blank" rel="noopener noreferrer" style="color:inherit">Facebook</a> · <a href="{{ App\Shop::CONTACT['instagram'] }}" target="_blank" rel="noopener noreferrer" style="color:inherit">Instagram</a> · <a href="{{ App\Shop::CONTACT['youtube'] }}" target="_blank" rel="noopener noreferrer" style="color:inherit">YouTube</a></div>
               </div>
             </div>
             <div style="border-top:var(--border); padding-top:18px; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--yellow);">
@@ -832,7 +833,7 @@
         <div class="policy-grid">
           <article class="policy-cell">
             <h2>Q1 / QUOTE &amp; PRICING</h2>
-            <p>Use the Interactive PC Builder for <span class="key-phrase">live pricing</span> or message us on WhatsApp (+91 98736 55611) for a transparent line-by-line GST quote.</p>
+            <p>Use the Interactive PC Builder for <span class="key-phrase">live pricing</span> or message us on <a href="{{ App\Shop::CONTACT['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" style="color:inherit">WhatsApp ({{ App\Shop::CONTACT['phone_display'] }})</a> for a transparent line-by-line GST quote.</p>
           </article>
           <article class="policy-cell">
             <h2>Q2 / CUSTOM PARTS</h2>
@@ -880,7 +881,7 @@
           </article>
           <article class="policy-cell">
             <h2>POST-BUILD SUPPORT</h2>
-            <p><span class="key-phrase">Free remote and WhatsApp troubleshooting</span> (+91 98736 55611 / genzpc26@gmail.com) for setup, drivers, and diagnostics.</p>
+            <p><span class="key-phrase">Free remote and WhatsApp troubleshooting</span> (<a href="{{ App\Shop::CONTACT['phone_href'] }}" style="color:inherit;text-decoration:none">{{ App\Shop::CONTACT['phone_display'] }}</a> / <a href="mailto:{{ App\Shop::CONTACT['email'] }}" style="color:inherit;text-decoration:none">{{ App\Shop::CONTACT['email'] }}</a>) for setup, drivers, and diagnostics.</p>
           </article>
           <article class="policy-cell">
             <h2>CARRY-IN / PICKUP SUPPORT</h2>
@@ -940,16 +941,16 @@
       <div class="footer-socials">
         <div class="footer-label">FOLLOW US</div>
         <div class="social-links">
-          <a class="social-btn" href="https://www.instagram.com/genzpc26/" target="_blank" rel="noopener noreferrer">IG.</a>
-          <a class="social-btn" href="https://www.youtube.com/@GenzPC-O4U" target="_blank" rel="noopener noreferrer">YT.</a>
-          <button type="button" class="social-btn" data-social="Discord">DC.</button>
-          <a class="social-btn" href="https://x.com/GenzPC26" target="_blank" rel="noopener noreferrer">X.</a>
+          <a class="social-btn" href="{{ App\Shop::CONTACT['facebook'] }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">FB.</a>
+          <a class="social-btn" href="{{ App\Shop::CONTACT['instagram'] }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">IG.</a>
+          <a class="social-btn" href="{{ App\Shop::CONTACT['youtube'] }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">YT.</a>
+          <a class="social-btn" href="{{ App\Shop::CONTACT['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">WA.</a>
         </div>
       </div>
     </footer>
 
     <div class="footer-legal-bar">
-      <div>307, 3RD FLOOR, 93 ASHOK BHAWAN, NEHRU PLACE, NEW DELHI - 110019 · GENZPC26@GMAIL.COM · +91 98736 55611</div>
+      <div>307, 3RD FLOOR, 93 ASHOK BHAWAN, NEHRU PLACE, NEW DELHI - 110019 · <a href="mailto:{{ App\Shop::CONTACT['email'] }}" style="color:inherit;text-decoration:none">{{ strtoupper(App\Shop::CONTACT['email']) }}</a> · <a href="{{ App\Shop::CONTACT['phone_href'] }}" style="color:inherit;text-decoration:none">{{ App\Shop::CONTACT['phone_display'] }}</a></div>
       <div class="footer-policy-links"><a href="/support" style="color:inherit">ORDER SUPPORT</a><a href="/policies" style="color:inherit">STORE POLICIES</a>
         <button type="button" data-route="faqs">FAQS</button>
         <button type="button" data-route="warranty">WARRANTY &amp; SUPPORT</button>

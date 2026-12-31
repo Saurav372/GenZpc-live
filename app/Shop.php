@@ -32,6 +32,23 @@ class Shop
     public const CATEGORIES = ['Graphics cards', 'Processors', 'Motherboards', 'Memory', 'Storage', 'Cooling', 'Power supplies', 'Cases', 'Peripherals', 'Accessories'];
 
     /**
+     * Canonical store contact details and official social media URLs.
+     *
+     * @var array{phone: string, phone_display: string, phone_href: string, whatsapp_href: string, email: string, address: string, facebook: string, instagram: string, youtube: string}
+     */
+    public const CONTACT = [
+        'phone' => '9873655611',
+        'phone_display' => '+91 98736 55611',
+        'phone_href' => 'tel:+919873655611',
+        'whatsapp_href' => 'https://wa.me/919873655611',
+        'email' => 'genzpc26@gmail.com',
+        'address' => '307, 3rd Floor, 93 Ashok Bhawan, Nehru Place, New Delhi - 110019',
+        'facebook' => 'https://www.facebook.com/profile.php?id=61596872262354',
+        'instagram' => 'https://www.instagram.com/genzpc26',
+        'youtube' => 'https://www.youtube.com/@GenzPC-d2g',
+    ];
+
+    /**
      * Load the top storefront announcement marquee lines and enabled flag.
      *
      * @return array{enabled: bool, items: list<string>}
@@ -42,7 +59,7 @@ class Shop
             'Upgrade Now, Pay Later! Zero Gateway Surcharge on UPI, Cards & Net Banking — Flexible EMI Options Available',
             '4–6 Hour Express Delivery in Delhi NCR & 100% Insured Pan-India Dispatch',
             'Book Any Custom PC Build Online with Just 10% Advance — 100% Factory-Sealed Genuine Hardware',
-            'Special Offer: Flat 10% Off on Full PC Component Kits — Need Build Advice? WhatsApp +91 98736 55611',
+            'Special Offer: Flat 10% Off on Full PC Component Kits — Need Build Advice? WhatsApp '.self::CONTACT['phone_display'],
         ];
         $raw = DB::table('preferences')->where('name', 'announcement_bar')->value('value');
         if (! $raw) {

@@ -379,7 +379,7 @@
           <span class="hdr-sub-sep"></span>
           <img class="ico" src="{{ $iconPin }}" alt="">Delhi NCR (4&ndash;6 Hr Delivery)
           <span class="hdr-sub-sep"></span>
-          <img class="ico" src="{{ $iconPhone }}" alt="">@genzpc26
+          <img class="ico" src="{{ $iconPhone }}" alt="">{{ App\Shop::CONTACT['phone_display'] }} &middot; @genzpc26
         </td>
       </tr>
       <tr>
@@ -494,7 +494,7 @@
   <!-- BOTTOM BRAND FOOTER -->
   <table class="q-table">
     <tr>
-      <td class="ftr-yellow">GENZ PC &mdash; THE NEXT GEN STANDARD | Delhi NCR | @genzpc26</td>
+      <td class="ftr-yellow">GENZ PC &mdash; THE NEXT GEN STANDARD | Delhi NCR | {{ App\Shop::CONTACT['phone_display'] }} | @genzpc26</td>
     </tr>
   </table>
 </div>

@@ -389,7 +389,7 @@
           @if($ticket->kind === 'Support')
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" class="ghost small" onclick="navigator.clipboard.writeText('Ticket #{{ $ticket->id }}').then(()=>{this.textContent='Copied #{{ $ticket->id }}';setTimeout(()=>this.textContent='Copy Ticket ID',1800)})">Copy Ticket ID</button>
-              <a class="btn wa-btn small" target="_blank" rel="noopener" href="https://wa.me/919873655611?text={{ rawurlencode($waEvidenceMsg) }}">Open WhatsApp to Send Evidence ↗</a>
+              <a class="btn wa-btn small" target="_blank" rel="noopener" href="{{ App\Shop::CONTACT['whatsapp_href'] }}?text={{ rawurlencode($waEvidenceMsg) }}">Open WhatsApp to Send Evidence ↗</a>
             </div>
           @endif
         </div>
@@ -411,7 +411,7 @@
       <div class="acc-eyebrow"><i></i> WARRANTY &amp; RMA GUIDANCE</div>
       <h3>Manufacturer Warranty Assistance</h3>
       <p style="margin:6px 0 0;color:var(--muted);font-size:14px">
-        Individual hardware components are covered under their respective manufacturer/brand warranty terms and durations. Keep your original GST invoice and product serial numbers safe. Physical damage, liquid spills, electrical surges, and unauthorized tampering/modification are excluded. For warranty or RMA assistance, contact the GENZPC team directly via WhatsApp or phone (+91 98736 55611) — DOA or hardware defects must be reported within <strong>7 calendar days</strong> of confirmed delivery or store handover with an uncut unboxing video.
+        Individual hardware components are covered under their respective manufacturer/brand warranty terms and durations. Keep your original GST invoice and product serial numbers safe. Physical damage, liquid spills, electrical surges, and unauthorized tampering/modification are excluded. For warranty or RMA assistance, contact the GENZPC team directly via <a href="{{ App\Shop::CONTACT['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer">WhatsApp</a> or phone (<a href="{{ App\Shop::CONTACT['phone_href'] }}">{{ App\Shop::CONTACT['phone_display'] }}</a>) — DOA or hardware defects must be reported within <strong>7 calendar days</strong> of confirmed delivery or store handover with an uncut unboxing video.
       </p>
     </article>
   </div>
@@ -701,4 +701,5 @@
     })();
   </script>
 @endguest
+@include('customer-footer')
 </body></html>

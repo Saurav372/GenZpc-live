@@ -20,4 +20,6 @@
 <label>Repeat password<input required name="password_confirmation" type="password"></label>
 <button name="purpose" value="reset">Reset via original email</button>
 <button name="purpose" value="finish">Confirm new email and reset</button>
-</form></article></body></html>
+</form></article>
+@include('customer-footer')
+</body></html>

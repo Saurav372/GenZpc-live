@@ -64,4 +64,5 @@
 </form>
 @endif
 @elseif(!$error)<p>Your cart is empty. <a href="/#catalog">Shop parts</a></p>@endif
+@include('customer-footer')
 </body></html>
