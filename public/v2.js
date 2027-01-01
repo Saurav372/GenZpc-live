@@ -183,8 +183,7 @@
    ],
    catalog:[
      ['CATALOG',null],
-     ['CATEGORIES','.catalog-grid-view'],
-     ['HARDWARE','#query'],
+     ['PRODUCTS','#cards'],
      ['CONTACT','@footer']
    ],
    about:[

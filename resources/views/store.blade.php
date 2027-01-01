@@ -41,7 +41,7 @@
     text-shadow: none;
   }
 </style>
-<link href="v2.css?v=mega3Sec4" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
+<link href="v2.css?v=bentoGlow2" rel="stylesheet"><script>(function(){try{localStorage.removeItem('genzpc-theme');if(sessionStorage.getItem('genzpc-theme')==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script></head>
 <body>
   @php($announce = App\Shop::announcements())
   @if($announce['enabled'] && count($announce['items']))
@@ -79,7 +79,14 @@
     <video id="homeBrandFlowVideo" muted loop playsinline preload="none" poster="/home/brand-flow-poster.jpg" data-src="/home/brand-flow.mp4" data-save-data="{{ strtolower((string) request()->header('Save-Data', '')) === 'on' ? '1' : '0' }}"></video>
   </div>
 
-  <nav class="networks" aria-label="Social media"><a href="{{ App\Shop::CONTACT['facebook'] }}" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a><a href="{{ App\Shop::CONTACT['instagram'] }}" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a><a href="{{ App\Shop::CONTACT['youtube'] }}" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a></nav>
+  <nav class="networks" aria-label="Social media and quick links">
+    <a href="{{ App\Shop::CONTACT['facebook'] }}" data-tip="Facebook" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+    <a href="{{ App\Shop::CONTACT['instagram'] }}" data-tip="Instagram" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/></svg></a>
+    <a href="{{ App\Shop::CONTACT['youtube'] }}" data-tip="YouTube" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></a>
+    <span class="networks-sep" aria-hidden="true"></span>
+    <button type="button" data-route="contact" data-tip="Contact" aria-label="Contact"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></button>
+    <button type="button" data-route="about" data-tip="About Us" aria-label="About Us"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg></button>
+  </nav>
 <nav class="positions" aria-label="Section navigation" hidden></nav>
 <div class="site-frame">
     <!-- GLOBAL 2-ROW TOP NAVIGATION BAR -->
@@ -170,46 +177,10 @@
           <button class="nav-cell nav-link" type="button" data-route="builder">CUSTOM PC</button>
           <button class="nav-cell nav-link" type="button" data-route="builds">PREBUILT PCS</button>
 
-          <div class="nav-sub-wrap" data-sub-wrap>
-            <button type="button" class="nav-cell nav-link nav-sub-trigger" aria-expanded="false" aria-haspopup="true">
-              <span>COMPONENTS</span>
-              <svg class="nav-mega-caret" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="1.5,3 8.5,3 5,7.6"/></svg>
-            </button>
-            <div class="nav-sub-menu" role="menu" hidden>
-              <button type="button" class="nav-sub-item" data-mega-cat="Processors">Processors (CPU)</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Motherboards">Motherboards</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Graphics cards">Graphics Cards (GPU)</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Memory">RAM / Memory</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Storage">NVMe SSD &amp; Storage</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Cooling">CPU Coolers &amp; Fans</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Power supplies">Power Supplies (PSU)</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Cases">PC Cases &amp; Cabinets</button>
-            </div>
-          </div>
-
-          <div class="nav-sub-wrap" data-sub-wrap>
-            <button type="button" class="nav-cell nav-link nav-sub-trigger" aria-expanded="false" aria-haspopup="true">
-              <span>PERIPHERALS</span>
-              <svg class="nav-mega-caret" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><polygon points="1.5,3 8.5,3 5,7.6"/></svg>
-            </button>
-            <div class="nav-sub-menu" role="menu" hidden>
-              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals" data-mega-q="Monitor" data-mega-fallback="Peripherals">Gaming Monitors</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals" data-mega-q="Keyboard" data-mega-fallback="Peripherals">Mechanical Keyboards</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals" data-mega-q="Mouse" data-mega-fallback="Peripherals">Gaming Mice</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals" data-mega-q="Headset" data-mega-fallback="Peripherals">Headsets &amp; Audio</button>
-              <button type="button" class="nav-sub-item" data-mega-cat="Peripherals">All Peripherals</button>
-            </div>
-          </div>
-
-          <button type="button" class="nav-cell nav-link" data-mega-cat="Accessories">ACCESSORIES</button>
-
           <button class="nav-cell nav-link nav-link-deals" type="button" data-nav-deals>
             <svg class="deals-flame" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2.2c.3 2.5-.7 4.4-2.2 5.9-1.6 1.6-2.8 3.2-2.8 5.4 0 1.8 1.2 3.3 3 3.5-.7-.9-.9-2.2-.2-3.3.7-1.1 2.1-1.6 2.5-3 1.9 1.3 3.2 3.4 3.2 5.7 0 3.2-2.4 5.6-5.5 5.6C7.7 22 5 19 5 15.1c0-3.4 1.9-6.1 4.4-8.5 1.5-1.4 3.1-2.7 4.1-4.4Z"/></svg>
             <span>DEALS</span>
           </button>
-
-          <button class="nav-cell nav-link" type="button" data-route="contact">CONTACT</button>
-          <button class="nav-cell nav-link" type="button" data-route="about">ABOUT US</button>
         </div>
       </div>
 
@@ -671,7 +642,7 @@
  <div class="proof tile glow-target"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg><div>4–6 HR DELHI/NCR DELIVERY<small>EXPRESS DISPATCH</small></div></div>
  <div class="proof tile glow-target"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><div>100% SEALED GENUINE PARTS<small>AUTHENTICITY GUARANTEED</small></div></div>
 </div>
-<div class="band"><div class="tile glow-target"><small>[ NOW ]</small><span>YOUR PASSION. YOUR <span class="key-phrase">PERFORMANCE.</span> YOUR TECHNOLOGY.</span></div><button class="tile glow-target" data-route="contact"><i></i>CUSTOM BUILDS OPEN &nbsp; ↗</button></div>
+<div class="band"><div class="tile glow-target"><small>[ NOW ]</small><span>BUILT TO <span class="key-phrase">OUTLAST</span>. TUNED TO <span class="key-phrase">WIN</span></span></div><button class="tile glow-target" data-route="contact"><i></i>CUSTOM BUILDS OPEN &nbsp; ↗</button></div>
 <div class="featured-grid">
           <div class="featured-sidebar">
             <div>
@@ -919,63 +890,8 @@
         </div>
       </section>
 
-      <!-- 3. CATALOG / WHAT WE OFFER PAGE -->
+      <!-- 3. CATALOG PAGE -->
       <section id="view-catalog" class="view-section">
-        <div class="page-hero">
-          <div>
-            <div class="page-kicker"><span class="yellow-bullet"></span> 03 / WHAT WE OFFER</div>
-            <h1 class="page-h1">EVERYTHING<br>UNDER <span class="key-phrase">ONE ROOF.</span></h1>
-          </div>
-          <p class="page-intro">
-            FROM HIGH-PERFORMANCE RIGS TO ESSENTIAL ACCESSORIES, EXPLORE OUR <span class="key-phrase">COMPLETE HARDWARE LINEUP</span>.
-          </p>
-        </div>
-
-        <div class="catalog-grid-view">
-          <button type="button" class="catalog-card glow-target" data-catalog-cat="builds">
-            <div class="catalog-card-num">01</div>
-            <div>
-              <h2 class="catalog-card-title">GAMING PCS</h2>
-              <p class="catalog-card-desc">Competitive esports and <span class="key-phrase">1440p/4K</span> rigs engineered for sustained frame rates and low thermals.</p>
-            </div>
-          </button>
-          <button type="button" class="catalog-card glow-target" data-catalog-cat="builder">
-            <div class="catalog-card-num">02</div>
-            <div>
-              <h2 class="catalog-card-title">CUSTOM PC BUILDS</h2>
-              <p class="catalog-card-desc">100% custom-configured builds with <span class="key-phrase">live compatibility checks</span> and 3D inspection.</p>
-            </div>
-          </button>
-          <button type="button" class="catalog-card glow-target" data-catalog-cat="builds">
-            <div class="catalog-card-num">03</div>
-            <div>
-              <h2 class="catalog-card-title">CREATOR &amp; WORKSTATION PCS</h2>
-              <p class="catalog-card-desc">Threadripper, Xeon, and <span class="key-phrase">multi-GPU</span> workstations built for 4K editing, 3D rendering, CAD, and local AI.</p>
-            </div>
-          </button>
-          <button type="button" class="catalog-card glow-target" data-catalog-cat="shop">
-            <div class="catalog-card-num">04</div>
-            <div>
-              <h2 class="catalog-card-title">PC COMPONENTS</h2>
-              <p class="catalog-card-desc"><span class="key-phrase">Factory-sealed</span> processors, GPUs, motherboards, DDR5 memory, NVMe SSDs, PSUs, and cooling.</p>
-            </div>
-          </button>
-          <button type="button" class="catalog-card glow-target" data-catalog-cat="shop">
-            <div class="catalog-card-num">05</div>
-            <div>
-              <h2 class="catalog-card-title">GAMING PERIPHERALS</h2>
-              <p class="catalog-card-desc">Mechanical keyboards, precision gaming mice, studio headsets, and <span class="key-phrase">high-refresh monitors</span>.</p>
-            </div>
-          </button>
-          <button type="button" class="catalog-card glow-target" data-catalog-cat="shop">
-            <div class="catalog-card-num">06</div>
-            <div>
-              <h2 class="catalog-card-title">PC ACCESSORIES</h2>
-              <p class="catalog-card-desc">Sleeved cables, vertical GPU mounts, thermal pastes, fan controllers, and <span class="key-phrase">desk essentials</span>.</p>
-            </div>
-          </button>
-        </div>
-
         <section id="shop" aria-label="Shop components">
           <div class="bar">
             <label class="query"><svg><use href="#search"/></svg><input type="search" id="query" aria-label="Search components" placeholder="Search components, brands or specs"></label>
@@ -1392,9 +1308,9 @@
 <script>
 const offers={{ Js::from($offers) }}, items={{ Js::from($items) }}, groups={{ Js::from($categories) }}, initial={{ (int)request()->query("product",0) }}, liveRules={{ Js::from($rules) }};
 </script>
-<script src="home.js?v=mega3Sec2"></script>
+<script src="home.js?v=leftNav1"></script>
 <script src="/home/search.js?v=elastic2"></script>
 <script src="shop.js?v=twoRowHeader1"></script>
 <script src="/home/assembly.js"></script>
 <script src="/home/compat.js?v=elastic2"></script><script src="/home/builder-link.js"></script><script src="/home/build.js?v=twoRowHeader1"></script>
-<script src="v2.js?v=twoRowHeader2"></script></body></html>
+<script src="v2.js?v=catalogClean1"></script></body></html>

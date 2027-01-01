@@ -136,6 +136,13 @@
           }
         });
 
+        document.querySelectorAll('.networks [data-route]').forEach(function (btn) {
+          const on = btn.getAttribute('data-route') === route;
+          btn.classList.toggle('active', on);
+          if (on) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+        });
+
         closeMegaMenu();
         closeAllSubMenus();
         closeHeaderSearch();
